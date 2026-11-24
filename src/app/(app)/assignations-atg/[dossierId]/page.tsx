@@ -38,7 +38,7 @@ import { resolvePhotoGeo, photoGeoFields } from '@/lib/photo-geo';
 import { siteDetail, siteWatermarkLine, visitAddressesForPhotos } from '@/lib/photo-site';
 import { checkPhotoSite } from '@/lib/photo-site-check';
 import { normalizeTypeMission } from '@/lib/type-mission';
-import { photoStampTargets } from '@/lib/mission-photos';
+import { currentMissionPhase, photoStampTargets } from '@/lib/mission-photos';
 import { downloadFileFromUrl, ensureImageExtension } from '@/components/documents/typed-doc';
 import { logHistorique, logWorkflow } from '../../dossiers/[id]/log-historique';
 import { restoreStatutAfterDocumentRemoval, restoreStatutAfterPhotoRemoval } from '@/lib/restore-statut';
@@ -257,6 +257,23 @@ export default function ATGDossierDetailPage({ params }: { params: Promise<{ dos
       .map((p) => p.id as string),
   );
   const fieldWorkHere = isATG || myPlanIds.size > 0;
+
+  // No « ?mission= » (plate scan › « Ajouter photos / documents »): open on the
+  // phase of the visit that matters now, the agent's own visits first. A fixed
+  // « Avant » filed a checked-in « En cours » visit's photos as « Avant » (QA 008).
+  const phasePicked = useRef(missionParam != null);
+  useEffect(() => {
+    if (phasePicked.current || plansLoading || !plans) return;
+    phasePicked.current = true;
+    const all = plans as any[];
+    const mine = profile
+      ? all.filter((p) =>
+          (!!p.agentTerrainUid && p.agentTerrainUid === profile.uid) ||
+          (!!profile.nom && String(p.agentTerrain || '').toLowerCase().trim() === profile.nom.toLowerCase().trim()))
+      : [];
+    const phase = currentMissionPhase(mine.length > 0 ? mine : all, new Date());
+    if (phase) setActiveTab(phase);
+  }, [plans, plansLoading, profile]);
 
   // Current tab's photo category
   const currentCategory = MISSION_TABS.find(t => t.id === activeTab)?.category || 'avant';

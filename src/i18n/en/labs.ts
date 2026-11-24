@@ -214,8 +214,6 @@ export const LABS_EN: Record<string, string> = {
   'Import de documents': 'Document import',
   "Ici, l'import est réservé au gestionnaire, depuis la fiche dossier.":
     'Here, importing is reserved to the claim handler, from the file page.',
-  "Envoie l'accord choisi en pièce jointe ; le statut avance tout seul.":
-    'Sends the chosen agreement as an attachment; the status moves on by itself.',
   'Véhicule irréparable ? Saisissez ici la décision de réforme.':
     'Vehicle beyond repair? Enter the write-off decision here.',
 

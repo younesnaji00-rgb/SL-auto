@@ -2,8 +2,8 @@ import type { PageTutorial } from '../types';
 
 /**
  * Assignation de chiffrage — detail page. Steps anchored on role-gated
- * elements ("Envoyer par mail" is gestionnaire-only, "Réforme" needs write
- * access, the accord pipeline needs at least one devis family) are
+ * elements ("Réforme" needs write access, the accord pipeline needs at least
+ * one devis family) are
  * auto-skipped when absent, as is the queue spine (it only exists when the
  * user arrived from the queue). The document-type list is hands-on (safe
  * filter).
@@ -78,12 +78,6 @@ export const chiffrageDetailTutorial: PageTutorial = {
       anchor: 'chd-reforme',
       title: 'Réforme',
       body: 'Véhicule irréparable ? Saisissez ici la décision de réforme.',
-      side: 'bottom',
-    },
-    {
-      anchor: 'chd-mail',
-      title: 'Envoyer par mail',
-      body: "Envoie l'accord choisi en pièce jointe ; le statut avance tout seul.",
       side: 'bottom',
     },
     {

@@ -327,8 +327,8 @@ export async function resolveRapportData(
 
   // Latest accord OR proposition d'accord per source family. The chiffreur's
   // work is often only a "proposition d'accord" (not a finalised "accord"), so
-  // both kinds count; ranking mirrors find-latest-chiffrage-docs: higher ordinal
-  // wins, then accord beats proposition, then the base parent is preferred.
+  // both kinds count; ranking: higher ordinal wins, then accord beats
+  // proposition, then the base parent is preferred.
   const pickAccord = (family: 'Devis Garage' | 'Facture Garage'): StructEntry | null => {
     let best: StructEntry | null = null;
     let bestRank = -1;

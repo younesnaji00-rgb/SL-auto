@@ -42,7 +42,7 @@ Work through the sections in order. Section 1 must happen first — until the ru
   Expected response: HTTP 403 with `Permission denied. Could not access bucket`. If the JPG renders, the deploy did not take — re-check the Storage rules tab in the Console for ruleset version timestamp.
 - Curl an `/api/*` route without an Authorization header — expect HTTP 401:
   ```bash
-  curl -i https://<your-hosting-domain>/api/send-email
+  curl -i https://<your-hosting-domain>/api/scan-devis
   ```
 - In the Firestore Rules Playground, simulate an unauthenticated `get` on `/users/{anyId}` — expect Deny.
 
@@ -52,7 +52,7 @@ Work through the sections in order. Section 1 must happen first — until the ru
 
 **WHAT.** Generate a service-account JSON key and expose its three fields as environment variables so the `requireAuth` middleware can verify ID tokens server-side.
 
-**WHY.** The code in `server-auth` commit `f6a96f7` and `api-auth` commit `1ebeeaf` calls `admin.auth().verifyIdToken()` inside every `/api/*` route. Without the three env vars below, the `firebase-admin` SDK fails to initialize and every API route returns 401 — including `send-email`, the various `cron-*` routes, FCM token registration, and the reverse-geocode proxy. Effectively the entire server tier is offline until this is set.
+**WHY.** The code in `server-auth` commit `f6a96f7` and `api-auth` commit `1ebeeaf` calls `admin.auth().verifyIdToken()` inside every `/api/*` route. Without the three env vars below, the `firebase-admin` SDK fails to initialize and every API route returns 401 — including `scan-devis`, the various `cron-*` routes, FCM token registration, and the reverse-geocode proxy. Effectively the entire server tier is offline until this is set.
 
 **STEPS.**
 
@@ -330,26 +330,9 @@ Work through the sections in order. Section 1 must happen first — until the ru
 
 ---
 
-## 12. Review SMTP credentials
+## 12. SMTP credentials (no longer used)
 
-**WHAT.** Audit the `SMTP_USER` and `SMTP_PASS` env vars consumed by `/api/send-email`, and rotate or replace them.
-
-**WHY.** If the SMTP credentials belong to a personal Gmail or a shared mailbox, every outbound email from the app authenticates as that human's identity. Compromise of the credential = full inbox access on a personal account. Also, Gmail rate-limits transactional sending and may silently drop bursts.
-
-**STEPS.**
-
-1. Locate the current values in the hosting env config (Firebase App Hosting → Backend → Settings → Environment variables, or `apphosting.yaml` secrets).
-2. If `SMTP_USER` points at a personal Gmail (`@gmail.com` outside the workspace) or a generic shared mailbox:
-   - Create a dedicated transactional sender. Two options:
-     - **Workspace mailbox.** `noreply@slaouiglobal.com` with an app-password generated specifically for SMTP. Better for low volume.
-     - **Transactional provider.** SendGrid / Postmark / Resend. Better for deliverability at scale and gives bounce/complaint webhooks. SendGrid free tier covers low volume.
-   - Update `SMTP_USER`, `SMTP_PASS`, and if needed `SMTP_HOST` / `SMTP_PORT` to point at the new sender. For SendGrid: `smtp.sendgrid.net:587`, user `apikey`, pass = API key.
-3. Regardless of provider, rotate the password / API key immediately if there is any reason to suspect exposure (commit history scan, shared screenshots, leaked .env).
-4. Confirm `/api/send-email` is the only consumer of the SMTP credentials by grepping the repo for `SMTP_USER`. If other call sites exist, audit them too.
-
-**VERIFY.**
-
-- Trigger an outbound email via the app's normal flow. Confirm the email arrives, the `From:` header is the new sender, and DKIM passes in the recipient's view-original.
+The app stopped sending e-mail on 2026-11-24: `/api/send-email`, both send dialogs and the `nodemailer` dependency were removed. No `SMTP_*` variable is read any more; if one was ever set on the App Hosting backend, delete it and revoke the matching app password or API key.
 
 ---
 
@@ -362,7 +345,7 @@ Work through the sections in order. Section 1 must happen first — until the ru
 **STEPS.**
 
 1. Deploy the latest service worker.
-2. Sign into the app as a test user. Walk through several flows that hit `/api/*` (e.g., send-email, reverse-geocode).
+2. Sign into the app as a test user. Walk through several flows that hit `/api/*` (e.g., reverse-geocode, scan-devis).
 3. Open Chrome devtools → **Application** tab → **Service Workers** in the sidebar. Confirm the active worker matches the deployed `sw.js`.
 4. Same tab → **Cache Storage** in the sidebar. Expand each cache entry (`workbox-runtime-...`, `static-assets-...`, etc.) and visually scan for any entry whose request URL starts with `/api/`.
 5. If any are found, edit `public/sw.js` (or the workbox config that generates it) to add a `denylist` / `urlPattern` exclusion for `/api/` from the runtime caching strategies. Re-deploy.
@@ -389,5 +372,5 @@ Work through the sections in order. Section 1 must happen first — until the ru
 - [ ] Section 9 — original leak file re-uploaded, old token dead
 - [ ] Section 10 — CSP enforcing (header name has no `-Report-Only`)
 - [ ] Section 11 — `npm run audit:security` clean for critical
-- [ ] Section 12 — SMTP sender rotated / migrated to transactional
+- [ ] Section 12 — no SMTP secret left on the backend
 - [ ] Section 13 — no `/api/` entries in service worker Cache Storage

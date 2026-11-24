@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  currentMissionPhase,
   isValidPhotosSentAt,
   missionPhotoAnchor,
   photoStampTargets,
@@ -69,4 +70,50 @@ test('with no visit due yet, only the nearest upcoming one is stamped, flagged e
     'already stamped by an earlier batch',
   );
   assert.deepEqual(photoStampTargets([], NOW), { ids: [], early: true });
+});
+
+test('the visit the agent is checked into today owns the photos, even with missed visits (QA 008 retest)', () => {
+  // Dossier 999 on 20/11: two missed visits, arrival recorded today on the visit of tomorrow.
+  const at = D(11, 20, 12, 40);
+  const plans = [
+    { id: 'oct26', dateRDV: D(10, 26, 21) },
+    { id: 'oct27', dateRDV: D(10, 27, 8) },
+    { id: 'tomorrow', dateRDV: D(11, 21, 9), checkinAt: D(11, 20, 11, 53) },
+    { id: 'later', dateRDV: D(11, 30, 21) },
+  ];
+  assert.deepEqual(photoStampTargets(plans, at), { ids: ['tomorrow'], early: true });
+  assert.deepEqual(
+    photoStampTargets([{ ...plans[2], photosSentAt: D(11, 20, 12, 41), photosSentEarly: true }, plans[0]], at),
+    { ids: ['oct26'], early: false },
+    'once stamped, the next batch falls back to the due visits',
+  );
+  assert.deepEqual(
+    photoStampTargets([{ id: 'old', dateRDV: D(11, 21, 9), checkinAt: D(11, 19, 10) }, plans[0]], at),
+    { ids: ['oct26'], early: false },
+    'an arrival recorded on another day does not count',
+  );
+});
+
+test('a mission screen opens on the phase of the visit that matters now', () => {
+  const now = D(11, 24, 12);
+  assert.equal(currentMissionPhase([
+    { typeMission: 'Avant', dateRDV: D(11, 20, 9) },
+    { typeMission: 'En cours', dateRDV: D(11, 24, 10), checkinAt: D(11, 24, 9, 50) },
+  ], now), 'En cours', 'checked in today');
+  assert.equal(currentMissionPhase([
+    { typeMission: 'Avant', dateRDV: D(11, 26, 9) },
+    { typeMission: 'Après', dateRDV: D(11, 24, 16) },
+  ], now), 'Après', 'planned today');
+  assert.equal(currentMissionPhase([
+    { typeMission: 'Après', dateRDV: D(12, 2, 9) },
+    { typeMission: 'En cours', dateRDV: D(11, 27, 9) },
+    { typeMission: 'Avant', dateRDV: D(11, 10, 9) },
+  ], now), 'En cours', 'nearest upcoming');
+  assert.equal(currentMissionPhase([
+    { typeMission: 'Avant', dateRDV: D(11, 10, 9) },
+    { typeMission: 'En cours', dateRDV: D(11, 15, 9) },
+  ], now), 'En cours', 'latest past');
+  assert.equal(currentMissionPhase([{ typeMission: 'Mission en cours', dateRDV: D(11, 24, 15) }], now), 'En cours', 'legacy label');
+  assert.equal(currentMissionPhase([{ typeMission: 'Avant', active: false, dateRDV: D(11, 24, 15) }], now), null);
+  assert.equal(currentMissionPhase([], now), null);
 });

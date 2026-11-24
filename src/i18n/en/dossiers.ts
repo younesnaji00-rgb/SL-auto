@@ -169,22 +169,14 @@ export const DOSSIERS_EN: Record<string, string> = {
 
   // ── Send email dialog ──
   'Sans Ref.': 'No Ref.',
-  'Bonjour, veuillez trouver ci-joint le dernier document du dossier':
-    'Hello, please find attached the latest document for file',
   'Cordialement.': 'Best regards.',
   'Sélectionnez au moins un document à joindre': 'Select at least one document to attach',
-  'Email envoyé': 'Email sent',
   "Erreur lors de l'envoi de l'email": 'Error sending the email',
-  'Envoyer un email': 'Send an email',
-  'Sélectionnez les documents à joindre puis rédigez votre message.':
-    'Select the documents to attach, then write your message.',
   'Destinataire': 'Recipient',
   'Objet': 'Subject',
-  'Documents à joindre': 'Documents to attach',
   'Chargement des documents…': 'Loading documents…',
   "Aucun accord ou proposition d'accord disponible pour ce dossier.":
     'No agreement or proposed agreement available for this file.',
-  '(dernier document mis à jour par le chiffreur)': '(latest document updated by the estimator)',
   'Envoi…': 'Sending…',
 
   // ── Validate dossier button ──

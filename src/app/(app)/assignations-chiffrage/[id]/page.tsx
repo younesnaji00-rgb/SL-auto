@@ -3,7 +3,7 @@
 import { PageHeader } from '@/components/layout/page-header';
 import React, { useCallback, useEffect, useState, useMemo, use } from 'react';
 import { useRouter } from 'next/navigation';
-import { collection, doc, updateDoc } from 'firebase/firestore';
+import { collection, doc } from 'firebase/firestore';
 import { onSnapshot } from '@/lib/firestore-logged';
 import { useCollection, useFirestore } from '@/firebase';
 import { DocumentPreviewLightbox } from '@/components/document-preview-lightbox';
@@ -11,9 +11,8 @@ import { downloadFileFromUrl, ensureImageExtension } from '@/components/document
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { IconChip } from '@/components/ui/icon-chip';
-import { ChevronLeft, ChevronRight, FileText, FolderOpen, Mail, Scale } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileText, FolderOpen, Scale } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { parseAccordDocType } from '@/lib/docType-accorde';
 import { buildDocFamilies } from '@/lib/doc-family';
 import { useCurrentUser } from '@/hooks/use-current-user';
 import { useCanOpenPath } from '@/hooks/use-visible-nav';
@@ -21,18 +20,11 @@ import { useOptions } from '@/hooks/use-options';
 import { DOCUMENT_TYPES as defaultDocTypes } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { getStatusBadgeStyles, STATUS_BADGE_CLASS } from '@/lib/status-colors';
-import { deriveStatus } from '@/lib/status-machine';
 import { assureName } from '@/lib/dossier-label';
-import { logHistorique } from '@/app/(app)/dossiers/[id]/log-historique';
 import { useChiffrageTabs } from '@/hooks/use-chiffrage-tabs';
-import { addObservation } from '@/app/(app)/dossiers/[id]/log-observation';
 import ObservationsTab from '@/components/observations-tab';
 import { ReformeDialog } from '@/components/chiffreurs/reforme-dialog';
 import { BRAND } from '@/lib/brand';
-import {
-  EnvoyerParMailDialog,
-  type EnvoyerParMailDialogDoc,
-} from '@/components/chiffreurs/envoyer-par-mail-dialog';
 import {
   DocumentsFilterPanel,
   ALL_TYPES_KEY,
@@ -48,7 +40,6 @@ import {
   type QueueContext,
   type TraitementState,
 } from '@/lib/queue-session';
-import { apiFetch } from '@/lib/api-fetch';
 import Loading from './loading';
 import { useIsPhone } from '@/hooks/use-viewport-class';
 import { usePhoneChrome, useRegisterPageTitle } from '@/components/layout/page-chrome';
@@ -94,14 +85,10 @@ export default function AssignationChiffrageDetailPage({ params }: { params: Pro
   const router = useRouter();
   const db = useFirestore();
   const { toast } = useToast();
-  const { canWrite, profile } = useCurrentUser();
+  const { canWrite } = useCurrentUser();
   const canEdit = canWrite('assignations-chiffrage');
   // The chiffrage responsable does not open dossiers (owner ruling 2026-10-01).
   const canOpenPath = useCanOpenPath();
-  // "Envoyer par mail" is a gestionnaire-only action. Not Admins (even though
-  // Admins can edit everything, they shouldn't send client mails on behalf of
-  // the gestionnaire). Not chiffreurs.
-  const canSendMail = profile?.role === 'Gestionnaire';
 
   const { openTab, refreshTabLabel } = useChiffrageTabs();
 
@@ -109,7 +96,6 @@ export default function AssignationChiffrageDetailPage({ params }: { params: Pro
   const [dossier, setDossier] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isReformeOpen, setReformeOpen] = useState(false);
-  const [mailDialogOpen, setMailDialogOpen] = useState(false);
   // Lightbox preview state for pièces-jointes clicks and the phone screen —
   // the chiffreur enters the editor via the « Éditer » of an awaiting slot.
   const [previewDoc, setPreviewDoc] = useState<{ url: string; nom: string } | null>(null);
@@ -329,112 +315,6 @@ export default function AssignationChiffrageDetailPage({ params }: { params: Pro
 
   const dossierStatut = dossier?.statut || 'Nouveau';
 
-  // Task #36 — filter dossier docs down to accord / proposition-accord types.
-  // Shape them for the EnvoyerParMailDialog. A doc is mailable iff (a) it
-  // parses as an accord variant AND (b) it has a resolvable URL.
-  const accordDocs = useMemo<EnvoyerParMailDialogDoc[]>(() => {
-    return sortedDocs
-      .filter((d) => {
-        const label = (d.type || d.typeDocument || '') as string;
-        return Boolean(d.url) && parseAccordDocType(label) != null;
-      })
-      .map((d) => ({
-        id: d.id,
-        type: (d.type || d.typeDocument || '') as string,
-        name: (d.nom || d.fileName || d.type || 'document') as string,
-        url: d.url as string,
-      }));
-  }, [sortedDocs]);
-
-  // Task #36 — dossier reference used in the email subject/body template.
-  // Prefer refExpert, then numero, then fall back to the dossier id.
-  const dossierNumero: string =
-    (dossier?.refExpert as string | undefined) ||
-    (dossier?.numero as string | undefined) ||
-    (chiffrage?.dossierId as string | undefined) ||
-    '';
-
-  const handleSendMail = async (payload: {
-    documentId: string;
-    recipient: string;
-    subject: string;
-    body: string;
-  }) => {
-    if (!db || !chiffrage?.dossierId) return;
-    const selected = accordDocs.find((d) => d.id === payload.documentId);
-    if (!selected) {
-      toast({ variant: 'destructive', title: t('Document introuvable.') });
-      return;
-    }
-
-    try {
-      // 1) POST to the nodemailer endpoint (task #12 + task #36 attachments).
-      const res = await apiFetch('/api/send-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          to: payload.recipient,
-          subject: payload.subject,
-          text: payload.body,
-          attachments: [{ filename: selected.name, url: selected.url }],
-        }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || `HTTP ${res.status}`);
-      }
-
-      // 2) Transition dossier status to `Accord envoyé`.
-      const newStatus = deriveStatus({ kind: 'sendByMail' });
-      logFrontend('assignations-chiffrage ← /api/send-email', { ok: res.ok, newStatus });
-      await updateDoc(doc(db, 'dossiers', chiffrage.dossierId), {
-        statut: newStatus,
-      });
-
-      // 3) Audit trail + observation.
-      const userName = profile
-        ? `${profile.prenom} ${profile.nom}`.trim() || profile.email
-        : 'Admin';
-      const userEmail = profile?.email || '';
-      const userRole = profile?.roleLabel || profile?.role || 'Admin';
-
-      await logHistorique(
-        db,
-        chiffrage.dossierId,
-        newStatus,
-        userName,
-        `Accord envoyé à ${payload.recipient} (${selected.type})`,
-        'statut',
-        profile?.nom,
-      );
-
-      await addObservation(
-        db,
-        chiffrage.dossierId,
-        `Accord envoyé par mail à ${payload.recipient} — document : ${selected.type} (${selected.name}).`,
-        'Décision de statut',
-        userName,
-        userEmail,
-        userRole,
-        'assignations-chiffrage',
-      );
-
-      toast({
-        title: t('Mail envoyé'),
-        description: `${t('Accord envoyé à')} ${payload.recipient}.`,
-      });
-    } catch (err: any) {
-      console.error('Failed to send accord mail:', err);
-      toast({
-        variant: 'destructive',
-        title: t("Échec de l'envoi"),
-        description: err?.message || t("Impossible d'envoyer le mail."),
-      });
-      // Re-throw so the dialog keeps the form open for another attempt.
-      throw err;
-    }
-  };
-
   // ── Phone (E11) ───────────────────────────────────────────────────────────
   // The page header, the queue spine and the « Mode traitement » glass bar are
   // three rows of chrome on a 390 px screen. Below `md` they collapse into the
@@ -447,11 +327,9 @@ export default function AssignationChiffrageDetailPage({ params }: { params: Pro
   // Mobile redesign 2026-09-14: Devis | Photos | Observations facet of the
   // phone screen — lifted here so the « ⋯ » Observations row can switch it.
   const [phoneFacet, setPhoneFacet] = useState<ChiffrageFacet>('devis');
-  const phoneMailable = canSendMail && !!chiffrage?.dossierId && accordDocs.length > 0;
   const phoneSecondary = useMemo<ActionItem[]>(() => {
     const items: ActionItem[] = [];
     if (canEdit && chiffrage?.dossierId) items.push({ key: 'reforme', label: t('Réforme'), icon: <Scale />, onSelect: () => setReformeOpen(true) });
-    if (phoneMailable) items.push({ key: 'mail', label: t('Envoyer par mail'), icon: <Mail />, onSelect: () => setMailDialogOpen(true) });
     items.push({
       key: 'observations',
       label: t('Observations'),
@@ -468,7 +346,7 @@ export default function AssignationChiffrageDetailPage({ params }: { params: Pro
     }
     return items;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canEdit, chiffrage?.dossierId, phoneMailable, traitement?.active, queueCtx?.prevId, queueCtx?.nextId, goToChiffrage, t]);
+  }, [canEdit, chiffrage?.dossierId, traitement?.active, queueCtx?.prevId, queueCtx?.nextId, goToChiffrage, t]);
   const phoneChrome = useMemo(
     () =>
       isPhone
@@ -491,7 +369,6 @@ export default function AssignationChiffrageDetailPage({ params }: { params: Pro
     return <Loading />;
   }
 
-  const showMailPrimary = canSendMail && !!chiffrage.dossierId;
   const showReforme = canEdit && !!chiffrage.dossierId;
   const assure = assureName(dossier?.assure);
   const plate = dossier?.matricule || dossier?.vehicule?.immatriculation || '';
@@ -614,12 +491,6 @@ export default function AssignationChiffrageDetailPage({ params }: { params: Pro
                 <Button variant="outline" data-tour="chd-reforme" onClick={() => setReformeOpen(true)}>
                   <Scale />
                   {t('Réforme')}
-                </Button>
-              )}
-              {showMailPrimary && (
-                <Button variant="default" data-tour="chd-mail" onClick={() => setMailDialogOpen(true)}>
-                  <Mail />
-                  {t('Envoyer par mail')}
                 </Button>
               )}
             </>
@@ -753,17 +624,6 @@ export default function AssignationChiffrageDetailPage({ params }: { params: Pro
         />
       )}
 
-      {/* Task #36 — Envoyer par mail dialog (gestionnaire/admin only). */}
-      {canSendMail && chiffrage.dossierId && (
-        <EnvoyerParMailDialog
-          open={mailDialogOpen}
-          onOpenChange={setMailDialogOpen}
-          documents={accordDocs}
-          dossierNumero={dossierNumero}
-          onSend={handleSendMail}
-        />
-      )}
-
       {/* Lightbox preview — used by both the pièces-jointes eye icon and the
           slot-card thumbnail clicks. Download saves the file under its name,
           like the panel's own « Télécharger ». */}
@@ -797,22 +657,12 @@ export default function AssignationChiffrageDetailPage({ params }: { params: Pro
               onClick: () => handleEditSlot(target.parent, target.slot),
               dataTour: 'chd-valider-phone',
             }
-          : showMailPrimary
-            ? {
-                label: t('Envoyer par mail'),
-                icon: <Mail />,
-                onClick: () => setMailDialogOpen(true),
-                disabled: accordDocs.length === 0,
-                dataTour: 'chd-mail-phone',
-              }
-            : null;
+          : null;
         const caption = target
           ? t("Saisie ligne par ligne dans l'éditeur de devis — sur ordinateur.")
           : chiffrageDone
             ? t('Chiffrage validé')
-            : showMailPrimary && accordDocs.length === 0
-              ? t('Aucun accord à envoyer')
-              : undefined;
+            : undefined;
         return (
           <BottomActionBar
             secondary={[

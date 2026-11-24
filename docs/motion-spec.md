@@ -455,7 +455,7 @@ What landed, by group:
   closing the ACTIVE tab navigates and stays instant per §1.3) + accent bar
   transition; AI pre-fill flashes every written field via
   `hooks/use-prefill-flash.ts` + `FieldRow` (B1); success morph ✓ « Envoyé »
-  held 1.2s on ModalChiffrage and EnvoyerEmailDialog (I1).
+  held 1.2s on ModalChiffrage (and on the e-mail dialog, removed 2026-11-24) (I1).
 
 Findings that deviate from the letter of §11/§12 (flagged, not silent):
 1. **B1 replay half not applicable**: the replay dialog has no

@@ -4,6 +4,7 @@ import { formatFr, numOrNull, qteFromScan } from '@/lib/devis-schema';
 import { parseAiJson } from '@/lib/ai-json';
 import { withAiRetry } from '@/lib/ai-retry';
 import { requireAuth, authErrorResponse } from '@/lib/require-auth';
+import { classifyAiError, DEVIS_SCAN_MESSAGES } from '@/lib/ai-error';
 import { BRAND } from '@/lib/brand';
 
 /**
@@ -228,6 +229,12 @@ Conserve les marqueurs textuels comme "S/R" dans le champ "designation" si ils y
     const authResp = authErrorResponse(error);
     if (authResp) return authResp;
     console.error('[/api/scan-devis] Error:', error?.message ?? 'unknown', error?.code ?? '');
-    return NextResponse.json({ error: error.message || 'Erreur interne.' }, { status: 500 });
+    // Google's raw text (« 402 Payment Required … ») stays in the log; the
+    // editor gets one French sentence (QA Chiffreur #012, as QA 070 for plates).
+    const kind = classifyAiError(error);
+    return NextResponse.json(
+      { error: DEVIS_SCAN_MESSAGES[kind], code: kind },
+      { status: kind === 'unavailable' ? 503 : 500 },
+    );
   }
 }

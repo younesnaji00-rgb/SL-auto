@@ -60,6 +60,15 @@ export function classifyAiError(err: unknown): AiFailureKind {
  * The plate scanner's two messages. The flow is scan-only (owner ruling
  * 2026-07-07: no typed plate), so the way on is the mission list.
  */
+/**
+ * The devis / facture reader's two messages (QA Chiffreur #012: with the AI
+ * credit exhausted, the editor only said « Extraction auto indisponible »).
+ */
+export const DEVIS_SCAN_MESSAGES: Record<AiFailureKind, string> = {
+  unavailable: 'La lecture automatique (IA) est indisponible pour le moment. Saisissez les lignes à la main, ou réessayez plus tard.',
+  failed: 'La lecture automatique de ce document a échoué. Saisissez les lignes à la main, ou réessayez avec « Ré-extraire ».',
+};
+
 export const PLATE_SCAN_MESSAGES: Record<AiFailureKind, string> = {
   unavailable: 'Le scan est momentanément indisponible. Réessayez plus tard, ou ouvrez la mission depuis la liste des missions.',
   failed: 'La lecture de la photo a échoué. Reprenez la photo, ou ouvrez la mission depuis la liste des missions.',

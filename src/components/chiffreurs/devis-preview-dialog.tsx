@@ -21,6 +21,7 @@ import { useStamps, loadStampImage } from '@/hooks/use-stamps';
 import { renderDevisPdf } from '@/lib/devis-pdf';
 import type { DevisSnapshot } from '@/lib/devis-schema';
 import { buildInkMap, coversPrint, keepOnPage, nearestFreeSpot, type InkMap } from '@/lib/stamp-placement';
+import { effectiveZoom } from '@/lib/css-zoom';
 import { useFirestore } from '@/firebase';
 import { useT } from '@/i18n';
 import { tourDialogGuard } from '@/lib/tutorial/dialog-guard';
@@ -610,6 +611,9 @@ export function DevisPreviewDialog({
                 ? rectWidth / firstMeta.pageWidthMm
                 : 3.5;
               const previewPxWidth = Math.max(40, STAMP_DEFAULT_WIDTH_MM * pxPerMm);
+              // body sits under <html>'s density zoom: measured (visual) px
+              // must be divided by it, or the ghost drifts off the pointer.
+              const z = effectiveZoom(document.body);
               return (
                 <img
                   src={stampImage.dataUrl}
@@ -617,9 +621,9 @@ export function DevisPreviewDialog({
                   aria-hidden
                   style={{
                     position: 'fixed',
-                    left: cursorPos.x,
-                    top: cursorPos.y,
-                    width: previewPxWidth,
+                    left: cursorPos.x / z,
+                    top: cursorPos.y / z,
+                    width: previewPxWidth / z,
                     height: 'auto',
                     opacity: 0.7,
                     transform: 'translate(-50%, -50%)',
@@ -760,7 +764,9 @@ function StampOverlay({
   if (!canvas || !rect || rect.width <= 0 || rect.height <= 0) {
     return null;
   }
-  const pxPerMm = rect.width / meta.pageWidthMm;
+  // CSS px per mm for the overlay's own inline styles: the rect is in visual
+  // px, the styles render × the page zoom (0.9 / 1.1 on 1080p / 1440p).
+  const pxPerMm = rect.width / meta.pageWidthMm / effectiveZoom(canvas.parentElement ?? canvas);
   const aspect =
     stampImage.width > 0 && stampImage.height > 0
       ? stampImage.width / stampImage.height

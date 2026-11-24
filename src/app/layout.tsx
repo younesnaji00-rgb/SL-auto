@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Outfit, Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import './mobile.css';
 import { Toaster } from '@/components/ui/toaster';
@@ -10,18 +10,24 @@ import { PwaRegister } from '@/components/pwa-register';
 import { LocaleProvider } from '@/i18n';
 import { BRAND } from '@/lib/brand';
 
+// Fonts are self-hosted (src/app/fonts, latin subset, variable weight, SIL
+// OFL 1.1). `next/font/google` fetched them from Google during the build, and
+// Cloud Build twice got answers it could not parse (« Cannot read properties of
+// null (reading '1') », 2026-10-05 and both builds of 2026-11-16), so nothing
+// was deployed. Same files Google serves; same CSS variables.
+
 // Display face (headings, KPI values) — the brand's voice.
-const outfit = Outfit({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const outfit = localFont({
+  src: './fonts/outfit-latin.woff2',
+  weight: '400 700',
   variable: '--font-outfit',
   display: 'swap',
 });
 
 // Text face (UI, tables, forms) — legible at 13–14 px with tabular figures.
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const inter = localFont({
+  src: './fonts/inter-latin.woff2',
+  weight: '400 600',
   variable: '--font-inter',
   display: 'swap',
 });

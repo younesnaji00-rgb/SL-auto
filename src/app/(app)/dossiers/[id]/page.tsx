@@ -83,7 +83,6 @@ import { tourDialogGuard } from '@/lib/tutorial/dialog-guard';
 // ── Modals ────────────────────────────────────────────────────────────────────
 import ModalPlanification from './modal-planification';
 import ModalChiffrage from './modal-chiffrage';
-import { EnvoyerEmailDialog } from '@/components/dossiers/envoyer-email-dialog';
 import { usePresence } from '@/hooks/use-presence';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 
@@ -488,7 +487,6 @@ function DossierDetail({ id }: { id: string }) {
   const [planificationDefaultType, setPlanificationDefaultType] = useState<'Avant' | 'En cours' | 'Après' | null>(null);
   const [isChiffrageModalOpen, setChiffrageModalOpen] = useState(false);
   const [isHistoriqueOpen, setHistoriqueOpen] = useState(false);
-  const [isEmailDialogOpen, setEmailDialogOpen] = useState(false);
   // Mounted only while open (plus the closing animation): closed, the
   // planning dialog still subscribed to EVERY planification of the firm and
   // to each of their dossiers (agent workload), the chiffrage one to every
@@ -820,7 +818,6 @@ function DossierDetail({ id }: { id: string }) {
               }
             : undefined
         }
-        onEmail={() => setEmailDialogOpen(true)}
         onHistorique={openHistorique}
         onPlanifier={(type) => handleNewPlanification(type)}
         onChiffrage={() => setChiffrageModalOpen(true)}
@@ -894,12 +891,6 @@ function DossierDetail({ id }: { id: string }) {
       {/* MODALS */}
       {planifModal.mounted && <ModalPlanification open={isPlanificationModalOpen} onOpenChange={setPlanificationModalOpen} dossierId={id} initialData={planificationInitialData} dossierData={viewDossier} defaultTypeMission={planificationDefaultType ?? undefined} />}
       {chiffrageModal.mounted && <ModalChiffrage open={isChiffrageModalOpen} onOpenChange={setChiffrageModalOpen} dossierId={id} />}
-      <EnvoyerEmailDialog
-        open={isEmailDialogOpen}
-        onOpenChange={setEmailDialogOpen}
-        dossierId={id}
-        refExpert={viewDossier.refExpert as string | undefined}
-      />
       <Sheet open={isHistoriqueOpen} onOpenChange={setHistoriqueOpen}>
         <SheetContent
           side="right"

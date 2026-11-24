@@ -166,8 +166,14 @@ export async function extractAndPersistChiffrageDevis(
     let partialFailure: { reason: 'api-failed' | 'service-overloaded'; error: string } | null = null;
 
     if (mode === 'incremental' && existing) {
-      let next: StructuredDevis = pruneDeadScanSources(existing, liveOriginalPaths);
       const reads = await Promise.all(incrementalFiles.map((file) => scanOriginal(storage, file)));
+      // A replaced file whose successor could not be read keeps its rows: they
+      // used to be dropped first, so a facture swapped while the AI was down
+      // left an empty table announced as « Le document source a changé »
+      // (QA Chiffreur #012). The next trigger reads the new file and prunes.
+      const allRead = reads.every((r) => r.ok);
+      if (!allRead) removedSources = 0;
+      let next: StructuredDevis = allRead ? pruneDeadScanSources(existing, liveOriginalPaths) : existing;
       let added = 0;
       incrementalFiles.forEach((file, i) => {
         const r = reads[i];

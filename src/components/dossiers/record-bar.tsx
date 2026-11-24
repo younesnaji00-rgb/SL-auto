@@ -23,7 +23,7 @@
 
 import React, { useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Bell, Calculator, CalendarPlus, History, Mail, MoreHorizontal, Save, Trash2, Undo2 } from 'lucide-react';
+import { ArrowLeft, Bell, Calculator, CalendarPlus, History, MoreHorizontal, Save, Trash2, Undo2 } from 'lucide-react';
 import { useIsPhone } from '@/hooks/use-viewport-class';
 import { usePhoneChrome } from '@/components/layout/page-chrome';
 import type { ActionItem } from '@/components/ui/action-sheet';
@@ -60,7 +60,6 @@ export interface RecordBarProps {
     onSave: () => void;
     onDiscard: () => void;
   };
-  onEmail: () => void;
   onHistorique: () => void;
   onPlanifier: (type?: 'Avant' | 'En cours' | 'Après') => void;
   onChiffrage: () => void;
@@ -87,7 +86,6 @@ export function RecordBar({
   readOnly,
   activeStepId,
   rappel,
-  onEmail,
   onHistorique,
   onPlanifier,
   onChiffrage,
@@ -156,11 +154,10 @@ export function RecordBar({
     const items: ActionItem[] = [];
     items.push({ key: 'planifier', label: t('Nouvelle planification'), icon: <CalendarPlus />, hidden: readOnly, onSelect: () => onPlanifier() });
     items.push({ key: 'chiffrage', label: t('Envoyer au chiffrage'), icon: <Calculator />, hidden: readOnly, onSelect: onChiffrage });
-    items.push({ key: 'email', label: t('Envoyer un email'), icon: <Mail />, hidden: readOnly, onSelect: onEmail });
     items.push({ key: 'historique', label: t('Historique'), icon: <History />, onSelect: onHistorique });
     if (onDelete) items.push({ key: 'delete', label: t('Supprimer le dossier'), icon: <Trash2 />, destructive: true, onSelect: onDelete });
     return items;
-  }, [readOnly, onDelete, onPlanifier, onChiffrage, onEmail, onHistorique, t]);
+  }, [readOnly, onDelete, onPlanifier, onChiffrage, onHistorique, t]);
 
   const assure = assureName(dossier?.assure);
   const phoneChrome = useMemo(
@@ -317,11 +314,6 @@ export function RecordBar({
           {!readOnly && (
             <DropdownMenuItem onSelect={onChiffrage}>
               <Calculator className="mr-2 h-4 w-4" /> {t('Envoyer au chiffrage')}
-            </DropdownMenuItem>
-          )}
-          {!readOnly && (
-            <DropdownMenuItem onSelect={onEmail}>
-              <Mail className="mr-2 h-4 w-4" /> {t('Envoyer un email')}
             </DropdownMenuItem>
           )}
           {/* NOTE (merge 2026-09-04): Historique moved from a visible header

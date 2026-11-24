@@ -5,8 +5,9 @@
  * planifications) and returns the canonical `statut` it *should* be at.
  * Mirrors the priority order baked into the seven event-driven write paths
  * (status-machine + send-to-chiffrage + devis-editor + photo trigger +
- * modal-planification + sendByMail), but derives from state rather than
- * consuming events.
+ * modal-planification), but derives from state rather than consuming events.
+ * « Accord envoyé » came from the e-mail send, removed on 2026-11-24; legacy
+ * dossiers in that statut are still kept as they are.
  *
  * No Firestore imports — this module is pure and unit-testable. The script
  * (`scripts/reconcile-statuses.ts`) wraps it in the per-dossier loop with

@@ -29,13 +29,13 @@ export const CHIFFRAGE_EN: Record<string, string> = {
   'Devis original manquant': 'Original estimate missing',
   "Un contre-devis a été uploadé mais aucun devis original n'existe pour ce dossier. Uploadez un original depuis la fiche dossier.":
     'A counter-estimate was uploaded but no original estimate exists for this file. Upload an original from the file page.',
-  'Service IA surchargé': 'AI service overloaded',
-  'Le service IA est momentanément surchargé. Réessayez dans quelques minutes.':
-    'The AI service is temporarily overloaded. Try again in a few minutes.',
+  'Lecture automatique indisponible': 'Automatic reading unavailable',
+  'La lecture automatique (IA) est indisponible pour le moment. Saisissez les lignes à la main, ou réessayez plus tard.':
+    'Automatic reading (AI) is unavailable for now. Enter the lines by hand, or try again later.',
   'Extraction impossible': 'Extraction failed',
-  'Veuillez saisir les donnees manuellement.': 'Please enter the data manually.',
+  'Veuillez saisir les données manuellement.': 'Please enter the data manually.',
   'Extraction auto indisponible': 'Auto-extraction unavailable',
-  'Remplissez manuellement ou reessayez.': 'Fill in manually or retry.',
+  'Remplissez manuellement ou réessayez.': 'Fill in manually or retry.',
   'Extraction automatique terminee': 'Automatic extraction complete',
   'ligne(s) detectee(s) depuis': 'line(s) detected from',
   'Action non autorisee': 'Action not allowed',

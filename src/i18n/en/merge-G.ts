@@ -59,6 +59,5 @@ export const MERGE_G_EN: Record<string, string> = {
   'Les observations ajoutées sur ce dossier apparaîtront ici.':
     'Observations added to this file will appear here.',
 
-  // Send-email dialog (dossiers/envoyer-email-dialog.tsx)
   'Envoyé': 'Sent',
 };

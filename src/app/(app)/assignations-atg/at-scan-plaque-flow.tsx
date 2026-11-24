@@ -152,7 +152,10 @@ export default function AtScanPlaqueFlow({
 
   const handlePhotos = (d: any) => {
     closeAll();
-    router.push(`/assignations-atg/${d.id}?mission=Avant`);
+    // No fixed phase: the mission screen opens on the visit that matters now
+    // (lib/mission-photos currentMissionPhase). « ?mission=Avant » filed the
+    // photos of a checked-in « En cours » visit under « Avant » (QA 008).
+    router.push(`/assignations-atg/${d.id}`);
   };
 
   if (!canUse) return null;

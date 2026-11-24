@@ -26,10 +26,8 @@ export const CHIFFRAGE_B_EN: Record<string, string> = {
   'Import non disponible': 'Import unavailable',
   'Import non disponible pour le chiffreur.': 'Import is not available to the estimator.',
   'Document introuvable.': 'Document not found.',
-  'Mail envoyé': 'Email sent',
   'Accord envoyé à': 'Agreement sent to',
   "Échec de l'envoi": 'Send failed',
-  "Impossible d'envoyer le mail.": 'Unable to send the email.',
   'Correcteur :': 'Reviewer:',
   'Envoyer par mail': 'Send by email',
   'Réforme': 'Write-off',
@@ -88,9 +86,7 @@ export const CHIFFRAGE_B_EN: Record<string, string> = {
 
   // ── Send-by-email dialog ──
   'Choisir un document': 'Choose a document',
-  'Aucun accord disponible pour ce dossier.': 'No agreement available for this file.',
   'Destinataire': 'Recipient',
-  'nom@compagnie.com': 'name@insurer.com',
   'Objet': 'Subject',
   'Message': 'Message',
 };

@@ -440,18 +440,21 @@ export function DevisEditor({
           });
           return;
         }
+        // The AI service out of reach (credit exhausted, quota, overload): say
+        // so, instead of a bare « Extraction auto indisponible » that reads
+        // like a bug (QA Chiffreur #012).
         if (result.reason === 'service-overloaded') {
           toast({
             variant: 'destructive',
-            title: t('Service IA surchargé'),
-            description: t('Le service IA est momentanément surchargé. Réessayez dans quelques minutes.'),
+            title: t('Lecture automatique indisponible'),
+            description: t('La lecture automatique (IA) est indisponible pour le moment. Saisissez les lignes à la main, ou réessayez plus tard.'),
           });
           return;
         }
         if (isManualRetry) {
-          toast({ variant: 'destructive', title: t('Extraction impossible'), description: t('Veuillez saisir les donnees manuellement.') });
+          toast({ variant: 'destructive', title: t('Extraction impossible'), description: t('Veuillez saisir les données manuellement.') });
         } else {
-          toast({ title: t('Extraction auto indisponible'), description: t('Remplissez manuellement ou reessayez.') });
+          toast({ title: t('Extraction auto indisponible'), description: t('Remplissez manuellement ou réessayez.') });
         }
         return;
       }

@@ -1,7 +1,12 @@
 /**
  * Pure status-machine helpers. Derives canonical status labels from domain
- * events (create, planification, photo, sendToChiffrage, chiffreurSave,
- * sendByMail) and exposes predicates for UI filtering / gating.
+ * events (create, planification, photo, sendToChiffrage, chiffreurSave) and
+ * exposes predicates for UI filtering / gating.
+ *
+ * « Accord envoyé » is no longer reached: it was set by the chiffrage page's
+ * « Envoyer par mail », removed with all e-mail sending on 2026-11-24 (owner:
+ * drop the step). Dossiers already in that statut keep it, so the predicates
+ * below still know it.
  *
  * This module is intentionally pure — no Firebase imports, no side effects —
  * so it can be unit-tested and invoked from client/server equally. Callers
@@ -14,8 +19,7 @@ export type StatusEvent =
   | { kind: 'planification'; typeMission: 'Avant' | 'En cours' | 'Après' }
   | { kind: 'photo'; category: 'avant' | 'en_cours' | 'apres' }
   | { kind: 'sendToChiffrage' }
-  | { kind: 'chiffreurSave'; accordKind: 'accord' | 'proposition'; ordinal: number }
-  | { kind: 'sendByMail' };
+  | { kind: 'chiffreurSave'; accordKind: 'accord' | 'proposition'; ordinal: number };
 
 /**
  * Derives the canonical status label for a given domain event.
@@ -58,8 +62,6 @@ export function deriveStatus(event: StatusEvent): string {
       return 'Chiffrage en cours';
     case 'chiffreurSave':
       return ordinalAccordLabel(event.accordKind, event.ordinal);
-    case 'sendByMail':
-      return 'Accord envoyé';
     default: {
       const _exhaustive: never = event;
       return _exhaustive;

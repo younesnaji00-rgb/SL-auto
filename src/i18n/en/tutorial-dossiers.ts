@@ -47,8 +47,6 @@ export const TUTORIAL_DOSSIERS_EN: Record<string, string> = {
   'Statut du dossier': 'File status',
   "Ce badge avance automatiquement à mesure que le dossier progresse dans le flux : création → planification → chiffrage → accord → rapport. C'est le même statut coloré que dans la liste des dossiers.":
     'This badge advances automatically as the file moves through the workflow: creation → scheduling → estimating → agreement → report. It is the same color-coded status as in the file list.',
-  "Ouvre une fenêtre pour envoyer un email lié à ce dossier sans quitter la page.":
-    'Opens a dialog to send an email related to this file without leaving the page.',
   'Historique du dossier': 'File history',
   "Chaque action (création, import, changement de statut, envoi au chiffrage…) est tracée. Ce panneau montre qui a fait quoi, et quand.":
     'Every action (creation, import, status change, sending to estimating…) is logged. This panel shows who did what, and when.',

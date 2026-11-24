@@ -278,6 +278,9 @@ const SYSTEM_LABELS: Record<string, string> = {
   unknown: 'Inconnu',
 };
 
+/** A Firebase uid / document id: one word of 20+ letters, digits, « - » or « _ ». */
+const looksLikeUid = (s: string): boolean => /^[A-Za-z0-9_-]{20,}$/.test(s);
+
 const resolveUserName = (raw: string, lookup: UserLookup): string => {
   if (!raw) return tGlobal(SYSTEM_LABELS.unknown);
   const trimmed = raw.trim();
@@ -287,7 +290,9 @@ const resolveUserName = (raw: string, lookup: UserLookup): string => {
   const lower = lookup.byKey.get(trimmed.toLowerCase());
   if (lower) return lower;
   if (trimmed.includes('@')) return trimmed.split('@')[0];
-  if (trimmed.length > 16) return `${trimmed.slice(0, 6)}…`;
+  // Only an unknown uid is shortened. Every long string used to be, so a step
+  // signed with a name — « directeur des operations » — read « direct… » (QA #075).
+  if (looksLikeUid(trimmed)) return `${trimmed.slice(0, 6)}…`;
   return trimmed;
 };
 
@@ -320,6 +325,13 @@ export default function MonitoringPage() {
   // « Tout » in the preset group brings it back after picking a period.
   const [dateFrom, setDateFrom] = useState<Date | null>(null);
   const [dateTo, setDateTo] = useState<Date | null>(null);
+  // The preset button last clicked; null once a date is typed by hand. Read
+  // from the dates alone, « Semaine » on a Monday (the week starts today) and
+  // « Mois » on the 1st were the same range as « Jour », so the click seemed
+  // to do nothing (QA #076, filed on Monday 2026-11-23).
+  const [clickedPreset, setClickedPreset] = useState<'tout' | 'jour' | 'semaine' | 'mois' | null>(null);
+  const setDateFromByHand = (d: Date | null) => { setClickedPreset(null); setDateFrom(d); };
+  const setDateToByHand = (d: Date | null) => { setClickedPreset(null); setDateTo(d); };
   const [selectedStep, setSelectedStep] = useState<StepKey | null>(null);
   const [selectedStepMode, setSelectedStepMode] = useState<DrawerMode>('realise');
   const [roleFilter, setRoleFilter] = useState<string>(ROLE_FILTER_ALL);
@@ -431,6 +443,11 @@ export default function MonitoringPage() {
         if (name) byKey.set(u.id, name);
         if (role) roleByKey.set(u.id, role);
       }
+      // Workflow entries are often signed with the nom itself (QA #075).
+      if (u.nom?.trim()) {
+        byKey.set(u.nom.trim(), name);
+        byKey.set(u.nom.trim().toLowerCase(), name);
+      }
       if (name && role) roleByKey.set(`nom:${name.toLowerCase()}`, role);
       if (u.email) {
         if (name) {
@@ -455,6 +472,7 @@ export default function MonitoringPage() {
   );
 
   const activePreset = useMemo<'tout' | 'jour' | 'semaine' | 'mois' | 'custom'>(() => {
+    if (clickedPreset) return clickedPreset;
     if (!dateFrom && !dateTo) return 'tout';
     if (!dateFrom || !dateTo) return 'custom';
     const now = new Date();
@@ -467,21 +485,25 @@ export default function MonitoringPage() {
     if (isSameDay(dateFrom, monthStart) && isSameDay(dateTo, todayEnd)) return 'mois';
     return 'custom';
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dateFrom, dateTo, locale]);
+  }, [clickedPreset, dateFrom, dateTo, locale]);
 
   const applyTout = () => {
+    setClickedPreset('tout');
     setDateFrom(null);
     setDateTo(null);
   };
   const applyJour = () => {
+    setClickedPreset('jour');
     setDateFrom(startOfDay(new Date()));
     setDateTo(endOfDay(new Date()));
   };
   const applySemaine = () => {
+    setClickedPreset('semaine');
     setDateFrom(startOfWeek(new Date(), { locale: dateFnsLocale() }));
     setDateTo(endOfDay(new Date()));
   };
   const applyMois = () => {
+    setClickedPreset('mois');
     setDateFrom(startOfMonth(new Date()));
     setDateTo(endOfDay(new Date()));
   };
@@ -620,6 +642,7 @@ export default function MonitoringPage() {
 
   const resetRange = () => {
     // Reset = the default = all time (owner 2026-09-02).
+    setClickedPreset(null);
     setDateFrom(null);
     setDateTo(null);
   };
@@ -672,11 +695,11 @@ export default function MonitoringPage() {
               native date fields side by side (family C). */}
           <div className="flex flex-col gap-1 max-md:hidden">
             <label className="t-label">{t('Du')}</label>
-            <DatePicker value={dateFrom} onChange={setDateFrom} placeholder={t('Date de début')} className="w-44" />
+            <DatePicker value={dateFrom} onChange={setDateFromByHand} placeholder={t('Date de début')} className="w-44" />
           </div>
           <div className="flex flex-col gap-1 max-md:hidden">
             <label className="t-label">{t('Au')}</label>
-            <DatePicker value={dateTo} onChange={setDateTo} placeholder={t('Date de fin')} className="w-44" />
+            <DatePicker value={dateTo} onChange={setDateToByHand} placeholder={t('Date de fin')} className="w-44" />
           </div>
           <div className="grid w-full grid-cols-2 gap-3 md:hidden">
             <label className="flex flex-col gap-1">
@@ -684,7 +707,7 @@ export default function MonitoringPage() {
               <input
                 type="date"
                 value={dateFrom ? format(dateFrom, 'yyyy-MM-dd') : ''}
-                onChange={(e) => setDateFrom(e.target.value ? startOfDay(new Date(e.target.value)) : null)}
+                onChange={(e) => setDateFromByHand(e.target.value ? startOfDay(new Date(e.target.value)) : null)}
                 className="h-12 w-full rounded-md border border-input bg-card px-3 text-[16px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </label>
@@ -693,7 +716,7 @@ export default function MonitoringPage() {
               <input
                 type="date"
                 value={dateTo ? format(dateTo, 'yyyy-MM-dd') : ''}
-                onChange={(e) => setDateTo(e.target.value ? endOfDay(new Date(e.target.value)) : null)}
+                onChange={(e) => setDateToByHand(e.target.value ? endOfDay(new Date(e.target.value)) : null)}
                 className="h-12 w-full rounded-md border border-input bg-card px-3 text-[16px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </label>
@@ -1462,7 +1485,7 @@ function UserView({
               const displayName = resolveUserName(r.user, userLookup);
               return (
                 <TableRow key={r.user}>
-                  <TableCell className={cn(STICKY_CELL, 'max-md:min-w-[8rem]')}>{displayName}</TableCell>
+                  <TableCell className={cn(STICKY_CELL, 'max-md:min-w-[8rem]')} title={displayName}>{displayName}</TableCell>
                   {STEP_KEYS.filter((key) => shown(key)).map((key) => (
                     <StepCell key={key} value={r.enDelai[key]} late={r.horsDelai[key]} />
                   ))}

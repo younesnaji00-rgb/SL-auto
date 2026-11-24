@@ -57,7 +57,8 @@ const resolveUserName = (raw: string | null | undefined, lookup: UserLookup): st
   const lower = lookup.byKey.get(trimmed.toLowerCase());
   if (lower) return lower;
   if (trimmed.includes('@')) return trimmed.split('@')[0];
-  if (trimmed.length > 16) return `${trimmed.slice(0, 6)}…`;
+  // Only an unknown uid is shortened, never a name (QA #075).
+  if (/^[A-Za-z0-9_-]{20,}$/.test(trimmed)) return `${trimmed.slice(0, 6)}…`;
   return trimmed;
 };
 

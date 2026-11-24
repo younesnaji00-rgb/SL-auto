@@ -22,7 +22,6 @@ export const DOSSIER_DETAIL_EN: Record<string, string> = {
   'Vos modifications ont été enregistrées pour le responsable.':
     'Your changes have been saved for your supervisor.',
   'Impossible de sauvegarder le traitement.': 'Could not save your work.',
-  'Envoyer un email': 'Send an email',
   'Historique': 'History',
 
   // ── information-tab.tsx ──
