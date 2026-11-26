@@ -42,7 +42,22 @@ export const SUB_PERMISSIONS = {
   RAPPELS_RECUS: '/mes-rappels#recus',
   RAPPELS_ENVOYES: '/mes-rappels#envoyes',
   DOSSIERS_VALIDATION: '/dossiers#validation',
+  COMPAGNIES_CREATION: '/compagnies#creation',
 } as const;
+
+/**
+ * Role baseline for « Créer une compagnie et choisir les comptes qui la
+ * voient » (owner 2026-10-14): Admin, the Directeurs and the Responsable des
+ * gestionnaires — an Admin-level account with no scope or the « opérations »
+ * scope. A per-account grant / deny on /utilisateurs/[uid] overrides it; the
+ * switch used to be missing, so the button followed the role alone (QA
+ * Responsable des gestionnaires #001, 2026-11-26).
+ *
+ * Shared by the /compagnies gate and the admin permissions tree.
+ */
+export function compagnieCreationRoleDefault(isAdmin: boolean, accessScope: string | null | undefined): boolean {
+  return isAdmin && (!accessScope || accessScope === 'operations');
+}
 
 /**
  * Role baseline for the "Envoyés" tab on /mes-rappels. Gestionnaires only ever

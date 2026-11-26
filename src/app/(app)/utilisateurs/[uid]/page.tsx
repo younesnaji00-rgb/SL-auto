@@ -71,7 +71,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useCurrentUser, canValidateRapport } from '@/hooks/use-current-user';
 import { NAV_GROUPS } from '@/lib/nav-groups';
 import { describeRole, resolveRoleAccess, roleOpensNavItem } from '@/lib/role-access';
-import { rappelsEnvoyesRoleDefault } from '@/lib/permissions';
+import { compagnieCreationRoleDefault, rappelsEnvoyesRoleDefault, SUB_PERMISSIONS } from '@/lib/permissions';
 import { useDoc, useFirestore } from '@/firebase';
 import {
   doc,
@@ -402,11 +402,21 @@ function UserDetail({ params }: { params: Promise<{ uid: string }> }) {
             { id: '/dossiers#validation', label: t('Validation de dossier'), roleDefault: canValidate },
           ];
         } else if (item.href === '/compagnies') {
-          node.children = allCompagnies.map((c) => ({
-            id: `/compagnies#${c.id}`,
-            label: c.nom,
-            roleDefault: parentDefault,
-          }));
+          node.children = [
+            // « Nouvelle compagnie », « Attribuer », « Qui voit … ? » — the same
+            // gate the /compagnies page reads (lib/permissions.ts), so this
+            // switch really shows / hides them (QA Resp. gestionnaires #001).
+            {
+              id: SUB_PERMISSIONS.COMPAGNIES_CREATION,
+              label: t('Créer une compagnie et choisir qui la voit'),
+              roleDefault: parentDefault && compagnieCreationRoleDefault(access.role === 'Admin', access.scope),
+            },
+            ...allCompagnies.map((c) => ({
+              id: `/compagnies#${c.id}`,
+              label: c.nom,
+              roleDefault: parentDefault,
+            })),
+          ];
         }
         out.push(node);
       }
@@ -495,9 +505,15 @@ function UserDetail({ params }: { params: Promise<{ uid: string }> }) {
     children: { id: string; roleDefault: boolean }[],
     nextAllowed: boolean,
   ) => {
+    // Opening the Compagnies page shows its compagnies; it does not also hand
+    // out compagnie creation — that switch is only ever turned on by itself.
+    // Closing the page still turns it off with the rest.
+    const cascaded = nextAllowed
+      ? children.filter((c) => c.id !== SUB_PERMISSIONS.COMPAGNIES_CREATION)
+      : children;
     const updates = [
       { id: parent.id, nextAllowed, roleDefault: parent.roleDefault },
-      ...children.map((c) => ({ id: c.id, nextAllowed, roleDefault: c.roleDefault })),
+      ...cascaded.map((c) => ({ id: c.id, nextAllowed, roleDefault: c.roleDefault })),
     ];
     return applyPermissionUpdates(updates);
   };

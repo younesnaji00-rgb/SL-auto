@@ -6,7 +6,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { Building2, Check, ChevronRight, FileText, FolderOpen, Forward, Inbox, Plus, Upload, Users } from 'lucide-react';
 import { useCompagnies, type Compagnie } from '@/hooks/use-compagnies';
 import { useCurrentUser } from '@/hooks/use-current-user';
-import { hasPermission } from '@/lib/permissions';
+import { compagnieCreationRoleDefault, hasPermission, SUB_PERMISSIONS } from '@/lib/permissions';
 import { useDossiers } from '@/hooks/use-dossiers';
 import { useStorage, useFirestore } from '@/firebase';
 import { doc, updateDoc, writeBatch } from 'firebase/firestore';
@@ -172,8 +172,14 @@ export default function CompagniesClientPage() {
   const { compagnies: allCompagnies, loading: loadingCompagnies, addCompagnie } = useCompagnies();
   const { profile, isAdmin } = useCurrentUser();
   // Admin and the Directeurs (Admin, no scope) and the Responsable des
-  // gestionnaires (Admin of the Opérations side) add compagnies (2026-10-14).
-  const canAddCompagnie = isAdmin && (!profile?.accessScope || profile.accessScope === 'operations');
+  // gestionnaires (Admin of the Opérations side) add compagnies (2026-10-14)
+  // — by default. The account's « Créer une compagnie » switch on
+  // /utilisateurs/[uid] grants or withdraws it (QA Resp. gestionnaires #001).
+  const canAddCompagnie = hasPermission(
+    profile,
+    SUB_PERMISSIONS.COMPAGNIES_CREATION,
+    compagnieCreationRoleDefault(isAdmin, profile?.accessScope),
+  );
   const [newCompagnieOpen, setNewCompagnieOpen] = useState(false);
   // « Qui voit cette compagnie ? » — the same roles give a compagnie to
   // several accounts at once (owner 2026-10-15), from its card, its page, or

@@ -78,6 +78,7 @@ export const ADMIN_EN: Record<string, string> = {
     'Grant or revoke access to any page for this user, regardless of their role. Useful for temporary privileges. "Report a bug" always remains accessible.',
   'Aucun menu configurable.': 'No configurable menu.',
   'Validation de dossier': 'File validation',
+  'Créer une compagnie et choisir qui la voit': 'Create an insurer and choose who sees it',
   'Accordé en plus du rôle': 'Granted in addition to the role',
   'Retiré du rôle': 'Revoked from the role',
   'Accordé': 'Granted',

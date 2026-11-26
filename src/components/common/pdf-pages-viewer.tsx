@@ -209,7 +209,12 @@ export function PdfPagesViewer({ url, onPageChange, className }: PdfPagesViewerP
   React.useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    const measure = () => setWidth(Math.max(0, el.clientWidth - 16));
+    const measure = () => {
+      const next = Math.max(0, el.clientWidth - 16);
+      // Whole-pixel changes only: sub-pixel noise under the density zoom
+      // must not re-render every page.
+      setWidth((w) => (Math.abs(w - next) < 1 ? w : next));
+    };
     measure();
     if (typeof ResizeObserver === 'undefined') {
       window.addEventListener('resize', measure);
@@ -301,9 +306,15 @@ export function PdfPagesViewer({ url, onPageChange, className }: PdfPagesViewerP
   }
 
   return (
+    // `scrollbar-gutter: stable` keeps the scrollbar's room reserved whether
+    // or not it shows, and nothing scrolls sideways (pages are drawn to the
+    // width). Without both, a window a few px shorter than the page looped:
+    // overflow → scrollbars → narrower page → fits → scrollbars gone → wider
+    // page → overflow, many times a second — the preview « shook »
+    // (QA Gestionnaire #012, 2026-11-26).
     <div
       ref={scrollerRef}
-      className={cn('h-full w-full overflow-y-auto overscroll-contain bg-black', className)}
+      className={cn('h-full w-full overflow-y-auto overflow-x-hidden overscroll-contain bg-black [scrollbar-gutter:stable]', className)}
       role="document"
     >
       {!pdfDoc || !meta ? (
