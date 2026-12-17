@@ -301,8 +301,8 @@ dir_cie = ('<section class="panel"><div class="ph"><div><h3>Par compagnie</h3><p
 PIE_DATA = [('Dépôt → note d’honoraire', 3.0, 22), ('Rapport validé → déposé', 2.8, 20), ('1er accord → facture validée', 2.8, 20),
             ('Chiffrage → 1er accord', 2.1, 15), ('Photos avant → envoi au chiffrage', 1.1, 8), ('Planification → photos avant', 1.1, 8),
             ('Création → 1ère planification', 0.8, 6), ('Requête → création', 0.3, 2)]
-# neutral single-hue ramp: slices are sorted by share, darkest = longest step
-PIE_COLORS = ['#1f4d48', '#30645e', '#467b74', '#5e918a', '#7aa79f', '#99bcb6', '#b9d0cc', '#d6e3e0']
+# muted categorical palette (distinct hues, low chroma); order checked for colour-blind separation, wrap included
+PIE_COLORS = ['#3f6d94', '#d6a467', '#4e8a6c', '#8eb2cf', '#5d5a8a', '#9a8fbf', '#8e6c3e', '#a9b56e']
 
 
 def pie_svg(size=230):
