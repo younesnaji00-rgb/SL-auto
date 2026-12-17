@@ -128,9 +128,10 @@ renderVals() {{ return {{}}; }}
 </body>
 </html>
 '''
+import os
 import sys
 names={'A':'A-Calme','B':'B-Blanc','C':'C-Dense'}
 for v in sys.argv[1:]:
-    open(f''+__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'project')+'/{names[v]}.dc.html','w').write(page(v))
+    open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'project',f'{names[v]}.dc.html'),'w').write(page(v))
     print(v, len(page(v)))
 print([ (r['ref'],r['age']) for r in rows[:6]])
