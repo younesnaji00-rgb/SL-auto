@@ -172,14 +172,14 @@ days = ''.join(f'<span class="h">{x}</span>' for x in ['L', 'M', 'M', 'J', 'V', 
 jf_verdict = verdict('Aucun jour férié n’est saisi pour 2027.', 'Sans eux, les délais de janvier compteront les jours fériés comme des jours ouvrés. Les 9 dates de 2026 sont passées.',
                      'Importer les jours fériés du Maroc', kind='warn', ic='calendar')
 write('jours-feries__1366', D2('Jours fériés', 'Youssef El Amrani', 'directeur', 'calendar',
-      '<header class="head"><div><h1>Jours fériés</h1><p>Les délais ne sont pas comptés ces jours-là</p></div><div class="seg"><span>2026 · 9</span><span class="on">2027 · 0</span></div></header>'
+      '<header class="head"><div><h1>Jours fériés</h1><p>Les délais ne sont pas comptés ces jours-là</p></div><div class="hbtns"><div class="seg"><span class="on">2026 · 9</span><span>2027 · 0</span></div><a class="btn sec" href="#">Importer les jours fériés du Maroc</a></div></header>'
       + jf_verdict + '<div class="cols"><section class="panel"><div class="ph"><div><h3>2026</h3><p>9 dates · toutes passées</p></div></div>' + hol_rows + '</section>'
       '<div class="stack"><section class="panel"><div class="ph"><div><h3>Ajouter</h3><p>Une date, une liste ou une capture d’écran</p></div></div>'
       '<div class="seg full" style="margin:0 20px 14px;display:flex"><span class="on">Une date</span><span>Une liste</span><span>Une image</span></div>'
       f'<div class="cal"><div class="mh">{ic("back", 16)} Décembre 2026 {ic("arrow", 16)}</div><div class="gr">{days}</div></div>'
       '<div class="pfoot"><span>Cliquez un jour pour l’ajouter</span><span></span></div></section></div></div>'))
 write('jours-feries__390', PH2('Jours fériés', 'Youssef El Amrani', 'Admin',
-      '<div class="seg" style="margin-bottom:14px"><span>2026 · 9</span><span class="on">2027 · 0</span></div>' + jf_verdict
+      '<div class="seg" style="margin-bottom:14px"><span class="on">2026 · 9</span><span>2027 · 0</span></div>'
       + '<section class="panel"><div class="ph"><h3>2026 · passées</h3></div>' + hol_rows.replace('padding:10px 20px', '') + '</section>'
       + f'<a class="fab" href="#">{ic("plus", 18)} Ajouter</a>'))
 
@@ -194,7 +194,7 @@ write('tampons__1366', D2('Tampons', 'Youssef El Amrani', 'directeur', 'stamp',
       f'<div class="empty">{ic("stamp", 26)}<b>Aucun tampon</b>Glissez des images ici (PNG, JPG). Le nom du fichier devient le nom du tampon.</div></section>'
       '<section class="panel"><div class="ph"><div><h3>Par chiffreur</h3><p>Disponible après l’import d’un tampon</p></div></div>' + tamp_assign + '</section></div>'))
 write('tampons__390', PH2('Tampons', 'Youssef El Amrani', 'Admin',
-      verdict('Les 2 chiffreurs n’ont pas de tampon.', 'Leurs devis générés ne seront pas tamponnés.', 'Importer des tampons', kind='warn', ic='stamp')
+      f'<a class="btn pri" href="#" style="width:100%;justify-content:center;margin-bottom:14px">{ic("upload", 16)} Importer des tampons</a>'
       + '<section class="panel"><div class="ph"><h3>Par chiffreur</h3></div>' + ''.join(
           f'<div class="row"><span class="av">{ini(n)}</span><div class="who"><b>{n}</b><span>Aucun tampon</span></div><span class="chev">{ic("chev", 18)}</span></div>' for n in ('Hamza Alaoui', 'Nadia Chraibi')) + '</section>'))
 
@@ -206,13 +206,11 @@ login_form = ('<div class="card"><h1>Connexion</h1><p>Entrez vos identifiants po
               '<p style="font-size:12.5px;color:var(--ink3);margin-top:16px">Gestionnaires, chiffreurs et agents : un seul appareil connecté à la fois. Les agents de terrain se connectent depuis leur téléphone.</p></div>')
 (OUT / 'login__1366.html').write_text(
     f'<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Connexion</title><style>{CSS.replace(CSS_LIST_MARK, CSS_LIST + CSS_B1 + CSS_B2)}</style></head><body>'
-    '<div class="login"><section class="brand"><div class="lg">SL <span style="font-weight:400;font-size:15px;letter-spacing:.18em;margin-left:10px">AUTO EXPERTISE</span></div>'
-    '<div><h2>Les dossiers d’expertise, du sinistre à la note d’honoraire.</h2><p>Casablanca · Rabat · Fès</p></div><small>Accès réservé à l’équipe du cabinet</small></section>'
-    f'<section class="formw">{login_form}</section></div></body></html>', encoding='utf-8')
+    '<div class="login" style="grid-template-columns:1fr"><section class="formw"><div><div style="font:600 30px Outfit;margin-bottom:28px">SL <span style="font-weight:400;font-size:14px;letter-spacing:.18em;margin-left:8px;color:var(--ink3)">AUTO EXPERTISE</span></div>'
+    f'{login_form}</div></section></div></body></html>', encoding='utf-8')
 (OUT / 'login__390.html').write_text(
     f'<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Connexion</title><style>{CSS.replace(CSS_LIST_MARK, CSS_LIST + CSS_B1 + CSS_B2)}</style></head><body>'
-    '<div class="phone" style="padding:0"><div style="background:var(--teal-d);color:#fff;padding:48px 24px 28px"><div style="font:600 26px Outfit">SL <span style="font-weight:400;font-size:12px;letter-spacing:.18em;margin-left:6px">AUTO EXPERTISE</span></div>'
-    '<div style="font:600 24px/1.2 Outfit;margin-top:28px">Les dossiers d’expertise, du sinistre à la note d’honoraire.</div></div>'
+    '<div class="phone" style="padding:0"><div style="padding:56px 20px 0"><div style="font:600 26px Outfit">SL <span style="font-weight:400;font-size:12px;letter-spacing:.18em;margin-left:6px;color:var(--ink3)">AUTO EXPERTISE</span></div></div>'
     f'<div style="padding:24px 20px" class="login">{login_form.replace("width:400px", "")}</div></div></body></html>'.replace('class="login"', 'class="loginm"'), encoding='utf-8')
 
 # ───────────────────────── Menu utilisateur ─────────────────────────

@@ -225,6 +225,7 @@ def kstrip(items):
 
 
 def verdict(title, text, btn=None, kind='', ic='alert'):
+    return ''  # summary cards removed everywhere (user feedback, 17/12)
     b = f'<a class="btn pri" href="#">{E(btn)} {icon("arrow",16)}</a>' if btn else ''
     return f'<section class="verdict {kind}"><div class="ic">{icon(ic,24)}</div><div class="grow"><h2>{title}</h2><p>{text}</p></div>{b}</section>'
 
@@ -260,7 +261,13 @@ def accordion(title, sub, rows):
     return f'<section class="acc"><div class="ah">{E(title)}<span>{E(sub)}</span></div>{r}</section>'
 
 
+SKIP = {'dashboard-gestionnaire__1366', 'dashboard-gestionnaire__390', 'dashboard-chiffreur__1366', 'dashboard-chiffreur__390'}
+
+
 def write(name, html):
+    if name in SKIP:
+        (OUT / f'{name}.html').unlink(missing_ok=True)
+        return
     (OUT / f'{name}.html').write_text(html, encoding='utf-8')
 
 
@@ -290,18 +297,64 @@ dir_cie = ('<section class="panel"><div class="ph"><div><h3>Par compagnie</h3><p
                    ('RMA', [('t', 63)], '63 %', '7 en cours'),
                    ('Sanlam', [('t', 60)], '60 %', '7 en cours')])
            + '<div class="note">Facture → rapport en 48 h : <b style="color:var(--green)">100 %</b> (4 sur 4)</div></section>')
+
+PIE_DATA = [('Dépôt → note d’honoraire', 3.0, 22), ('Rapport validé → déposé', 2.8, 20), ('1er accord → facture validée', 2.8, 20),
+            ('Chiffrage → 1er accord', 2.1, 15), ('Photos avant → envoi au chiffrage', 1.1, 8), ('Planification → photos avant', 1.1, 8),
+            ('Création → 1ère planification', 0.8, 6), ('Requête → création', 0.3, 2)]
+PIE_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647']
+
+
+def pie_svg(size=230):
+    import math
+    tot = sum(v for _, v, _ in PIE_DATA); a0 = -math.pi / 2; r = size / 2 - 4; c = size / 2; out = ''
+    for (n, v, pc), col in zip(PIE_DATA, PIE_COLORS):
+        a1 = a0 + 2 * math.pi * v / tot
+        x0, y0, x1, y1 = c + r * math.cos(a0), c + r * math.sin(a0), c + r * math.cos(a1), c + r * math.sin(a1)
+        big = 1 if a1 - a0 > math.pi else 0
+        out += f'<path d="M{c},{c} L{x0:.1f},{y0:.1f} A{r},{r} 0 {big} 1 {x1:.1f},{y1:.1f} Z" fill="{col}" stroke="#fff" stroke-width="2" stroke-linejoin="round"><title>{n} : {str(v).replace(".", ",")} j, {pc} %</title></path>'
+        a0 = a1
+    return f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" role="img" aria-label="Part de chaque étape dans le délai médian">{out}</svg>'
+
+
+def pie_panel(phone_=False):
+    leg = ''.join(f'<div class="pl"><i style="background:{col}"></i><span class="pn">{E(n)}</span><b>{str(v).replace(".", ",")} j</b><span class="pp">{pc} %</span></div>'
+                  for (n, v, pc), col in zip(PIE_DATA, PIE_COLORS))
+    return (f'<section class="panel"><div class="ph"><div><h3>Où le temps passe</h3><p>Part de chaque étape dans le délai médian · somme 13,9 j</p></div><a href="#">Tableau</a></div>'
+            f'<div class="piew{" pv" if phone_ else ""}"><div class="pie">{pie_svg(200 if phone_ else 230)}</div><div class="plg">{leg}</div></div></section>')
+
+
+CIE_DATA = [('Wafa Assurance', 9, 7), ('RMA', 7, 4), ('Sanlam', 7, 5)]
+
+
+def cie_panel():
+    rows = ''
+    for n, c, r in CIE_DATA:
+        rows += (f'<div class="brow"><div class="n">{n}</div><div class="track" style="width:{c / 9 * 100:.0f}%"><i class="r" style="width:{r / c * 100:.0f}%"></i><i class="t" style="width:{(c - r) / c * 100:.0f}%;margin-left:2px"></i></div>'
+                 f'<div class="val">{c} <small>{round(c / 23 * 100)} % · {r} en retard</small></div></div>')
+    return ('<section class="panel"><div class="ph"><div><h3>Répartition par compagnie</h3><p>23 dossiers en cours</p></div><a href="#">Détail</a></div>' + rows
+            + '<div class="legend" style="padding-top:12px"><span><i style="background:#b9473f"></i>En retard</span><span><i style="background:var(--teal)"></i>Dans les délais</span></div></section>')
+
+
+CSS_PIE = """
+.piew{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:center;padding:4px 20px 20px}
+.piew.pv{grid-template-columns:1fr;justify-items:center;padding:4px 16px 16px}
+.plg{display:flex;flex-direction:column;gap:2px;width:100%}
+.pl{display:grid;grid-template-columns:12px 1fr auto 44px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line2);font-size:13.5px}
+.pl:first-child{border-top:0}
+.pl i{width:12px;height:12px;border-radius:3px}
+.pl b{font-weight:600}.pl .pp{color:var(--ink3);text-align:right}
+"""
+
 dir_acc = accordion('Analyse détaillée', 'fermée par défaut', [
-    ('Délai étape par étape', '8 étapes · tableau et P90'),
-    ('Charge par personne', '2 gestionnaires · 23 dossiers chacun'),
+        ('Charge par personne', '2 gestionnaires · 23 dossiers chacun'),
     ('Entrées et sorties par semaine', '25 entrées · 2 clôtures · 13 semaines'),
-    ('Par compagnie, tableau complet', 'entrées, délais, 1er accord net')])
+    ('Par compagnie, tableau complet', 'entrées, délais, rendus dans les délais')])
 dir_head = head('Bonjour Youssef', 'Jeudi 17 décembre · vue Direction', ['Direction', 'Gestionnaires', 'Chiffreurs', 'Terrain'], 'Direction')
 write('dashboard-direction__1366', desktop('Tableau de bord', 'Youssef El Amrani', 'directeur', 'grid',
-      dir_head + dir_verdict + dir_kpis + f'<div class="cols"><div class="stack">{dir_where}{dir_slow}</div><div class="stack side">{dir_cie}</div></div>' + dir_acc))
+      dir_head + dir_kpis + f'<div class="cols" style="grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)"><div class="stack">{pie_panel()}</div><div class="stack side">{dir_where}{cie_panel()}</div></div>' + dir_acc).replace('/* list */', CSS_PIE + '/* list */'))
 write('dashboard-direction__390', phone('Tableau de bord', 'Youssef El Amrani', 'Pilotage',
-      head('Bonjour Youssef', 'Jeudi 17 décembre', ['Direction', 'Gest.', 'Chiffr.', 'Terrain'], 'Direction') + kstrip([('23','en cours',False),('9','en retard',True),('54 %','en 24 h',False),('9,1 j','délai moyen',False)])
-      + dir_verdict
-      + f'<div class="stack">{dir_where}{dir_cie}</div>' + dir_acc))
+      head('Bonjour Youssef', 'Jeudi 17 décembre', ['Direction', 'Gest.', 'Chiffr.', 'Terrain'], 'Direction') + kstrip([('23','en cours',False),('9','en retard',True),('54 %','en 24 h',False),('9,1 j','délai médian',False)])
+      + f'<div class="stack">{pie_panel(True)}{dir_where}{cie_panel()}</div>' + dir_acc).replace('/* list */', CSS_PIE + '/* list */'))
 
 # ───────────────────────── Gestionnaire ─────────────────────────
 gest_rows = [
@@ -544,7 +597,6 @@ def atg_cards(agent):
     return out
 write('missions-terrain__390', phone('Missions', 'Omar Idrissi', 'Terrain',
       '<div class="seg" style="margin-bottom:12px"><span class="on">Avant · 13</span><span>En cours · 11</span><span>Après · 10</span></div>'
-      + kstrip([('12', 'en retard', True), ('1', 'à venir', False), ('0', 'aujourd’hui', False)])
       + atg_cards('Omar Idrissi')).replace(CSS_LIST_MARK, CSS_LIST))
 
 CHIF = [  # ref, kind, detail, statut, assuré, plaque, chiffreur, nature, reçu, compagnie
@@ -589,7 +641,6 @@ def chif_cards():
     return out
 write('chiffrage-file__390', phone('Chiffrage', 'Hamza Alaoui', 'Chiffrage',
       '<div class="seg" style="margin-bottom:12px"><span>À traiter · 3</span><span class="on">Tous · 11</span></div>'
-      + kstrip([('3', 'en retard', True), ('8', 'terminés', False), ('0', 'aujourd’hui', False)])
       + chif_cards()).replace(CSS_LIST_MARK, CSS_LIST))
 
 exec((Path(__file__).parent / 'b1.py').read_text(encoding='utf-8'))

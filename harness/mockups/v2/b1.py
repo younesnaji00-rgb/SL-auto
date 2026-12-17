@@ -382,12 +382,12 @@ past = ('<section class="panel" style="margin-top:16px"><div class="ph"><div><h3
 rec_head = ('<div class="crumb"><span>Dossiers</span>' + ic('chev', 14) + '<b>SL-2026-0115</b></div>'
             '<div class="rhead"><div><span class="mono" style="color:var(--ink3)">SL-2026-0115</span><h1>Amrani Mustapha</h1>'
             '<div class="sub"><span>Sanlam</span><span>Peugeot 208 · <span class="mono" style="font-weight:500">30867-D-26</span></span><span>Contradictoire 2ème</span><span>Gestionnaire : Salma Bennani</span></div></div>'
-            f'<div class="hbtns">{stage("Accord")}<a class="btn sec" href="#">{ic("more", 18)}</a></div></div>')
+            f'<div class="hbtns">{stage("Accord")}<a class="btn sec" href="#">Envoyer au chiffrage</a><a class="btn pri" href="#">{ic("upload", 16)} Déposer les pièces</a><a class="btn sec" href="#">{ic("more", 18)}</a></div></div>')
 rec_next = ('<section class="next"><div class="grow"><div class="k">Prochaine étape</div><h2>Il manque 5 pièces et le devis garage pour le 1er accord.</h2>'
             '<p>Le chiffrage est en cours chez Hamza Alaoui. Le dossier a 14 jours.</p></div>'
             f'<a class="btn sec" href="#">Envoyer au chiffrage</a><a class="btn pri" href="#">{ic("upload", 16)} Déposer les pièces</a></section>')
 write('dossier__1366', D('Dossier SL-2026-0115', 'Youssef El Amrani', 'directeur', 'folder',
-      rec_head + steps_bar() + rec_next + f'<div class="cols"><div>{cur_step}{fiche()}{past}</div><div class="stack">{activity}</div></div>'))
+      rec_head + steps_bar() + f'<div class="cols"><div>{cur_step}{fiche()}{past}</div><div class="stack">{activity}</div></div>'))
 
 ph_steps = ''.join(f'<i class="{"d" if s == "done" else "c" if s == "cur" else ""}"></i>' for s, n, sub in STEPS)
 write('dossier__390', PH('SL-2026-0115', 'Youssef El Amrani', 'Travail',
@@ -395,8 +395,7 @@ write('dossier__390', PH('SL-2026-0115', 'Youssef El Amrani', 'Travail',
       '<div style="color:var(--ink2);font-size:13.5px;margin-top:4px">Sanlam · Peugeot 208 · 30867-D-26</div>'
       f'<div style="display:flex;gap:8px;align-items:center;margin-top:10px">{stage("Accord")}<span style="font-size:13px;color:var(--ink3)">Contradictoire 2ème · 14 j</span></div></div>'
       f'<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;font-size:13px"><b style="font-weight:600">Étape 3 sur 8 · 1er accord</b><span style="color:var(--ink3)">5 faites</span></div><div class="pbar">{ph_steps}</div></div>'
-      '<section class="verdict warn" style="margin-top:14px"><h2>Il manque 5 pièces et le devis garage.</h2><p>Le chiffrage est en cours chez Hamza Alaoui.</p>'
-      f'<a class="btn pri" href="#">{ic("upload", 16)} Déposer les pièces</a></section>'
+      f'<a class="btn pri" href="#" style="width:100%;justify-content:center;margin:14px 0">{ic("upload", 16)} Déposer les pièces</a>'
       + '<section class="panel">' + ''.join(chk('no', t, s) for t, s in MISSING) + chk('no', 'Devis Garage ou Facture Garage', 'au moins un · 0/2 reçu') + '</section>'
       + accordion('Fiche du dossier', 'Dossier, assuré, véhicule…', [('Dossier', 'Sanlam · SIN/2026/020954'), ('Assuré', '+212 683 42 94 58'), ('Véhicule', 'Peugeot 208 · 144 354 km'), ('Partie adverse', 'Ghita Benmoussa · Wafa'), ('Experts', 'Cabinet SL Auto Expertise')])
       + accordion('Toutes les étapes', '5 sur 8 faites', [('✓ Visite avant', '4 déc. 15:30'), ('✓ Visite en cours', '6 déc. 16:30'), ('✓ Visite après', '8 déc. 09:30'), ('Rapport', 'à faire')])
@@ -443,7 +442,7 @@ chd_head = ('<div class="crumb"><span>Chiffrage</span>' + ic('chev', 14) + '<b>S
             f'{ic("back", 14)} 3 sur 4 {ic("arrow", 14)}</span></div>'
             '<div class="rhead"><div><span class="mono" style="color:var(--ink3)">SL-2026-0111 · chiffrage</span><h1>Tahiri Rachid</h1>'
             '<div class="sub"><span>RMA</span><span>Skoda Octavia · <span class="mono" style="font-weight:500">89190-W-41</span></span><span>Classique</span><span>Chiffreur : Hamza Alaoui</span></div></div>'
-            f'<div class="hbtns">{stage("Chiffrage en cours")}<a class="btn sec" href="#">Réforme</a></div></div>')
+            f'<div class="hbtns"><span class="tag red">En retard · 2 j 17 h</span>{stage("Chiffrage en cours")}<a class="btn sec" href="#">Réforme</a><a class="btn pri" href="#">Éditer le devis</a></div></div>')
 chd_next = ('<section class="next" style="border-left-color:var(--red);border-color:#ecc7c1"><div class="grow"><div class="k" style="color:var(--red)">En retard · depuis 2 j 17 h</div>'
             '<h2>À rendre : le devis accordé et la 1ère proposition d’accord.</h2><p>Reçu le 13/12 · 2 nouvelles observations du gestionnaire.</p></div>'
             '<a class="btn sec" href="#">Lire les observations</a><a class="btn pri" href="#">Éditer le devis</a></section>')
@@ -459,12 +458,12 @@ chd_right = ('<div class="stack"><section class="panel"><div class="ph"><div><h3
              '<section class="panel"><div class="ph"><div><h3>Tous les documents</h3><p>0 document</p></div></div>'
              f'<div style="margin:0 20px 20px;border:1.5px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--ink3);font-size:13.5px">{ic("upload", 20)}<br>Glissez des fichiers ici ou <a href="#">importez</a></div></section></div>')
 write('chiffrage-detail__1366', D('Chiffrage SL-2026-0111', 'Youssef El Amrani', 'directeur', 'calc',
-      chd_head + chd_next + f'<div class="cols">{chd_left}{chd_right}</div>'))
+      chd_head + f'<div class="cols">{chd_left}{chd_right}</div>'))
 write('chiffrage-detail__390', PH('Chiffrage', 'Hamza Alaoui', 'Chiffrage',
       '<div><span class="mono" style="color:var(--ink3)">SL-2026-0111</span><h1 style="font:600 24px Outfit;margin-top:2px">Tahiri Rachid</h1>'
       '<div style="color:var(--ink2);font-size:13.5px;margin-top:4px">RMA · Skoda Octavia · 89190-W-41</div></div>'
-      '<section class="verdict" style="margin-top:14px"><h2>En retard · 2 j 17 h</h2><p>À rendre : devis accordé et 1ère proposition d’accord.</p>'
-      '<a class="btn pri" href="#">Éditer le devis</a></section>'
+      '<div style="display:flex;gap:8px;align-items:center;margin:10px 0 12px"><span class="tag red">En retard · 2 j 17 h</span>' + stage("Chiffrage en cours") + '</div>'
+      '<a class="btn pri" href="#" style="width:100%;justify-content:center;margin-bottom:14px">Éditer le devis</a>'
       + '<section class="panel">' + chk('wait', 'Devis accordé', 'en attente') + chk('wait', '1ère proposition (devis)', 'en attente')
       + chk('wait', 'Facture accordée', 'en attente') + chk('wait', '1ère proposition (facture)', 'en attente') + '</section>'
       + accordion('Reçu du garage', '0 document', [('Devis Garage', '0/2'), ('Facture Garage', '0/2')])
