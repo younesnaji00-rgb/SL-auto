@@ -1,0 +1,61 @@
+[
+  {
+    "key": "directeur",
+    "uid": "u-directeur",
+    "nom": "Youssef El Amrani",
+    "role": "Directeur",
+    "password": "Harness-Dir-2026"
+  },
+  {
+    "key": "gestionnaire",
+    "uid": "u-gestionnaire",
+    "nom": "Salma Bennani",
+    "role": "Gestionnaire",
+    "password": "Harness-Ges-2026"
+  },
+  {
+    "key": "chiffreur",
+    "uid": "u-chiffreur",
+    "nom": "Hamza Alaoui",
+    "role": "Chiffreur",
+    "password": "Harness-Chi-2026"
+  },
+  {
+    "key": "terrain",
+    "uid": "u-terrain",
+    "nom": "Omar Idrissi",
+    "role": "Agent de Terrain",
+    "zone": "Casablanca",
+    "password": "Harness-Ter-2026"
+  },
+  {
+    "key": "gestionnaire2",
+    "uid": "u-gestionnaire2",
+    "nom": "Karim Tazi",
+    "role": "Gestionnaire",
+    "password": "Harness-Ges2-2026"
+  },
+  {
+    "key": "chiffreur2",
+    "uid": "u-chiffreur2",
+    "nom": "Nadia Chraibi",
+    "role": "Chiffreur",
+    "password": "Harness-Chi2-2026"
+  },
+  {
+    "key": "terrain2",
+    "uid": "u-terrain2",
+    "nom": "Mehdi Berrada",
+    "role": "Agent de Terrain",
+    "zone": "Rabat",
+    "password": "Harness-Ter2-2026"
+  },
+  {
+    "key": "terrain3",
+    "uid": "u-terrain3",
+    "nom": "Rachid Fassi Fihri",
+    "role": "Agent de Terrain",
+    "zone": "Fès",
+    "password": "Harness-Ter3-2026"
+  }
+]

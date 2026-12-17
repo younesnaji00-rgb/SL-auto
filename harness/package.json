@@ -1,0 +1,12 @@
+{
+  "name": "sl-auto-screenshot-harness",
+  "private": true,
+  "description": "Headless screenshots of SL Auto against the local Firebase emulators. See README.md.",
+  "scripts": {
+    "seed": "node seed.cjs",
+    "shots": "node shots.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
