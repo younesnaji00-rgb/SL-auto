@@ -49,8 +49,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useHotkeys } from '@/hooks/use-hotkeys';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { DossierKpiStrip } from '@/components/dossiers/dossier-kpi-strip';
+import { DossierFilterChips } from '@/components/dossiers/dossier-kpi-strip';
 import { CompagnieScopeNote } from '@/components/dossiers/compagnie-scope-note';
 import { ResponsablePill } from '@/components/ui/responsable-pill';
 import { isTeamLead, teamRoleOf } from '@/lib/role-access';
@@ -145,6 +144,28 @@ const EXPORT_COLUMNS: ExportColumn[] = [
   { key: 'dateRequete', label: 'Date Requête' },
   // provenance
   { key: 'createdByName', label: 'Créé par' },
+];
+
+// Redesign 2026-12-17: six columns by default instead of sixteen. What
+// matters from the hidden ones rides as a second line in the visible cells
+// (plate under the réf, compagnie · nature under the assuré, the creator
+// under the date) for as long as its own column is hidden. Every column is
+// still in « Affichage ». The filter key was renamed from `hiddenCols` so
+// that browsers which saved the old « show everything » choice start from
+// this default once.
+const DEFAULT_HIDDEN_COLUMNS = [
+  'compagnie',
+  'referenceCompagnie',
+  'policeNumber',
+  'garageName',
+  'nature',
+  'typeDossier',
+  'vehicule',
+  'matricule',
+  'matriculeAnterieur',
+  'dateSinistre',
+  'dateRequete',
+  'createdByName',
 ];
 
 // The identifier column can never be hidden — it is the row's anchor.
@@ -343,7 +364,7 @@ export default function DossiersClientPage() {
   // `lateFirst` is the phone-only « En retard d'abord » order (mobile
   // synthesis §4 sort): it re-partitions the creation sort so late rows lead.
   // Nothing on the desktop sets it, so the desktop order is unchanged.
-  const filterDefaults = { search: '', scope: 'a-traiter' as 'a-traiter' | 'tous', lateOnly: false, nature: 'Toutes', status: 'Tous', compagnie: 'Toutes', observation: 'Toutes', creator: 'Tous', dateFrom: '', dateTo: '', rowsPerPage: 25, sortByCreation: 'desc' as 'desc' | 'asc', lateFirst: false, datePreset: null as 'jour' | 'semaine' | 'mois' | 'personnalise' | null, hiddenCols: [] as string[], density: 'normale' as 'compacte' | 'normale' | 'confortable' };
+  const filterDefaults = { search: '', scope: 'a-traiter' as 'a-traiter' | 'tous', lateOnly: false, nature: 'Toutes', status: 'Tous', compagnie: 'Toutes', observation: 'Toutes', creator: 'Tous', dateFrom: '', dateTo: '', rowsPerPage: 25, sortByCreation: 'desc' as 'desc' | 'asc', lateFirst: false, datePreset: null as 'jour' | 'semaine' | 'mois' | 'personnalise' | null, hiddenColumns: [...DEFAULT_HIDDEN_COLUMNS] as string[], density: 'normale' as 'compacte' | 'normale' | 'confortable' };
   type DossierFilters = typeof filterDefaults;
   const [filters, setFilters, clearFilter] = usePersistedFilters('dossiers', filterDefaults);
   const rowsPerPage = filters.rowsPerPage;
@@ -553,9 +574,10 @@ export default function DossiersClientPage() {
   // Columns the user chose to hide (persisted with the filters; default = all
   // visible so nothing changes until the user opts in via « Colonnes »).
   const visibleColumns = useMemo(
-    () => EXPORT_COLUMNS.filter((c) => c.key === 'refExpert' || !filters.hiddenCols.includes(c.key)),
-    [filters.hiddenCols],
+    () => EXPORT_COLUMNS.filter((c) => c.key === 'refExpert' || !filters.hiddenColumns.includes(c.key)),
+    [filters.hiddenColumns],
   );
+  const isColHidden = (k: string) => filters.hiddenColumns.includes(k);
   const colCount = visibleColumns.length + 1; // + checkbox (Rappeler) or actions column
   // References carried by two or more loaded dossiers — badged « Doublon »
   // so duplicates that predate the save gate are visible (QA bug 002).
@@ -966,12 +988,19 @@ export default function DossiersClientPage() {
             ) : (
               <span className="font-sans font-normal text-ink-4">{t('Sans réf.')}</span>
             )}
+            {isColHidden('matricule') && (d.matricule || d.vehicule?.immatriculation) && (
+              <span className="mt-0.5 block text-[12px] font-normal text-ink-3">{d.matricule || d.vehicule?.immatriculation}</span>
+            )}
           </TableCell>
         );
       case 'assure':
         return (
-          <TableCell key={key} className="max-w-[220px] truncate" title={renderAssure(d.assure) || undefined}>
-            {cell(renderAssure(d.assure))}
+          <TableCell key={key} className="max-w-[210px]" title={renderAssure(d.assure) || undefined}>
+            <span className="block truncate">{cell(renderAssure(d.assure))}</span>
+            {(() => {
+              const sub = [isColHidden('compagnie') ? d.compagnie : '', isColHidden('nature') && d.nature ? t(d.nature) : ''].filter(Boolean).join(' · ');
+              return sub ? <span className="mt-0.5 block truncate text-[12px] text-ink-3">{sub}</span> : null;
+            })()}
           </TableCell>
         );
       case 'statut':
@@ -982,7 +1011,7 @@ export default function DossiersClientPage() {
               e.stopPropagation();
               setStatusHistoryDossier(d);
             }}
-            className={cn('min-w-[200px]', !exportMode && 'cursor-pointer hover:bg-surface-3 transition-colors')}
+            className={cn('min-w-[170px]', !exportMode && 'cursor-pointer hover:bg-surface-3 transition-colors')}
             title={!exportMode ? t("Voir l'historique des statuts") : undefined}
             data-tour="dos-statut-cell"
           >
@@ -1003,11 +1032,12 @@ export default function DossiersClientPage() {
             title={!exportMode ? t("Voir l'historique des observations") : undefined}
           >
             {d.lastObservation?.text ? (
-              // Warning pair chip — the only emphasis for an open observation
-              // (Badge primitive instead of raw markup, element-specs §11).
-              <Badge variant="warning" className="max-w-[260px]" title={d.lastObservation.text}>
-                <span className="truncate">{d.lastObservation.text}</span>
-              </Badge>
+              // Redesign 2026-12-17: plain quiet text — an observation on
+              // every row is not an exception, so it no longer takes the
+              // warning colour (the colour stays for « En retard »).
+              <span className="block max-w-[220px] truncate text-[13px] text-ink-2" title={d.lastObservation.text}>
+                {d.lastObservation.text}
+              </span>
             ) : (
               <span className="text-ink-4">—</span>
             )}
@@ -1023,9 +1053,14 @@ export default function DossiersClientPage() {
         return (
           <TableCell key={key} className="tabular-nums" title={relativeDate((d as any).createdAt)}>
             {late ? (
-              <Badge variant="danger" className="tabular-nums">{age} {t('j')}</Badge>
+              <>
+                <Badge variant="danger">{t('En retard')}</Badge>
+                <span className="mt-1 block whitespace-nowrap text-[12px] text-ink-3">
+                  {age} {t('j')}
+                </span>
+              </>
             ) : (
-              <span className="text-ink-2">{age} {t('j')}</span>
+              <span className="whitespace-nowrap text-ink-2">{age} {t('j')}</span>
             )}
           </TableCell>
         );
@@ -1034,6 +1069,9 @@ export default function DossiersClientPage() {
         return (
           <TableCell key={key} className="tabular-nums" title={relativeDate((d as any).createdAt)}>
             {cell(formatDate((d as any).createdAt))}
+            {isColHidden('createdByName') && resolveCreatorName(d) && (
+              <span className="mt-0.5 block max-w-[160px] truncate text-[12px] text-ink-3">{t('par')} {resolveCreatorName(d)}</span>
+            )}
           </TableCell>
         );
       case 'compagnie':
@@ -1196,37 +1234,14 @@ export default function DossiersClientPage() {
     }
   }
 
-  // View scope — a real view switcher, so it draws the browser-tab anatomy
-  // (owner ruling §4: "every tab switch"; the Tabs primitive carries
-  // .tab-slope). « À traiter » is the armed default view. On phones it rides
-  // in the sticky search row's `below` slot instead of PageHeader.tabs, so
-  // only ONE row is pinned under the 48 px bar (research §9 sticky budget).
-  const scopeTabs = (
-    <Tabs value={filters.scope} onValueChange={(v) => { setFilters({ scope: v as 'a-traiter' | 'tous' }); setPage(1); }}>
-      <TabsList aria-label={t('Portée de la liste')} data-tour="dos-scope-tabs" className="max-md:w-full">
-        <TabsTrigger value="a-traiter" className="max-md:flex-1">
-          {t('À traiter')}
-          <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-surface-3 px-1.5 text-[11px] font-medium tabular-nums text-ink-2">
-            {loading ? '…' : kpi.aTraiter}
-          </span>
-        </TabsTrigger>
-        <TabsTrigger value="tous" className="max-md:flex-1">
-          {t('Tous')}
-          <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-surface-3 px-1.5 text-[11px] font-medium tabular-nums text-ink-2">
-            {loading ? '…' : kpi.total}
-          </span>
-        </TabsTrigger>
-      </TabsList>
-    </Tabs>
-  );
-
   return (
     <div className="space-y-6 max-md:space-y-4">
       <PageHeader
         title={pageTitle}
         subtitle={pageSubtitle}
         count={loading || isPhone ? undefined : dossierList.length}
-        tabs={isPhone ? undefined : scopeTabs}
+        // Redesign 2026-12-17: no tabs row — « À traiter » and « Tous » are
+        // two of the filter chips under the header (DossierFilterChips).
         onSearchFocus={() => searchRowRef.current?.focus()}
         primaryAction={
           exportMode || !canEditDossiers
@@ -1281,8 +1296,9 @@ export default function DossiersClientPage() {
           Desktop/tablet only since the mobile redesign — on a phone the
           sticky scope pills carry the same three counts. */}
       {!isPhone && (
-      <DossierKpiStrip
+      <DossierFilterChips
         dataTour="dos-kpis"
+        ariaLabel={t('Portée de la liste')}
         loading={loading}
         tiles={[
           // A tile shows exactly the set it counts (QA GE-001): clicking it
@@ -1316,7 +1332,7 @@ export default function DossiersClientPage() {
           },
           {
             key: 'total',
-            label: t('Total'),
+            label: t('Tous'),
             value: kpi.total,
             caption: t('tous statuts'),
             active: filters.scope === 'tous' && !hasAttributeFilters && !filters.search.trim(),
@@ -1374,7 +1390,7 @@ export default function DossiersClientPage() {
             />
           </div>
           {/* Merge over the defaults: a view saved before a filter key
-              existed (scope, lateOnly, hiddenCols, density…) must not strip
+              existed (scope, lateOnly, hiddenColumns, density…) must not strip
               that key from the state. */}
           <SavedViews storageKey="dossiers" dataTour="dos-views" current={filters} onApply={(f) => { setFilters(() => ({ ...filterDefaults, ...f })); setPage(1); }} />
         </div>
@@ -1442,7 +1458,7 @@ export default function DossiersClientPage() {
               <Button variant="ghost" size="sm" className="gap-1.5 text-ink-3" title={t("Colonnes et densité d'affichage")} data-tour="dos-affichage">
                 <Columns3 className="h-4 w-4" aria-hidden />
                 {t('Affichage')}
-                {filters.hiddenCols.length > 0 && (
+                {filters.hiddenColumns.length > 0 && (
                   <span className="rounded-full bg-surface-3 px-1.5 text-xs tabular-nums text-ink-2">
                     {visibleColumns.length}/{EXPORT_COLUMNS.length}
                   </span>
@@ -1478,13 +1494,13 @@ export default function DossiersClientPage() {
                 <DropdownMenuCheckboxItem
                   key={c.key}
                   className={WIDE_MENU_CLASS[c.key]}
-                  checked={!filters.hiddenCols.includes(c.key)}
+                  checked={!filters.hiddenColumns.includes(c.key)}
                   onCheckedChange={(checked) => {
                     setFilters((prev) => ({
                       ...prev,
-                      hiddenCols: checked
-                        ? prev.hiddenCols.filter((k) => k !== c.key)
-                        : [...prev.hiddenCols, c.key],
+                      hiddenColumns: checked
+                        ? prev.hiddenColumns.filter((k) => k !== c.key)
+                        : [...prev.hiddenColumns, c.key],
                     }));
                   }}
                   onSelect={(e) => e.preventDefault()}
@@ -1493,10 +1509,10 @@ export default function DossiersClientPage() {
                 </DropdownMenuCheckboxItem>
               ))}
               </div>
-              {filters.hiddenCols.length > 0 && (
+              {filters.hiddenColumns.length > 0 && (
                 <>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => clearFilter('hiddenCols')}>
+                  <DropdownMenuItem onSelect={() => setFilters({ hiddenColumns: [] })}>
                     {t('Tout afficher')}
                   </DropdownMenuItem>
                 </>

@@ -38,7 +38,7 @@ export const dossiersTutorial: PageTutorial = {
       anchor: 'dos-scope-tabs',
       title: 'À traiter, ou tout',
       body:
-        "« À traiter » — la vue par défaut — ne montre que les dossiers qui attendent encore quelque chose de vous. « Tous » ouvre l'archive complète.\nLe compteur de chaque onglet dit combien il y en a.",
+        "« À traiter » — la vue par défaut — ne montre que les dossiers qui attendent encore quelque chose de vous. « Tous » ouvre l'archive complète.\nLe nombre sur chaque bouton dit combien il y en a.",
       side: 'bottom',
       cursorAt: 'left',
     },
@@ -46,7 +46,7 @@ export const dossiersTutorial: PageTutorial = {
       anchor: 'dos-kpis',
       title: 'Les compteurs sont des filtres',
       body:
-        "Ces quatre tuiles ne font pas qu'afficher : cliquez sur « En retard » et la liste se réduit aux dossiers en retard, triés du plus ancien au plus récent.\nLa tuile active reste soulignée pour que vous sachiez toujours ce que vous regardez.",
+        "Ces boutons ne font pas qu'afficher : cliquez sur « En retard » et la liste se réduit aux dossiers en retard, triés du plus ancien au plus récent.\nLe bouton actif reste foncé pour que vous sachiez toujours ce que vous regardez.",
       side: 'bottom',
     },
     {

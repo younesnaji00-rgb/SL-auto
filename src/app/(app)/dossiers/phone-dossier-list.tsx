@@ -194,9 +194,17 @@ export function PhoneDossierList({
         const ageNode = isNew ? (
           <Badge variant="time">{t("Aujourd'hui")}</Badge>
         ) : age === null ? null : (
-          <span className={cn('text-[12px] leading-4 tabular-nums', late ? 'font-semibold text-status-danger-fg' : 'text-ink-3')}>
-            {age} {t('j')}
-          </span>
+          late ? (
+            // Redesign 2026-12-17: the card says it in words, like the
+            // desktop Ancienneté column — « En retard · 12 j ».
+            <Badge variant="danger" className="tabular-nums">
+              {t('En retard')} · {age} {t('j')}
+            </Badge>
+          ) : (
+            <span className="text-[12px] leading-4 tabular-nums text-ink-3">
+              {age} {t('j')}
+            </span>
+          )
         );
 
         return (
@@ -210,11 +218,8 @@ export function PhoneDossierList({
               d.compagnie || obs ? (
                 <>
                   {d.compagnie && <span>{d.compagnie}</span>}
-                  {obs && (
-                    <Badge variant="warning" className="max-w-[140px] min-w-0">
-                      <span className="truncate">{obs}</span>
-                    </Badge>
-                  )}
+                  {/* Plain quiet text (redesign 2026-12-17): colour is kept for « En retard ». */}
+                  {obs && <span className="min-w-0 max-w-[160px] truncate">{obs}</span>}
                 </>
               ) : undefined
             }

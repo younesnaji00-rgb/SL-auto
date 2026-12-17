@@ -78,3 +78,59 @@ export function DossierKpiStrip({
 }
 
 export default DossierKpiStrip;
+
+/**
+ * One row of filter chips (redesign 2026-12-17) — it replaces both the
+ * « À traiter / Tous » tabs and the four counter cards above the table: the
+ * same tiles, the same clicks, one line instead of two rows. The count stays
+ * on each chip; « En retard » keeps the danger colour for its number only.
+ */
+export function DossierFilterChips({
+  tiles,
+  loading,
+  dataTour,
+  ariaLabel,
+}: {
+  tiles: KpiTile[];
+  loading?: boolean;
+  dataTour?: string;
+  ariaLabel?: string;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={ariaLabel} data-tour={dataTour}>
+      {tiles.map((t) => (
+        <button
+          key={t.key}
+          type="button"
+          onClick={t.onClick}
+          aria-pressed={!!t.active}
+          title={t.caption}
+          // The guided tour's « À traiter, ou tout » step points here (it
+          // pointed at the old tabs); written literally for check:tours.
+          data-tour={t.key === 'a-traiter' ? 'dos-scope-tabs' : undefined}
+          className={cn(
+            'inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-[13.5px] font-medium transition-colors',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            t.active
+              ? 'border-ink bg-ink text-background'
+              : 'border-hairline bg-card text-ink-2 hover:bg-surface-2 hover:text-ink',
+          )}
+        >
+          {t.label}
+          {loading ? (
+            <Skeleton className="h-3.5 w-5" />
+          ) : (
+            <span
+              className={cn(
+                'tabular-nums font-semibold',
+                t.danger && t.value > 0 ? (t.active ? 'text-status-danger-bg' : 'text-status-danger-fg') : t.active ? 'text-background' : 'text-ink',
+              )}
+            >
+              {t.value}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
