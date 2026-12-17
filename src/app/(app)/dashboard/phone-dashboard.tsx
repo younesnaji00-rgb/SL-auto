@@ -21,6 +21,8 @@
  */
 
 import { useMemo } from 'react';
+import { Pie, SliceLegend, toSlices, type PieDatum } from './pie';
+import { CompagnieBars } from './compagnie-split';
 import Link from 'next/link';
 import { MapPin, Phone } from 'lucide-react';
 import { format, isSameDay, startOfDay } from 'date-fns';
@@ -46,7 +48,7 @@ import {
   type QueueEntry,
   type WorkItem,
 } from './metrics';
-import { photosToChiffrageOpen } from './analytics';
+import { compagnieSplit, photosToChiffrageOpen } from './analytics';
 import { filtersHref } from '@/hooks/use-persisted-filters';
 import type { DashboardChiffrage, DashboardMission } from './use-dashboard-data';
 import { useMissionPhotos } from './use-mission-photos';
@@ -143,12 +145,43 @@ export function PhoneGestionnaireDashboard({ dossiers, chiffrages = [], sla, rap
 
   const late = view.aTraiter.filter((w) => w.late);
 
+  /** « Où sont mes dossiers » + « Répartition par compagnie » (owner 2026-12-17). */
+  const etapeData: PieDatum[] = view.parEtape.map((s) => ({ key: String(s.stepId), label: t(s.label), value: s.count, late: s.late }));
+  const etapeSlices = toSlices(etapeData).slices;
+  const split = useMemo(() => {
+    const mine = person ? dossiers.filter((d) => dossierInPortfolio(d as any, person)) : dossiers;
+    return compagnieSplit(mine, new Set(view.lateDossiers.map((d) => d.id)));
+  }, [dossiers, person, view.lateDossiers]);
+
   return (
     <div className="flex flex-col gap-2">
       {/* The page header (and its subtitle) is not painted on a phone: say
           whose dossiers these are here (QA GE-006/007). */}
       {!viewAs && <p className="t-caption px-1">{t('Les dossiers de vos compagnies')}</p>}
       <PhoneKpiLine items={kpis} />
+
+      <PhoneBlock
+        title={t('Où sont mes dossiers')}
+        caption={`${view.openCount} ${t('ouverts')}, ${t('par prochaine étape')} · ${t('en rouge, en retard')}`}
+        emptyText={t('Aucun dossier ouvert')}
+        loading={loading}
+        dataTour="dash-etapes"
+      >
+        {etapeSlices.length > 0 && (
+          <li className="flex flex-col items-center gap-4 border-t border-hairline px-3.5 py-4">
+            <Pie data={etapeData} label={t('Dossiers ouverts par prochaine étape')} caption={t('Mes dossiers par étape')} size={176} />
+            <SliceLegend slices={etapeSlices} className="w-full space-y-2" />
+          </li>
+        )}
+      </PhoneBlock>
+
+      <PhoneBlock title={t('Répartition par compagnie')} emptyText={t('Aucun dossier en cours')} loading={loading}>
+        {split.length > 0 && (
+          <li className="border-t border-hairline px-3.5 py-4">
+            <CompagnieBars rows={split} />
+          </li>
+        )}
+      </PhoneBlock>
 
       {/* Exceptions first (Few: the exception is the reason to open the page). */}
       {(loading || late.length > 0) && (

@@ -11,7 +11,8 @@
  * the whole day fits one screen instead of four stacked rows:
  *
  *   Tuiles   en cours (avec sa répartition) · en retard · rappels · terminés 7 j
- *   Rang A   à traiter (6) · en attente d'un tiers, anneau (3) · par étape, camembert (3)
+ *   Rang A   par étape, camembert (7) · répartition par compagnie (5)
+ *   Rang A′  à traiter (8) · en attente d'un tiers, anneau (4)
  *   Rang B   sans mouvement (4) · photos reçues (4) · facture → dépôt (2) · âge (2)
  *
  * The two chart forms come from `./pie` — scoped to this folder, never the
@@ -28,7 +29,8 @@ import type { Rappel } from '@/hooks/use-rappels';
 import { computeGestionnaireView, computeTeamView, dossierInPortfolio, fmtWindow, type PersonRef, type WaitingParty, type WorkItem } from './metrics';
 import { filtersHref } from '@/hooks/use-persisted-filters';
 import { LATE_AFTER_DAYS } from '@/lib/dossier-late';
-import { factureToDepot48, photosToChiffrageOpen } from './analytics';
+import { compagnieSplit, factureToDepot48, photosToChiffrageOpen } from './analytics';
+import { CompagnieSplit } from './compagnie-split';
 import type { DashboardChiffrage, DashboardUser } from './use-dashboard-data';
 import { BarList, Block, Delta, DoneLine, StatTile, WorkRow, fmtHours } from './ui';
 import { Donut, Pie, SliceLegend, toSlices, type PieDatum } from './pie';
@@ -74,6 +76,11 @@ export function GestionnaireDashboard({ dossiers, chiffrages = [], sla, rappelsR
     [dossiers, sla, rappelsRecus, holidays, now, person],
   );
   const { tiles } = view;
+  /** « Répartition par compagnie »: my open dossiers, late = the « En retard » tile's rows. */
+  const split = useMemo(() => {
+    const mine = person ? dossiers.filter((d) => dossierInPortfolio(d as any, person)) : dossiers;
+    return compagnieSplit(mine, new Set(view.lateDossiers.map((d) => d.id)));
+  }, [dossiers, person, view.lateDossiers]);
   const week = fmtWindow(now, 7);
   const month = fmtWindow(now, 30);
 
@@ -214,7 +221,34 @@ export function GestionnaireDashboard({ dossiers, chiffrages = [], sla, rappelsR
         </StatTile>
       </div>
 
-      {/* ── Rang A ─────────────────────────────────────────────────────── */}
+      {/* ── Rang A (owner 2026-12-17): where each dossier is stuck, and the
+          compagnie split — the two charts the gestionnaire reads first. ── */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <Block
+          title={t('Où sont mes dossiers')}
+          caption={`${view.openCount} ${t('ouverts')}, ${t('par prochaine étape')} · ${t('en rouge, en retard')}`}
+          className="lg:col-span-7"
+          bodyClassName="px-5 pb-5"
+          dataTour="dash-etapes"
+        >
+          {etapeSlices.length === 0 ? (
+            <DoneLine title={t('Aucun dossier ouvert')} />
+          ) : (
+            <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
+              <Pie
+                data={etapeData}
+                label={t('Dossiers ouverts par prochaine étape')}
+                caption={t('Mes dossiers par étape')}
+                size={196}
+              />
+              <SliceLegend slices={etapeSlices} className="w-full min-w-0 flex-1 space-y-2" />
+            </div>
+          )}
+        </Block>
+        <CompagnieSplit rows={split} caption={`${split.reduce((n, r) => n + r.enCours, 0)} ${t('en cours')} · ${t('en rouge, en retard')}`} className="lg:col-span-5" />
+      </div>
+
+      {/* ── Rang A′: the work list and who else holds a dossier ── */}
       <div className="grid gap-4 lg:grid-cols-12">
         <Block
           title={t('À traiter')}
@@ -223,7 +257,7 @@ export function GestionnaireDashboard({ dossiers, chiffrages = [], sla, rappelsR
           moreHref="/dossiers"
           moreLabel={view.aTraiter.length > WORKLIST_CAP ? moreLabel(view.aTraiter.length, WORKLIST_CAP) : t('Tous les dossiers')}
           dataTour="dash-worklist"
-          className="lg:col-span-6"
+          className="lg:col-span-8"
         >
           {loading ? (
             <div className="space-y-3 px-5 py-3">
@@ -244,7 +278,7 @@ export function GestionnaireDashboard({ dossiers, chiffrages = [], sla, rappelsR
         <Block
           title={t("En attente d'un tiers")}
           caption={t('Le dossier attend quelqu’un d’autre')}
-          className="lg:col-span-3"
+          className="lg:col-span-4"
           bodyClassName="px-5 pb-5"
           dataTour="dash-context"
         >
@@ -264,27 +298,6 @@ export function GestionnaireDashboard({ dossiers, chiffrages = [], sla, rappelsR
           )}
         </Block>
 
-        <Block
-          title={t('Par étape')}
-          caption={`${view.openCount} ${t('ouverts')} · ${t('en rouge, en retard')}`}
-          className="lg:col-span-3"
-          bodyClassName="px-5 pb-5"
-          dataTour="dash-etapes"
-        >
-          {etapeSlices.length === 0 ? (
-            <DoneLine title={t('Aucun dossier ouvert')} />
-          ) : (
-            <div className="flex flex-col items-center gap-4">
-              <Pie
-                data={etapeData}
-                label={t('Dossiers ouverts par prochaine étape')}
-                caption={t('Mes dossiers par étape')}
-                size={132}
-              />
-              <SliceLegend slices={etapeSlices} className="w-full space-y-2" />
-            </div>
-          )}
-        </Block>
       </div>
 
       {/* ── Rang B ─────────────────────────────────────────────────────── */}

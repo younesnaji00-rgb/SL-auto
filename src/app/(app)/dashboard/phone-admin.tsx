@@ -31,7 +31,11 @@ import { ScopePills, type ScopePill } from '@/components/ui/scope-pills';
 import type { SlaItem } from '../monitoring/metrics';
 import type { FunnelDossier, WorkflowLog } from '../monitoring/funnel';
 import { DASHBOARD_ROLES, computeTeamView, fmtWindow, lateDossierIds, type DashboardRole, type PersonRow, type TeamView } from './metrics';
-import { computeDirectionView, terrainQuality } from './analytics';
+import { compagnieSplit, computeDirectionView, terrainQuality } from './analytics';
+import { Viz, VizTable } from '@/components/viz';
+import { arcPath } from './pie';
+import { ladderPie } from './direction-dashboard-v2';
+import { CompagnieBars } from './compagnie-split';
 import type { DashboardChiffrage, DashboardMission, DashboardUser } from './use-dashboard-data';
 import { fmtHours } from './ui';
 import { PhoneBarCard, PhoneBarRow, PhoneBlock, PhoneBlockRow, PhoneKpiLine, PhonePersonRow, fmtDaysFr, type PhoneKpi } from './phone-blocks';
@@ -137,13 +141,15 @@ function PhoneDirection({ dossiers, chiffrages, missions, workflowLogs, users, s
     () => computeDirectionView({ dossiers, chiffrages, missions, workflowLogs, sla, holidays }, now, windowDays),
     [dossiers, chiffrages, missions, workflowLogs, sla, holidays, now, windowDays],
   );
-  const lateNow = useMemo(() => lateDossierIds(sla).size, [sla]);
+  const lateSet = useMemo(() => lateDossierIds(sla), [sla]);
+  const lateNow = lateSet.size;
+  const split = useMemo(() => compagnieSplit(dossiers, lateSet), [dossiers, lateSet]);
+  const pie = useMemo(() => ladderPie(view.ladder), [view.ladder]);
   const knownCompagnies = useKnownCompagnies();
   const teams = useMemo(
     () => DASHBOARD_ROLES.map((role) => ({ role, view: computeTeamView(role, users, { dossiers, chiffrages, missions, sla, holidays, knownCompagnies }, now) })),
     [users, dossiers, chiffrages, missions, sla, holidays, knownCompagnies, now],
   );
-  const charge = teams.find((x) => x.role === 'Gestionnaire')?.view ?? null;
   const win = fmtWindow(now, windowDays);
 
   const periodPills: ScopePill[] = PERIODS.map((p) => ({ key: String(p), label: t(PERIOD_LABEL[p]), active: period === p, onClick: () => onChangePeriod(p) }));
@@ -156,8 +162,6 @@ function PhoneDirection({ dossiers, chiffrages, missions, workflowLogs, users, s
     { key: 'closing', value: view.closing == null ? '—' : view.closing.toFixed(2).replace('.', ','), label: t('clôturé par entrée') },
     { key: 'f48', value: pctOf(view.facture48.pct), label: t('facture → rapport en 48 h') },
   ];
-
-  const chargeMax = Math.max(1, ...(charge?.perPerson.map((p) => p.enCours) ?? [0]));
 
   return (
     <>
@@ -187,13 +191,59 @@ function PhoneDirection({ dossiers, chiffrages, missions, workflowLogs, users, s
         ))}
       </PhoneBlock>
 
-      {charge && charge.perPerson.length > 0 && (
-        <PhoneBarCard title={t('Qui porte la charge')} caption={`${t('Éléments ouverts par gestionnaire')} · ${t('en rouge, en retard')}`}>
-          {charge.perPerson.slice(0, BARS).map((p) => (
-            <PhoneBarRow key={p.user.id} label={nameOf(p.user)} value={p.enCours} frac={p.enCours / chargeMax} late={Math.min(p.enRetard, p.enCours)} />
-          ))}
-        </PhoneBarCard>
-      )}
+      {/* Owner 2026-12-17: the pie is the chart the Direction reads first —
+          on the phone too — and « Répartition par compagnie » replaces
+          « Qui porte la charge » (still on the Gestionnaires tab). */}
+      <PhoneBlock
+        title={t('Décomposition du délai, étape par étape')}
+        caption={`${t('Part de chaque étape dans la durée médiane cumulée')} · ${win}`}
+        emptyText={t('Pas encore de dossier terminé sur la période')}
+        loading={loading}
+      >
+        {pie.slices.length > 0 && (
+          <li className="flex flex-col items-center gap-4 border-t border-hairline px-3.5 py-4">
+            <Viz
+              className="m-0"
+              label={t('Part de chaque étape dans la durée médiane totale')}
+              table={
+                <VizTable
+                  caption={t('Décomposition du délai, étape par étape')}
+                  head={[t('Étape'), t('Médiane'), t('Part')]}
+                  rows={pie.slices.map((s) => [t(s.label), fmtDaysFr(s.med), `${Math.round(s.share)} %`])}
+                />
+              }
+            >
+              <svg viewBox="0 0 200 200" className="block h-[176px] w-[176px]" aria-hidden>
+                {pie.slices.length === 1 ? (
+                  <circle cx="100" cy="100" r="92" fill={pie.slices[0].color} />
+                ) : (
+                  pie.slices.map((s) => <path key={s.key} d={arcPath(100, 100, 92, s.from, s.to)} className="stroke-card" fill={s.color} strokeWidth={2} />)
+                )}
+              </svg>
+            </Viz>
+            <ul className="w-full space-y-2">
+              {pie.slices.map((s) => (
+                <li key={s.key} className="grid grid-cols-[auto_1fr_auto] items-center gap-x-2.5 text-[13px]">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: s.color }} aria-hidden />
+                  <span className="min-w-0 truncate text-ink-2">{t(s.label)}</span>
+                  <span className="whitespace-nowrap tabular-nums">
+                    <span className="font-semibold text-ink">{fmtDaysFr(s.med)}</span>
+                    <span className="text-ink-3"> · {Math.round(s.share)} %</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        )}
+      </PhoneBlock>
+
+      <PhoneBlock title={t('Répartition par compagnie')} caption={`${view.enCours} ${t('en cours')} · ${t('en rouge, en retard maintenant')}`} emptyText={t('Aucun dossier en cours')} loading={loading}>
+        {split.length > 0 && (
+          <li className="border-t border-hairline px-3.5 py-4">
+            <CompagnieBars rows={split} />
+          </li>
+        )}
+      </PhoneBlock>
 
       <PhoneBlock title={t('Par compagnie')} caption={`${t('entrées')} · ${t('délai médian')} · ${win}`} moreHref="/compagnies" moreLabel={t('Compagnies')} loading={loading} emptyText={t('Pas encore de dossier terminé sur la période')}>
         {view.compagnies.slice(0, 5).map((c) => (
@@ -206,7 +256,7 @@ function PhoneDirection({ dossiers, chiffrages, missions, workflowLogs, users, s
         ))}
       </PhoneBlock>
 
-      <p className="px-0.5 pb-2 text-[12px] leading-4 text-ink-3">{t('La décomposition du délai par étape et les entrées / sorties par semaine se lisent sur grand écran.')}</p>
+      <p className="px-0.5 pb-2 text-[12px] leading-4 text-ink-3">{t('Les entrées / sorties par semaine se lisent sur grand écran.')}</p>
     </>
   );
 }

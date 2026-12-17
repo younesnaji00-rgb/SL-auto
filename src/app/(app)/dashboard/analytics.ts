@@ -841,6 +841,33 @@ export function slaOnTimeRate(sla: SlaItem[], now: Date, days: number, filter?: 
   return rate(num, den);
 }
 
+export interface CompagnieSplitRow {
+  key: string;
+  label: string;
+  /** Open right now. */
+  enCours: number;
+  /** Of those, the ones the caller counts as late. */
+  late: number;
+}
+
+/**
+ * « Répartition par compagnie » (owner 2026-12-17): the open dossiers per
+ * compagnie, with the part the page already calls late. The caller passes its
+ * own late set so the chart and the page's « en retard » figure agree.
+ */
+export function compagnieSplit(dossiers: FunnelDossier[], lateIds: ReadonlySet<string>): CompagnieSplitRow[] {
+  const groups = new Map<string, CompagnieSplitRow>();
+  for (const d of dossiers) {
+    if (!isOpenDossier(d)) continue;
+    const { key, label } = groupKey(d.compagnie);
+    const g = groups.get(key) || { key, label, enCours: 0, late: 0 };
+    g.enCours += 1;
+    if (lateIds.has(d.id)) g.late += 1;
+    groups.set(key, g);
+  }
+  return [...groups.values()].sort((a, b) => b.enCours - a.enCours || a.label.localeCompare(b.label, 'fr'));
+}
+
 export function compagnieTable(
   dossiers: FunnelDossier[],
   chiffrages: DashboardChiffrage[],

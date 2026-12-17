@@ -9,7 +9,7 @@
  *
  *   Tuiles  délai médian requête → rapport · traitées en 24 h ouvrées ·
  *           dossiers en cours · clôturés / entrées
- *   Rang A  décomposition du délai (5) · qui porte la charge (4) ·
+ *   Rang A  décomposition du délai (5) · répartition par compagnie (4) ·
  *           portes des trois équipes + facture → rapport 48 h (3)
  *   Rang B  par compagnie (8) · entrées et sorties (4)
  *
@@ -33,7 +33,8 @@ import { arcPath, sliceColor } from './pie';
 import type { FunnelDossier, WorkflowLog } from '../monitoring/funnel';
 import type { SlaItem } from '../monitoring/metrics';
 import type { DashboardChiffrage, DashboardMission, DashboardUser } from './use-dashboard-data';
-import { computeDirectionView, factureToDepot48 } from './analytics';
+import { compagnieSplit, computeDirectionView, factureToDepot48 } from './analytics';
+import { CompagnieSplit } from './compagnie-split';
 import { computeTeamView, fmtWindow, lateDossierIds, DASHBOARD_ROLES, type DashboardRole } from './metrics';
 import { Block, StatTile } from './ui';
 import { useKnownCompagnies } from '@/hooks/use-known-compagnies';
@@ -93,14 +94,12 @@ export function DirectionDashboardV2({
   );
 
   /** Open clocks breached right now — the only "maintenant" figure in the SLA card. */
-  const lateNow = useMemo(() => lateDossierIds(sla).size, [sla]);
+  const lateSet = useMemo(() => lateDossierIds(sla), [sla]);
+  const lateNow = lateSet.size;
+  /** « Répartition par compagnie » — open dossiers, late = the same « maintenant » set. */
+  const split = useMemo(() => compagnieSplit(dossiers, lateSet), [dossiers, lateSet]);
   const knownCompagnies = useKnownCompagnies();
 
-  /** Charge par personne: the gestionnaire roll-up (swap the role to read another team). */
-  const chargeTeam = useMemo(
-    () => computeTeamView('Gestionnaire', users, { dossiers, chiffrages, missions, sla, holidays, knownCompagnies }, now),
-    [users, dossiers, chiffrages, missions, sla, holidays, knownCompagnies, now],
-  );
 
   const teams = useMemo(
     () =>
@@ -132,32 +131,10 @@ export function DirectionDashboardV2({
    * theme so they lift on the graphite ground. P90 and n cannot live on a
    * slice, so the legend carries them.
    */
-  const pie = useMemo(() => {
-    const rows = view.ladder
-      .map((r) => ({ key: r.key, label: r.label, med: r.dist.p50 ?? 0, p90: r.dist.p90, n: r.dist.n }))
-      .filter((r) => r.med > 0)
-      .sort((a, b) => b.med - a.med);
-    const total = rows.reduce((s, r) => s + r.med, 0);
-    let cursor = 0;
-    const slices = rows.map((r, i) => {
-      const from = cursor;
-      cursor += total > 0 ? (r.med / total) * Math.PI * 2 : 0;
-      return {
-        ...r,
-        from,
-        to: cursor,
-        share: total > 0 ? (r.med / total) * 100 : 0,
-        // Cycles if a future ladder ever exceeds nine stages.
-        color: sliceColor(i),
-      };
-    });
-    return { slices, total };
-  }, [view.ladder]);
+  const pie = useMemo(() => ladderPie(view.ladder), [view.ladder]);
 
-  // Charge + flow share one scale each, computed once. (The ladder is a pie now:
+  // The flow shares one scale, computed once. (The ladder is a pie now:
   // its scale is the sum of the slices, held in `pie.total`.)
-  const chargeMax = Math.max(1, ...chargeTeam.perPerson.map((p) => p.enCours));
-  const chargeMed = chargeTeam.stats.enCours?.med ?? null;
   const flowMax = Math.max(1, ...view.flow.flatMap((w) => [w.recus, w.termines]));
 
   /** The promise the compagnies quote first — the small card under the doors. */
@@ -302,56 +279,13 @@ export function DirectionDashboardV2({
           )}
         </Block>
 
-        {/* Qui porte la charge */}
-        <Block
-          title={t('Qui porte la charge')}
-          caption={
-            <>
-              {t('Éléments ouverts par personne')} · {view.enCours} {t('en cours')}
-              {chargeMed != null && <> · {t('médiane')} {chargeMed}</>}
-            </>
-          }
+        {/* Répartition par compagnie (owner 2026-12-17) — it replaces
+            « Qui porte la charge », which the Gestionnaires tab still shows. */}
+        <CompagnieSplit
+          rows={split}
+          caption={`${view.enCours} ${t('en cours')} · ${t('en rouge, en retard maintenant')}`}
           className="lg:col-span-4"
-          bodyClassName="px-5 pb-5"
-        >
-          <ul className="space-y-2.5">
-            {chargeTeam.perPerson.map((p) => {
-              const late = Math.min(p.enRetard, p.enCours);
-              const w = (p.enCours / chargeMax) * 100;
-              const lateW = (late / chargeMax) * 100;
-              return (
-                <li key={p.user.id} className="grid grid-cols-[7.5rem_1fr_auto] items-center gap-x-3">
-                  <span className="truncate text-[13px] text-ink" title={p.user.nom || p.user.email}>
-                    {p.user.nom || p.user.email || p.user.id}
-                  </span>
-                  <span className="relative block h-2.5 rounded-full bg-surface-3">
-                    <span className="absolute inset-y-0 left-0 rounded-full bg-chart-1" style={{ width: `${w}%` }} />
-                    {late > 0 && (
-                      <span
-                        className="absolute inset-y-0 rounded-r-full bg-status-danger-fg"
-                        style={{ left: `${w - lateW}%`, width: `${lateW}%` }}
-                      />
-                    )}
-                    {chargeMed != null && (
-                      <span
-                        className="absolute -inset-y-1 w-px bg-ink"
-                        style={{ left: `${(chargeMed / chargeMax) * 100}%` }}
-                        aria-hidden
-                      />
-                    )}
-                  </span>
-                  <span className="min-w-[2.6rem] text-right text-[13px] font-semibold tabular-nums text-ink">
-                    {p.enCours}
-                    {late > 0 && <span className="font-medium text-status-danger-fg"> {late}</span>}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="t-caption mt-4">
-            {t('Le trait est la médiane de l’équipe, jamais un classement · en rouge, ce qui est en retard')}
-          </p>
-        </Block>
+        />
 
         {/* Par équipe */}
         <div className="flex flex-col gap-3 lg:col-span-3">
@@ -515,4 +449,27 @@ export function DirectionDashboardV2({
       {loading && <p className="t-caption">{t('Chargement...')}</p>}
     </div>
   );
+}
+
+/** The ladder pie's slices — shared with the phone Direction view (phone-admin.tsx). */
+export function ladderPie(ladder: ReturnType<typeof computeDirectionView>['ladder']) {
+  const rows = ladder
+    .map((r) => ({ key: r.key, label: r.label, med: r.dist.p50 ?? 0, p90: r.dist.p90, n: r.dist.n }))
+    .filter((r) => r.med > 0)
+    .sort((a, b) => b.med - a.med);
+  const total = rows.reduce((s, r) => s + r.med, 0);
+  let cursor = 0;
+  const slices = rows.map((r, i) => {
+    const from = cursor;
+    cursor += total > 0 ? (r.med / total) * Math.PI * 2 : 0;
+    return {
+      ...r,
+      from,
+      to: cursor,
+      share: total > 0 ? (r.med / total) * 100 : 0,
+      // Cycles if a future ladder ever exceeds nine stages.
+      color: sliceColor(i),
+    };
+  });
+  return { slices, total };
 }

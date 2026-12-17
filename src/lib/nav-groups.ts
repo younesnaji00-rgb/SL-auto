@@ -60,7 +60,9 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Opérations',
     items: [
-      { href: '/dashboard', icon: LayoutDashboard, label: 'Tableau de bord', roles: ['Admin', "Responsable d'équipe", 'Gestionnaire', 'Chiffreur', 'Agent de Terrain'], mobileOrder: { Admin: 1, "Responsable d'équipe": 1, Gestionnaire: 3, Chiffreur: 2, 'Agent de Terrain': 2 }, hotkey: 'g t' },
+      // No dashboard for the Chiffreur and the Agent de terrain (owner 2026-12-17):
+      // they open straight on their list (Chiffrage, Missions).
+      { href: '/dashboard', icon: LayoutDashboard, label: 'Tableau de bord', roles: ['Admin', "Responsable d'équipe", 'Gestionnaire'], mobileOrder: { Admin: 1, "Responsable d'équipe": 1, Gestionnaire: 3 }, hotkey: 'g t' },
       { href: '/monitoring', icon: Gauge, label: "Suivi d'équipe", subtitle: 'Funnel des étapes — combien de dossiers ont franchi chaque étape.', roles: ['Admin', "Responsable d'équipe"], hotkey: 'g s' },
       { href: '/dossiers', icon: FolderOpen, label: 'Dossiers', subtitle: 'Gérer et suivre tous les dossiers de sinistres', roles: ['Admin', "Responsable d'équipe", 'Gestionnaire'], mobileOrder: { Admin: 2, "Responsable d'équipe": 2, Gestionnaire: 1 }, hotkey: 'g d' },
       { href: '/mes-rappels', icon: Bell, label: 'Rappels', title: 'Mes rappels', roles: ['Admin', "Responsable d'équipe", 'Gestionnaire'], mobileOrder: { Admin: 3, "Responsable d'équipe": 3, Gestionnaire: 2 }, hotkey: 'g r' },

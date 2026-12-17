@@ -113,7 +113,7 @@ test('the operational roles are unchanged, whatever the case', () => {
   assert.deepEqual(resolveRoleAccess('Gestionnaire'), { role: 'Gestionnaire', scope: null });
   assert.deepEqual(resolveRoleAccess('chiffreur'), { role: 'Chiffreur', scope: null });
   assert.deepEqual(resolveRoleAccess('agent de terrain'), { role: 'Agent de Terrain', scope: null });
-  assert.deepEqual(opens('Chiffreur'), ['/dashboard', '/assignations-chiffrage']);
+  assert.deepEqual(opens('Chiffreur'), ['/assignations-chiffrage']);
   // The agent de terrain keeps to its own navigation; a chiffreur opens a
   // dossier from its chiffrage (« Ouvrir le dossier »).
   assert.ok(canOpen('Agent de Terrain', '/assignations-atg/abc'));
@@ -134,10 +134,10 @@ test('gestionnaire: its menu, the dossier pages and the devis editor — nothing
 });
 
 test('chiffreur: its queue, the editor and a dossier opened from a chiffrage — not the lists', () => {
-  for (const path of ['/dashboard', '/assignations-chiffrage', '/assignations-chiffrage/abc', '/devis-editor', '/chiffrage/abc', '/dossiers/abc']) {
+  for (const path of ['/assignations-chiffrage', '/assignations-chiffrage/abc', '/devis-editor', '/chiffrage/abc', '/dossiers/abc']) {
     assert.ok(canOpen('Chiffreur', path), path);
   }
-  for (const path of ['/dossiers', '/mes-rappels', '/consultation', '/monitoring', '/compagnies', '/assignations-atg', '/utilisateurs']) {
+  for (const path of ['/dashboard', '/dossiers', '/mes-rappels', '/consultation', '/monitoring', '/compagnies', '/assignations-atg', '/utilisateurs']) {
     assert.ok(!canOpen('Chiffreur', path), path);
   }
 });

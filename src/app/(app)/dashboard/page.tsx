@@ -41,7 +41,9 @@ import { useIsPhone } from '@/hooks/use-viewport-class';
 import { PhoneChiffreurDashboard, PhoneGestionnaireDashboard, PhoneTerrainDashboard } from './phone-dashboard';
 
 const ADMIN_ROLES = ['Admin', "Responsable d'équipe"];
-const PERSONAL_ROLES = ['Gestionnaire', 'Chiffreur', 'Agent de Terrain'];
+// Chiffreur and Agent de terrain have no dashboard (owner 2026-12-17): the
+// page sends them to their list, like any other role without one.
+const PERSONAL_ROLES = ['Gestionnaire'];
 
 export default function DashboardPage() {
   const t = useT();
