@@ -1,0 +1,10 @@
+/* Shared by every direction: rules from docs/design-prompt.md that today's
+   screens still break. Labels in sentence case, never uppercase (§7). */
+[class~="uppercase"] { text-transform: none !important; letter-spacing: 0 !important; }
+th[class~="uppercase"], th.t-label { font-size: 12px !important; color: hsl(var(--ink-3)) !important; }
+/* Observation tags in tables become plain secondary text: colour only when
+   it means something (Few). Status chips keep their colour. */
+td div[class~="rounded-full"][class~="border"]:not([data-status-chip]) {
+  background: transparent !important; border-color: transparent !important;
+  color: hsl(var(--ink-2)) !important; padding-left: 0 !important; font-size: 13px !important; font-weight: 400 !important;
+}

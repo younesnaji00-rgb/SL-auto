@@ -1,0 +1,28 @@
+/* A · Calme — today's identity, quieter: flat paper cards on cream, hairline
+   instead of glass shadow, bigger type, more air. */
+:root {
+  --background: 42 28% 95.5%;
+  --card: 45 40% 99.6%; --popover: 45 40% 99.6%; --surface-1: 45 40% 99.6%;
+  --surface-2: 40 24% 94.5%;
+  --hairline: 40 18% 87%; --border: 40 18% 87%;
+  --sidebar-background: 42 28% 95.5%; --sidebar-border: 40 18% 87%;
+  --radius: 0.75rem;
+}
+.glass, .paper {
+  background: hsl(var(--card)) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: none !important; border: 1px solid hsl(var(--hairline)) !important; border-radius: 14px !important;
+}
+.glass-bar { background: hsl(var(--background)) !important; backdrop-filter: none !important; }
+.glass-sidebar { background: hsl(var(--sidebar-background)) !important; backdrop-filter: none !important; border-right: 1px solid hsl(var(--hairline)); }
+.t-display { font-size: 34px !important; letter-spacing: -0.02em !important; }
+.t-title { font-size: 26px !important; letter-spacing: -0.015em !important; }
+.t-heading { font-size: 16px !important; font-family: var(--font-outfit), var(--font-inter), sans-serif !important; }
+[class*="text-[36px]"] { font-family: var(--font-outfit), var(--font-inter), sans-serif !important; letter-spacing: -0.02em; }
+@media (min-width: 768px) {
+  .glass [class*="md:text-2xl"] { font-size: 34px !important; line-height: 1.1 !important; }
+  td[class~="h-11"] { height: 50px !important; }
+  th[class~="h-11"] { height: 46px !important; }
+}
+[data-status-chip] { font-size: 12px !important; padding: 3px 10px !important; border-color: transparent !important; }
+button[class*="rounded-md"][class*="inline-flex"] { border-radius: 10px !important; }
+input, [role="combobox"] { border-radius: 10px !important; }

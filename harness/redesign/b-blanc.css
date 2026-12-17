@@ -1,0 +1,40 @@
+/* B · Blanc net — white canvas, no boxes: hairlines and type do the
+   structure. Status as a coloured dot + text. Pill buttons. */
+:root {
+  --background: 0 0% 100%;
+  --card: 0 0% 100%; --popover: 0 0% 100%; --surface-1: 0 0% 100%;
+  --surface-2: 40 16% 96.5%; --surface-3: 40 14% 94%; --surface-4: 40 12% 91%;
+  --hairline: 40 10% 90%; --border: 40 10% 90%; --input: 40 10% 84%;
+  --sidebar-background: 40 20% 97%; --sidebar-border: 40 10% 90%;
+  --sidebar-accent: 40 14% 93%; --sidebar-active: 40 12% 91%;
+}
+main { background: #fff !important; }
+.glass, .paper {
+  background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: none !important; border: 1px solid hsl(var(--hairline)) !important; border-radius: 8px !important;
+}
+.glass-bar { background: #fff !important; backdrop-filter: none !important; }
+.glass-sidebar { background: hsl(var(--sidebar-background)) !important; backdrop-filter: none !important; border-right: 1px solid hsl(var(--hairline)); }
+.t-display { font-size: 38px !important; font-weight: 600 !important; letter-spacing: -0.03em !important; }
+.t-title { font-size: 30px !important; font-weight: 600 !important; letter-spacing: -0.025em !important; }
+.t-heading { font-size: 17px !important; font-weight: 600 !important; font-family: var(--font-outfit), var(--font-inter), sans-serif !important; }
+[class*="text-[36px]"] { font-family: var(--font-outfit), var(--font-inter), sans-serif !important; font-size: 42px !important; font-weight: 500 !important; letter-spacing: -0.03em; }
+@media (min-width: 768px) {
+  .glass [class*="md:text-2xl"] { font-size: 40px !important; font-weight: 500 !important; line-height: 1.1 !important; letter-spacing: -0.03em; }
+  td[class~="h-11"] { height: 52px !important; }
+}
+th { background: #fff !important; }
+[data-status-chip] {
+  background: transparent !important; border-color: transparent !important; padding-left: 0 !important;
+  color: hsl(var(--ink)) !important; font-size: 13px !important; font-weight: 400 !important; gap: 8px !important;
+}
+[data-status-chip]::before { content: ""; width: 8px; height: 8px; border-radius: 99px; flex: none; background: hsl(var(--ink-4)); }
+[data-status-chip][class*="bg-status-info"]::before { background: hsl(var(--status-info-fg)); }
+[data-status-chip][class*="bg-status-warning"]::before { background: hsl(36 85% 45%); }
+[data-status-chip][class*="bg-status-success"]::before { background: hsl(152 55% 34%); }
+[data-status-chip][class*="bg-status-danger"]::before { background: hsl(var(--status-danger-fg)); }
+button[class*="inline-flex"][class*="rounded-md"]:not([role="tab"]) { border-radius: 999px !important; }
+[role="tablist"] { background: transparent !important; border: 0 !important; border-bottom: 1px solid hsl(var(--hairline)) !important; border-radius: 0 !important; }
+[role="tablist"] [role="tab"] { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+[role="tablist"] [role="tab"]::before, [role="tablist"] [role="tab"]::after { display: none !important; }
+[role="tablist"] [role="tab"][aria-selected="true"], [role="tablist"] [role="tab"][data-state="active"] { box-shadow: inset 0 -2px 0 hsl(var(--primary)) !important; color: hsl(var(--ink)) !important; }

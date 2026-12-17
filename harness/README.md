@@ -242,3 +242,18 @@ for each failure.
   (`api.fontshare.com`, `www.gstatic.com`); on a normal connection they load.
 - Data are deterministic except dates, which are relative to the day of the
   seed (so « aujourd'hui », « en retard » and agendas stay meaningful).
+
+## Redesign mockups (restyled screenshots)
+
+`HARNESS_CSS` layers one or more stylesheets over the real app while it is
+captured: they are appended to the app's own CSS as it is served, so nothing in
+`src/` changes. `harness/redesign/` holds three directions (A Calme, B Blanc
+net, C Dense) plus `common.css`, which every direction uses.
+`HARNESS_NO_DARK=1` skips the dark captures.
+
+```bash
+HARNESS_CSS=harness/redesign/common.css,harness/redesign/a-calme.css HARNESS_NO_DARK=1 HARNESS_ROLES=directeur,terrain HARNESS_WIDTHS=1366,390 node harness/shots.cjs http://localhost:3200 harness/shots/a-calme
+```
+
+PowerShell: set each variable with `$env:NAME = "value"` first, then run the `node` line.
+Reseed before each direction: a sweep changes some data (for example, Missions terrain then comes back empty).

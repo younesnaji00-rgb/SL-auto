@@ -8,6 +8,7 @@
 Writes <outDir>/index.html, manifest.json, img/<name>/*.png and thumb/<name>/*.jpg.
 Open it through any static server (python -m http.server -d harness/gallery 8000);
 with two sets the page offers a side-by-side view. Needs Pillow.
+Optional: GALLERY_TITLE, GALLERY_SUBTITLE, GALLERY_DEFAULT_SET (a set name, or __compare).
 """
 import json
 import shutil
@@ -38,5 +39,7 @@ for arg in sys.argv[2:]:
     sets.append({'name': name, 'label': label or name, 'files': files})
     print(f'{name}: {len(files)} captures')
 shutil.copy2(here / 'gallery.html', out / 'index.html')
-(out / 'manifest.json').write_text(json.dumps({'sets': sets}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+import os
+meta = {k: os.environ[v] for k, v in (('title', 'GALLERY_TITLE'), ('subtitle', 'GALLERY_SUBTITLE'), ('defaultSet', 'GALLERY_DEFAULT_SET')) if os.environ.get(v)}
+(out / 'manifest.json').write_text(json.dumps({**meta, 'sets': sets}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 print(f'-> {out}/index.html')

@@ -57,7 +57,7 @@ dialog::backdrop{background:#0008}
 </head>
 <body>
 <header>
-  <h1>SL Auto screenshots</h1>
+  <h1 id="htitle">SL Auto screenshots</h1>
   <p id="sub">Every signed-in page of the app, captured headless against seeded test data, for each role, screen width and theme.</p>
   <div class="stats" id="stats"></div>
 </header>
@@ -172,6 +172,8 @@ document.addEventListener('keydown', (e) => {
 fetch('manifest.json').then((r) => r.json()).then((m) => {
   M = m;
   $('sub').textContent = m.subtitle || $('sub').textContent;
+  if (m.title) { $('htitle').textContent = m.title; document.title = m.title; }
+  if (m.defaultSet && !localStorage.getItem(KEY)) f.set = m.defaultSet;
   const b = m.sets[0].files.map(parse).filter(Boolean);
   $('stats').innerHTML = [[b.length, 'captures in ' + m.sets[0].label], [uniq(b.map((s) => s.page)).length, 'pages'], [uniq(b.map((s) => s.role)).length - 1, 'roles'], [3, 'screen sizes']]
     .map(([n, t]) => `<div><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join('');

@@ -42,6 +42,8 @@ const OUT = path.resolve(OUT_ARG);
 const FILTER = FILTER_ARG ? new RegExp(FILTER_ARG, 'i') : null;
 const PROJECT = process.env.HARNESS_PROJECT || 'demo-sl-auto';
 const FIRESTORE = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
+const EXTRA_CSS = (process.env.HARNESS_CSS || '').split(',').filter(Boolean).map((f) => require('fs').readFileSync(f, 'utf8')).join('\n');
+const NO_DARK = process.env.HARNESS_NO_DARK === '1';
 const ACCOUNTS = Object.fromEntries(require('./accounts.json').map((a) => [a.key, a]));
 
 // ── Viewports ───────────────────────────────────────────────────────────────
@@ -248,6 +250,17 @@ async function newContext(browser, vp, theme) {
     geolocation: { latitude: 33.5731, longitude: -7.5898 },
   });
   await ctx.addInitScript(initScript, { theme, phone: vp.phone, tourKeys: TOUR_KEYS });
+  if (EXTRA_CSS) {
+    // Design mockups: a stylesheet layered over the real app at capture time
+    // (HARNESS_CSS=a.css,b.css). It is appended to the app's own CSS bundles
+    // as they are served, so it applies from first paint and wins on order.
+    // Nothing in the app changes.
+    await ctx.route(/\/_next\/static\/(css|chunks)\/.*\.css(\?.*)?$/, async (route) => {
+      const res = await route.fetch();
+      const body = (await res.text()) + '\n/* harness mockup */\n' + EXTRA_CSS;
+      await route.fulfill({ response: res, body, headers: { ...res.headers(), 'content-type': 'text/css' } });
+    });
+  }
   return ctx;
 }
 
@@ -329,7 +342,7 @@ async function main() {
       const acct = ACCOUNTS[role];
       for (const vp of VIEWPORTS) {
         const pages = PAGES.filter((p) => p.roles.includes(role));
-        const files = pages.flatMap((p) => [fileName(p.name, role, vp.width, false), ...(p.dark ? [fileName(p.name, role, vp.width, true)] : []),
+        const files = pages.flatMap((p) => [fileName(p.name, role, vp.width, false), ...(p.dark && !NO_DARK ? [fileName(p.name, role, vp.width, true)] : []),
           ...(p.scrolls ? [fileName(`${p.name}-top`, role, vp.width, false)] : [])]);
         if (!files.some(want)) continue;
         // Agent de terrain: the app refuses this role on anything but a phone
@@ -344,7 +357,7 @@ async function main() {
         try {
           await login(page, acct);
           for (const pg of pages) await capture(page, pg, role, vp, false);
-          const darkPages = pages.filter((p) => p.dark);
+          const darkPages = pages.filter((p) => p.dark && !NO_DARK);
           if (darkPages.some((p) => want(fileName(p.name, role, vp.width, true)))) {
             await page.evaluate(() => window.sessionStorage.setItem('harness.theme', 'dark'));
             await page.emulateMedia({ colorScheme: 'dark' });
