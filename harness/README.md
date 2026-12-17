@@ -10,6 +10,7 @@ access: the app is built against the local Firebase emulators, filled by
 | `seed.cjs` | **Wipes** the emulators' Auth + Firestore, then seeds users, 3 compagnies, 25 dossiers (every status), planifications, chiffrages (with a structured devis), rappels, observations, history, option lists. |
 | `shots.cjs` | Logs in through the real `/login` form for each role and captures every page at 1366×768, 1920×1080 and phone 390×844. |
 | `compress.py` | Optional: shrinks a shot folder ~2× with a 256-colour palette (needs Pillow). |
+| `gallery.py` + `gallery.html` | Optional: builds a browsable gallery (filters, full-size viewer, side by side when given two sets) into `harness/gallery/` (git-ignored). |
 | `shots/baseline/` | Baseline captures of `main` @ b7763fa (2026-12-17), compressed. |
 
 Nothing here touches the real Firebase project: the emulators run under the
@@ -148,6 +149,18 @@ onto your branch (unstage it with `git restore --staged harness` if you don't
 want to commit it there). Always re-seed before a sweep: dates are relative to
 today, and the sweep itself changes data (opening a record marks its rappels
 read, logins stamp sessions).
+
+## Browsing the shots
+
+```bash
+python harness/gallery.py harness/gallery "baseline=harness/shots/baseline:Before" "after=harness/shots/after:After"
+```
+
+```bash
+python -m http.server -d harness/gallery 8000
+```
+
+Then open http://localhost:8000. With two sets, « Side by side » shows each page before and after.
 
 ## shots.cjs options
 

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SL Auto screenshots</title>
+<meta name="claude:search" content="A filterable gallery of screenshots of a French-language insurance expertise web app, captured page by page for each role, screen width and theme. Pick a page, role, width or theme, then open any capture full size and step through them with the arrow keys. When a second set exists it shows before and after side by side, like a visual regression review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#101317);--card:light-dark(#fffdf8,#181c21);--ink:light-dark(#1b2226,#e9ecec);--mute:light-dark(#5d676b,#9aa5a8);--line:light-dark(#e2ddd2,#2a3036);--teal:light-dark(#186260,#4fc4b4);--on:light-dark(#fffdf8,#0c1714);--tint:light-dark(#d4efe9,#163a35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+header{background:var(--teal);color:var(--on);padding:clamp(24px,4vw,48px) max(4vw,16px) clamp(20px,3vw,32px)}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+header p{margin:10px 0 0;max-width:70ch;opacity:.9}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px}
+.stats b{display:block;font:600 28px/1 Outfit,sans-serif}
+.stats span{font-size:14px;opacity:.85}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(4vw,16px);display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row>em{font-style:normal;font-size:14px;color:var(--mute);width:72px;flex:none}
+.scroll{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;padding-bottom:2px}
+button{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer;flex:none}
+button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--on)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+main{padding:20px max(4vw,16px) 48px}
+.count{color:var(--mute);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;padding:0;text-align:left;border-radius:12px;min-height:0}
+.tile:hover{border-color:var(--teal)}
+.tile .im{aspect-ratio:16/11;background:var(--line);overflow:hidden;display:flex;gap:2px}
+.tile .im.phone{aspect-ratio:16/11;justify-content:center;background:var(--tint)}
+.tile img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.tile .im.phone img{width:auto;max-width:48%}
+.tile .cap{padding:10px 12px 12px;display:grid;gap:2px}
+.tile .cap b{font-weight:600;font-size:15px}
+.tile .cap span{font-size:13px;color:var(--mute)}
+.pill{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;background:var(--tint);color:var(--ink);margin-left:6px;vertical-align:1px}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+dialog{border:0;padding:0;max-width:none;max-height:none;width:100vw;height:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.vtop{position:sticky;top:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px max(3vw,12px);background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+.vtop h2{font-size:20px;flex:1 1 220px}
+.vtop small{display:block;font:400 13px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.vbody{padding:16px max(3vw,12px) 40px;display:grid;gap:16px;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));align-items:start}
+.vbody figure{margin:0}
+.vbody figcaption{font-size:14px;color:var(--mute);margin-bottom:6px}
+.vbody img{max-width:100%;display:block;margin:0 auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.vbody .miss{padding:40px;border:1px dashed var(--line);border-radius:8px;color:var(--mute);text-align:center}
+@media(max-width:700px){.vbody{grid-template-columns:minmax(0,1fr)}}
+.note{font-size:13px;color:var(--mute);margin-top:28px}
+</style>
+</head>
+<body>
+<header>
+  <h1>SL Auto screenshots</h1>
+  <p id="sub">Every signed-in page of the app, captured headless against seeded test data, for each role, screen width and theme.</p>
+  <div class="stats" id="stats"></div>
+</header>
+<div class="bar">
+  <div class="row" id="sets"></div>
+  <div class="row scroll" id="pages"></div>
+  <div class="row" id="roles"></div>
+  <div class="row" id="widths"></div>
+</div>
+<main>
+  <p class="count" id="count">Loading…</p>
+  <div class="grid" id="grid"></div>
+  <p class="note">All names, plates, phone numbers and dossiers are test data created by the harness seed; nothing comes from production.</p>
+</main>
+<dialog id="viewer" aria-label="Screenshot">
+  <div class="vtop">
+    <h2 id="vtitle"></h2>
+    <button id="prev" aria-label="Previous">← Prev</button>
+    <button id="next" aria-label="Next">Next →</button>
+    <button id="close">Close</button>
+  </div>
+  <div class="vbody" id="vbody"></div>
+</dialog>
+<script>
+{
+const PAGE_LABEL = {
+  login: 'Login', dashboard: 'Tableau de bord', 'suivi-equipe': "Suivi d'équipe", rappels: 'Rappels', dossiers: 'Dossiers',
+  'nouveau-dossier': 'Nouveau dossier (dialog)', 'dossier-top': 'Dossier — top', 'dossier-scroll1': 'Dossier — scroll 1',
+  'dossier-scroll2': 'Dossier — scroll 2', consultation: 'Consultation', 'chiffrage-queue': 'Chiffrage — queue',
+  'chiffrage-detail': 'Chiffrage — assignment', 'chiffrage-editor': 'Chiffrage — devis editor', 'assignations-atg': 'Missions terrain',
+  'assignation-atg-detail': 'Mission terrain — detail', utilisateurs: 'Utilisateurs', profil: 'Profil (account page)',
+  compagnies: 'Compagnies', tampons: 'Tampons', 'jours-feries': 'Jours fériés', 'menu-utilisateur': 'User menu (open)',
+};
+const ROLE_LABEL = { anon: 'Signed out', directeur: 'Directeur', gestionnaire: 'Gestionnaire', chiffreur: 'Chiffreur', terrain: 'Agent de terrain' };
+const WIDTH_LABEL = { 1366: 'Laptop 1366', 1920: 'Desktop 1920', 390: 'Phone 390' };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (id) => document.getElementById(id);
+const KEY = 'slauto-gallery-filters';
+let M, shots = [], view = [], cur = -1;
+let f = { set: '', page: 'all', role: 'all', width: 'all', theme: 'all' };
+try { Object.assign(f, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+
+function parse(file) {
+  const m = /^(.+?)__(.+?)__(\d+)(__dark)?\.png$/.exec(file);
+  return m && { file, page: m[1], role: m[2], width: m[3], theme: m[4] ? 'dark' : 'light', key: file };
+}
+function chips(el, label, opts, k) {
+  el.innerHTML = `<em>${esc(label)}</em>` + opts.map(([v, t]) => `<button data-k="${k}" data-v="${esc(v)}" aria-pressed="${f[k] === v}">${esc(t)}</button>`).join('');
+}
+function uniq(a) { return [...new Set(a)]; }
+function src(set, kind, file) { return `${kind}/${encodeURIComponent(set)}/${encodeURIComponent(kind === 'thumb' ? file.replace(/\.png$/, '.jpg') : file)}`; }
+function compare() { return f.set === '__compare'; }
+function sets() { return compare() ? M.sets.map((s) => s.name) : [f.set]; }
+
+function render() {
+  const names = M.sets.map((s) => s.name);
+  if (f.set !== '__compare' && !names.includes(f.set)) f.set = names[0];
+  if (f.set === '__compare' && names.length < 2) f.set = names[0];
+  const base = compare() ? M.sets[0] : M.sets.find((s) => s.name === f.set);
+  const all = uniq(M.sets.flatMap((s) => s.files)).map(parse).filter(Boolean);
+  shots = (compare() ? all : base.files.map(parse).filter(Boolean));
+  const order = Object.keys(PAGE_LABEL);
+  const pages = uniq(shots.map((s) => s.page)).sort((a, b) => (order.indexOf(a) + 99 * (order.indexOf(a) < 0)) - (order.indexOf(b) + 99 * (order.indexOf(b) < 0)));
+  chips($('sets'), 'Set', [...M.sets.map((s) => [s.name, `${s.label} (${s.files.length})`]), ...(M.sets.length > 1 ? [['__compare', 'Side by side']] : [])], 'set');
+  chips($('pages'), 'Page', [['all', 'All pages'], ...pages.map((p) => [p, PAGE_LABEL[p] || p])], 'page');
+  chips($('roles'), 'Role', [['all', 'All roles'], ...Object.keys(ROLE_LABEL).filter((r) => shots.some((s) => s.role === r)).map((r) => [r, ROLE_LABEL[r]])], 'role');
+  chips($('widths'), 'Screen', [['all', 'All sizes'], ...['1366', '1920', '390'].map((w) => [w, WIDTH_LABEL[w]]), ['light', 'Light'], ['dark', 'Dark']], 'width');
+  $('widths').querySelectorAll('button').forEach((b) => { if (b.dataset.v === 'light' || b.dataset.v === 'dark') { b.dataset.k = 'theme'; b.setAttribute('aria-pressed', String(f.theme === b.dataset.v)); } });
+  view = shots.filter((s) => (f.page === 'all' || s.page === f.page) && (f.role === 'all' || s.role === f.role) && (f.width === 'all' || s.width === f.width) && (f.theme === 'all' || s.theme === f.theme));
+  view.sort((a, b) => pages.indexOf(a.page) - pages.indexOf(b.page) || Object.keys(ROLE_LABEL).indexOf(a.role) - Object.keys(ROLE_LABEL).indexOf(b.role) || ['1366', '1920', '390'].indexOf(a.width) - ['1366', '1920', '390'].indexOf(b.width) || (a.theme > b.theme ? 1 : -1));
+  $('count').textContent = `${view.length} of ${shots.length} captures` + (compare() ? ' · side by side' : '');
+  $('grid').innerHTML = view.length ? view.map((s, i) => {
+    const ims = sets().map((n) => M.sets.find((x) => x.name === n).files.includes(s.file) ? `<img loading="lazy" alt="" src="${src(n, 'thumb', s.file)}">` : '').join('');
+    return `<button class="tile" data-i="${i}"><div class="im${s.width === '390' ? ' phone' : ''}">${ims}</div><div class="cap"><b>${esc(PAGE_LABEL[s.page] || s.page)}${s.theme === 'dark' ? '<span class="pill">dark</span>' : ''}</b><span>${esc(ROLE_LABEL[s.role] || s.role)} · ${esc(WIDTH_LABEL[s.width] || s.width)}</span></div></button>`;
+  }).join('') : '<div class="empty">No capture matches these filters.</div>';
+  try { localStorage.setItem(KEY, JSON.stringify(f)); } catch {}
+}
+
+function open(i) {
+  cur = (i + view.length) % view.length;
+  const s = view[cur];
+  $('vtitle').innerHTML = `${esc(PAGE_LABEL[s.page] || s.page)}${s.theme === 'dark' ? '<span class="pill">dark</span>' : ''}<small>${esc(ROLE_LABEL[s.role] || s.role)} · ${esc(WIDTH_LABEL[s.width] || s.width)} · ${esc(s.file)} · ${cur + 1}/${view.length}</small>`;
+  const ns = sets();
+  $('vbody').style.setProperty('--n', ns.length);
+  $('vbody').innerHTML = ns.map((n) => {
+    const set = M.sets.find((x) => x.name === n);
+    const w = s.width === '390' ? 'max-width:390px' : '';
+    const body = set.files.includes(s.file) ? `<img alt="${esc(set.label)}: ${esc(s.file)}" style="${w}" src="${src(n, 'img', s.file)}">` : '<div class="miss">Not captured in this set.</div>';
+    return `<figure>${ns.length > 1 ? `<figcaption>${esc(set.label)}</figcaption>` : ''}${body}</figure>`;
+  }).join('');
+  if (!$('viewer').open) $('viewer').showModal();
+  $('viewer').scrollTop = 0;
+  if (location.hash !== '#' + s.key.replace(/\.png$/, '').replace(/[^A-Za-z0-9-]/g, '-')) history.replaceState(null, '', '#' + s.key.replace(/\.png$/, '').replace(/[^A-Za-z0-9-]/g, '-'));
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-k]');
+  if (b) { f[b.dataset.k] = (f[b.dataset.k] === b.dataset.v && b.dataset.k !== 'set') ? 'all' : b.dataset.v; render(); return; }
+  const t = e.target.closest('.tile');
+  if (t) open(+t.dataset.i);
+});
+$('prev').onclick = () => open(cur - 1);
+$('next').onclick = () => open(cur + 1);
+$('close').onclick = () => $('viewer').close();
+$('viewer').addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
+document.addEventListener('keydown', (e) => {
+  if (!$('viewer').open) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); open(cur + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); open(cur - 1); }
+});
+
+fetch('manifest.json').then((r) => r.json()).then((m) => {
+  M = m;
+  $('sub').textContent = m.subtitle || $('sub').textContent;
+  const b = m.sets[0].files.map(parse).filter(Boolean);
+  $('stats').innerHTML = [[b.length, 'captures in ' + m.sets[0].label], [uniq(b.map((s) => s.page)).length, 'pages'], [uniq(b.map((s) => s.role)).length - 1, 'roles'], [3, 'screen sizes']]
+    .map(([n, t]) => `<div><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join('');
+  render();
+  const h = location.hash.slice(1);
+  if (h) { const i = view.findIndex((s) => s.key.replace(/\.png$/, '').replace(/[^A-Za-z0-9-]/g, '-') === h); if (i >= 0) open(i); }
+}).catch(() => { $('count').textContent = 'Could not load the list of captures.'; });
+}
+</script>
+</body>
+</html>
