@@ -1,0 +1,9 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-17T15:00:00Z"},"title":"SL Auto redesign mockups","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1366,"h":1160,"title":"Aujourd'hui — Dossiers (capture de main)"},
+"A-Calme.dc.html":{"x":1446,"y":0,"w":1366,"h":1160,"title":"A · Calme (recommandée)","expand":"fill"},
+"B-Blanc.dc.html":{"x":0,"y":1280,"w":1366,"h":1160,"title":"B · Blanc net","expand":"fill"},
+"C-Dense.dc.html":{"x":1446,"y":1280,"w":1366,"h":1160,"title":"C · Dense","expand":"fill"}},
+"order":["Main.dc.html","A-Calme.dc.html","B-Blanc.dc.html","C-Dense.dc.html"],
+"notes":{"t1":{"x":0,"y":-260,"text":"Dossiers — aujourd'hui et trois directions","kind":"title1","maxW":2812}},
+"designSystems":[]}
