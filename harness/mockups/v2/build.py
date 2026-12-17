@@ -24,6 +24,7 @@ body{background:var(--bg);font:14px/1.5 Inter,system-ui,sans-serif;color:var(--i
 h1,h2,h3,.num{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em}
 a{color:var(--teal);text-decoration:none;font-weight:500}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600;font-size:13px;letter-spacing:0}
+/* list */
 /* shell */
 .app{display:flex;min-height:100vh}
 .rail{width:64px;flex:none;background:#efece5;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:4px}
@@ -144,6 +145,9 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .phone .brow .track{grid-column:1/-1;order:3}
 .phone .seg{display:flex;overflow:hidden}.phone .seg span{flex:1;text-align:center;padding:7px 4px}
 .phone .acc .ar{display:grid;grid-template-columns:1fr 20px;row-gap:2px}.phone .acc .ar span:not(.chev){grid-row:2}.phone .acc .ar .chev{grid-column:2;grid-row:1/3}
+.kstrip{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
+.kstrip div{flex:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:12px;color:var(--ink2);white-space:nowrap;line-height:20px}
+.kstrip b{font:600 15px Outfit;color:var(--ink);margin-right:4px}.kstrip .red b{color:var(--red)}.kstrip .red{border-color:#ecc7c1}
 .tabbar{position:fixed;bottom:0;width:390px;height:72px;background:#fbfaf7;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px}
 .tabbar div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--ink3);font-weight:500}
 .tabbar div.on{color:var(--teal)}
@@ -214,6 +218,10 @@ def kpi(label, value, sub, tag=None, red=False, unit=''):
     t = f'<span class="tag {tag[0]}">{E(tag[1])}</span>' if tag else '<span></span>'
     u = f'<small>{E(unit)}</small>' if unit else ''
     return f'<div class="kpi"><div class="l">{E(label)}</div><div class="v{" red" if red else ""}">{E(value)}{u}</div><div class="s">{E(sub)}</div><div class="f">{t}</div></div>'
+
+
+def kstrip(items):
+    return '<div class="kstrip">' + ''.join(f'<div class="{"red" if r else ""}"><b>{E(v)}</b>{E(l)}</div>' for v, l, r in items) + '</div>'
 
 
 def verdict(title, text, btn=None, kind='', ic='alert'):
@@ -291,11 +299,8 @@ dir_head = head('Bonjour Youssef', 'Jeudi 17 décembre · vue Direction', ['Dire
 write('dashboard-direction__1366', desktop('Tableau de bord', 'Youssef El Amrani', 'directeur', 'grid',
       dir_head + dir_verdict + dir_kpis + f'<div class="cols"><div class="stack">{dir_where}{dir_slow}</div><div class="stack side">{dir_cie}</div></div>' + dir_acc))
 write('dashboard-direction__390', phone('Tableau de bord', 'Youssef El Amrani', 'Pilotage',
-      head('Bonjour Youssef', 'Jeudi 17 décembre', ['Direction', 'Gest.', 'Chiffr.', 'Terrain'], 'Direction') + dir_verdict
-      + '<div class="kpis">' + kpi('En cours', '23', 'sans note d’honoraire', ('red', 'Le stock monte'))
-      + kpi('En retard', '9', 'au-delà de 24 h', ('red', '41 au total'), red=True)
-      + kpi('En 24 h ouvrées', '54', '48 sur 89', ('amber', 'À surveiller'), unit='%')
-      + kpi('Requête → rapport', '9,1', 'médiane', ('grey', '4 dossiers'), unit='j') + '</div>'
+      head('Bonjour Youssef', 'Jeudi 17 décembre', ['Direction', 'Gest.', 'Chiffr.', 'Terrain'], 'Direction') + kstrip([('23','en cours',False),('9','en retard',True),('54 %','en 24 h',False),('9,1 j','délai moyen',False)])
+      + dir_verdict
       + f'<div class="stack">{dir_where}{dir_cie}</div>' + dir_acc))
 
 # ───────────────────────── Gestionnaire ─────────────────────────
@@ -325,9 +330,8 @@ write('dashboard-gestionnaire__1366', desktop('Tableau de bord', 'Salma Bennani'
       + kpi('Terminés cette semaine', '0', 'note d’honoraire déposée', ('grey', '0 la semaine dernière')) + '</div>'
       + f'<div class="cols">{gest_list}<div class="stack side">{gest_others}{gest_rappels}</div></div>' + gest_acc))
 write('dashboard-gestionnaire__390', phone('Tableau de bord', 'Salma Bennani', 'Pilotage',
-      head('Bonjour Salma', 'Jeudi 17 décembre · en direct') + gest_verdict
-      + '<div class="kpis">' + kpi('À faire', '14', 'par vous', ('red', '16 sans mvt')) + kpi('Chez les autres', '9', '4 chiffrage · 5 terrain')
-      + '</div>'
+      head('Bonjour Salma', 'Jeudi 17 décembre · en direct') + kstrip([('14','à faire',True),('9','chez les autres',False),('4','rappels',False),('0','terminés · 7 j',False)])
+      + gest_verdict
       + '<section class="panel"><div class="ph"><div><h3>Ma liste du jour<span class="cnt">14</span></h3></div><a href="#">Tout</a></div>' + worklist(gest_rows[:5], True) + '</section>'
       + '<div style="height:14px"></div>' + gest_others + gest_acc))
 
@@ -354,8 +358,8 @@ write('dashboard-chiffreur__1366', desktop('Tableau de bord', 'Hamza Alaoui', 'c
       + '<section class="panel"><div class="ph"><div><h3>Ma file, dans l’ordre</h3><p>Le premier est le prochain à chiffrer · échéance la plus dépassée en premier</p></div><a href="#">Ouvrir la file</a></div>' + chif_list()
       + '<div class="pfoot"><span>Retirés : le camembert « Par urgence » (une seule part, 100 %) et le graphique vide « Terminés par jour ».</span></div></section>'))
 write('dashboard-chiffreur__390', phone('Tableau de bord', 'Hamza Alaoui', 'Chiffrage',
-      head('Bonjour Hamza', 'Jeudi 17 décembre') + chif_verdict
-      + '<div class="kpis">' + kpi('Ma file', '3', 'à rendre', ('red', '3 dépassés')) + kpi('Dans les délais', '14', '1 sur 7 · 30 j', unit='%') + '</div>'
+      head('Bonjour Hamza', 'Jeudi 17 décembre') + kstrip([('3','en file',False),('3','dépassés',True),('0','rendus · 7 j',False),('14 %','dans les délais',False)])
+      + chif_verdict
       + '<section class="panel"><div class="ph"><div><h3>Ma file, dans l’ordre</h3></div></div>' + chif_list(True) + '</section>'))
 
 # ───────────────────────── Terrain (Direction, onglet Terrain) ─────────────────────────
@@ -379,8 +383,8 @@ write('dashboard-terrain__1366', desktop('Tableau de bord', 'Youssef El Amrani',
       + '<section class="panel"><div class="ph"><div><h3>À régler d’abord<span class="cnt">8</span></h3></div><a href="#">Toutes</a></div>' + ter_list() + '</section></div>'
       + accordion('Qualité de la visite', 'fermé par défaut', [('Pointage GPS présent', '100 % · 53 sur 53'), ('Missions replanifiées', '0 % · 0 sur 59'), ('Préavis médian', '1,2 j · planification → RDV'), ('Planification → photos', '1,1 j médiane')])))
 write('dashboard-terrain__390', phone('Terrain', 'Youssef El Amrani', 'Terrain',
-      head('Terrain', 'Jeudi 17 décembre') + ter_verdict
-      + '<div class="kpis">' + kpi('Ouvertes', '8', 'toutes en retard', ('red', '8 en retard')) + kpi('Faites · 7 j', '10', '12 la sem. préc.', ('amber', '−17 %')) + '</div>'
+      head('Terrain', 'Jeudi 17 décembre') + kstrip([('8','ouvertes',False),('8','en retard',True),('0','non assignées',False),('10','faites · 7 j',False)])
+      + ter_verdict
       + '<section class="panel"><div class="ph"><div><h3>Par agent</h3></div></div>'
       + bars([(n, [('r', 100)], str(o), f'en retard · {p} % à l’heure') for n, c, o, l, old, p in ter_agents]) + '</section><div style="height:14px"></div>'
       + '<section class="panel"><div class="ph"><div><h3>À régler d’abord<span class="cnt">8</span></h3></div></div>' + ter_list(True) + '</section>'))
@@ -433,7 +437,159 @@ write('suivi-equipe__1366', desktop('Suivi d’équipe', 'Youssef El Amrani', 'd
       + '<div class="legend"><span><i style="background:var(--teal)"></i>À l’heure</span><span><i style="background:#b9473f"></i>Hors délai</span><span><i style="background:#c9c4b8"></i>Pas de délai défini (étapes 7 à 10)</span></div></section>'
       + '<div style="height:18px"></div><section class="panel"><div class="ph"><div><h3>Par personne</h3><p>Pour répartir la charge, jamais un classement</p></div></div>' + ptable + '</section>'))
 write('suivi-equipe__390', phone('Suivi d’équipe', 'Youssef El Amrani', 'Pilotage',
-      head('Suivi d’équipe', 'Les étapes et les délais tenus', ['Tout', 'Jour', 'Sem.', 'Mois', '…'], 'Tout') + suivi_verdict
-      + '<div class="kpis">' + kpi('En retard', '9', 'au-delà de 24 h', ('red', 'à traiter'), red=True) + kpi('En attente', '23', 'sans note d’honoraire') + '</div>'
+      head('Suivi d’équipe', 'Les étapes et les délais tenus', ['Tout', 'Jour', 'Sem.', 'Mois', '…'], 'Tout') + kstrip([('9','en retard',True),('23','en attente',False),('2','terminés',False),('48 %','dans les délais',False)])
+      + suivi_verdict
       + '<section class="panel"><div class="ph"><div><h3>Le parcours d’un dossier</h3><p>Hors délai par étape</p></div></div>' + vpipe() + '</section>'))
+
+# ───────────────────────── Listes sans regroupement : Missions terrain, Assignations au chiffrage ─────────────────────────
+import datetime as _dt
+_J = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.']
+_M = {'nov.': 11, 'déc.': 12}
+def _day(d, mo):
+    return _J[_dt.date(2026, _M[mo], d).weekday()]
+
+def ech(kind, detail):
+    cls, lab = {'late': ('red', 'En retard'), 'today': ('tday', 'Aujourd’hui'), 'soon': ('grey', 'À venir'), 'done': ('green', 'Terminé')}[kind]
+    return f'<span class="ech"><span class="tag {cls}">{lab}</span><small>{E(detail)}</small></span>'
+
+CSS_LIST = """
+.tag.tday{background:#f8e6dd;color:#8a3b22}
+.ech{display:inline-flex;flex-direction:column;gap:3px;align-items:flex-start}
+.ech small{font-size:12.5px;color:var(--ink3);white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.inp{height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--ink3);font-size:13.5px}
+.fchips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.fchips span{flex:none;font-size:13px;font-weight:500;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink2);white-space:nowrap}
+.fchips span.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.fchips span b{font-weight:600;margin-left:4px}
+.lt td{padding:10px 14px;vertical-align:middle;white-space:nowrap}
+.lt th{padding:10px 14px;white-space:nowrap}
+.lt td.wrap{white-space:normal}
+.lt .sub2{display:block;font-size:12.5px;color:var(--ink3)}
+.lt tr:hover td{background:#faf8f4}
+.th-sort{color:var(--ink);font-weight:600}
+.mcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:54px 1fr auto;gap:2px 12px;margin-bottom:10px}
+.mcard .time{grid-row:1/4;background:#f3f0ea;border-radius:10px;text-align:center;padding:6px 0;align-self:start}
+.mcard .time b{display:block;font:600 16px Outfit}.mcard .time span{font-size:11.5px;color:var(--ink3)}
+.mcard .ctop{display:flex;justify-content:space-between;align-items:center;gap:8px;grid-column:2/4}
+.mcard .mono,.ccard .mono{white-space:nowrap;font-size:13px}
+.mcard .nm{font-weight:600;font-size:16px;grid-column:2/4}
+.mcard .ad{font-size:13px;color:var(--ink3);grid-column:2/4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard .meta{grid-column:2/4;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink3);margin-top:4px}
+.mcard .tag{font-size:12px}
+.ccard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.ccard .ctop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ccard .nm{font-weight:600;font-size:16px;margin-top:2px}
+.ccard .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--ink3);margin-top:4px}
+.ccard .amt{font-weight:600;color:var(--ink)}
+"""
+CSS_LIST_MARK = '/* list */'
+
+ATG = [  # ref, assuré, plaque, (jour, mois, heure), kind, detail, compagnie, agent, ville, adresse
+    ('SL-2026-0124', 'Mernissi Asmae', '12139-E-7', (3, 'nov.', '16:45'), 'late', 'depuis 29 j 3 h', 'Sanlam', 'Omar Idrissi', 'Casablanca', 'Résidence Al Andalous, Ain Sebaâ'),
+    ('SL-2026-0123', 'Zniber Tarik', '94219-W-41', (8, 'nov.', '15:30'), 'late', 'depuis 26 j 13 h', 'RMA', 'Mehdi Berrada', 'Rabat', '3 Rue Oued Ziz, Hay Riad'),
+    ('SL-2026-0122', 'Benmoussa Ghita', '86300-H-33', (15, 'nov.', '14:15'), 'late', 'depuis 21 j 13 h', 'Wafa Assurance', 'Omar Idrissi', 'Casablanca', '45 Boulevard Zerktouni'),
+    ('SL-2026-0120', 'Hajji Samira', '70462-B-1', (18, 'nov.', '12:45'), 'late', 'depuis 19 j 13 h', 'RMA', 'Rachid Fassi Fihri', 'Fès', '9 Rue Ibn Khaldoun'),
+    ('SL-2026-0121', 'Berrada Othmane', '78381-D-26', (21, 'nov.', '13:00'), 'late', 'depuis 17 j 13 h', 'Sanlam', 'Omar Idrissi', 'Casablanca', '12 Rue Ibnou Mounir, Maârif'),
+    ('SL-2026-0125', 'Naciri Jamal', '20058-A-6', (22, 'nov.', '09:00'), 'late', 'depuis 17 j 13 h', 'Wafa Assurance', 'Rachid Fassi Fihri', 'Fès', '22 Avenue Hassan II, Ville Nouvelle'),
+    ('SL-2026-0110', 'Bennis Laila', '81271-H-33', (24, 'nov.', '10:15'), 'late', 'depuis 16 j 3 h', 'Wafa Assurance', 'Rachid Fassi Fihri', 'Fès', '22 Avenue Hassan II, Ville Nouvelle'),
+    ('SL-2026-0118', 'Filali Zineb', '54624-E-7', (27, 'nov.', '10:15'), 'late', 'depuis 13 j 3 h', 'Sanlam', 'Mehdi Berrada', 'Rabat', '56 Avenue Mohammed V'),
+    ('SL-2026-0109', 'El Fassi Anas', '73352-D-26', (28, 'nov.', '09:00'), 'late', 'depuis 12 j 13 h', 'Sanlam', 'Omar Idrissi', 'Casablanca', 'Résidence Al Andalous, Ain Sebaâ'),
+    ('SL-2026-0119', 'Sqalli Adil', '62543-A-6', (29, 'nov.', '11:30'), 'late', 'depuis 12 j 13 h', 'Wafa Assurance', 'Omar Idrissi', 'Casablanca', 'Résidence Al Andalous, Ain Sebaâ'),
+    ('SL-2026-0116', 'Belhaj Nawal', '38786-H-33', (2, 'déc.', '16:45'), 'late', 'depuis 10 j 3 h', 'Wafa Assurance', 'Omar Idrissi', 'Casablanca', '12 Rue Ibnou Mounir, Maârif'),
+    ('SL-2026-0117', 'Lamrani Driss', '46705-W-41', (3, 'déc.', '09:00'), 'late', 'depuis 9 j 3 h', 'RMA', 'Omar Idrissi', 'Casablanca', '45 Boulevard Zerktouni'),
+    ('SL-2026-0115', 'Amrani Mustapha', '30867-D-26', (4, 'déc.', '15:30'), 'late', 'depuis 8 j 3 h', 'Sanlam', 'Rachid Fassi Fihri', 'Fès', 'Lotissement Narjiss, Route d’Immouzzer'),
+    ('SL-2026-0108', 'Squalli Meryem', '65433-B-1', (6, 'déc.', '16:45'), 'late', 'depuis 7 j 13 h', 'RMA', 'Mehdi Berrada', 'Rabat', '3 Rue Oued Ziz, Hay Riad'),
+    ('SL-2026-0113', 'Cherkaoui Yassine', '15029-A-6', (8, 'déc.', '13:00'), 'late', 'depuis 6 j 3 h', 'Wafa Assurance', 'Mehdi Berrada', 'Rabat', '14 Avenue Fal Ould Oumeir, Agdal'),
+    ('SL-2026-0107', 'Benkirane Said', '57514-A-6', (9, 'déc.', '15:30'), 'late', 'depuis 5 j 3 h', 'Wafa Assurance', 'Omar Idrissi', 'Casablanca', '45 Boulevard Zerktouni'),
+    ('SL-2026-0112', 'Guessous Sanaa', '97109-E-7', (10, 'déc.', '12:45'), 'late', 'depuis 4 j 3 h', 'Sanlam', 'Omar Idrissi', 'Casablanca', '45 Boulevard Zerktouni'),
+    ('SL-2026-0111', 'Tahiri Rachid', '89190-W-41', (11, 'déc.', '11:30'), 'late', 'depuis 3 j 3 h', 'RMA', 'Omar Idrissi', 'Casablanca', '12 Rue Ibnou Mounir, Maârif'),
+    ('SL-2026-0106', 'Kettani Imane', '49595-E-7', (16, 'déc.', '14:15'), 'late', 'depuis 2 j 13 h', 'Sanlam', 'Omar Idrissi', 'Casablanca', '12 Rue Ibnou Mounir, Maârif'),
+    ('SL-2026-0114', 'Benabdallah Houda', '22948-B-1', (13, 'déc.', '14:15'), 'late', 'depuis 2 j 13 h', 'RMA', 'Omar Idrissi', 'Casablanca', 'Résidence Al Andalous, Ain Sebaâ'),
+    ('SL-2026-0103', 'Lahlou Abdelkader', '25838-D-26', (17, 'déc.', '11:30'), 'today', 'RDV 11:30 · délai dépassé de 3 h', 'Sanlam', 'Mehdi Berrada', 'Rabat', '56 Avenue Mohammed V'),
+    ('SL-2026-0104', 'Sefrioui Khadija', '33757-H-33', (18, 'déc.', '12:45'), 'soon', 'demain 12:45 · délai dépassé de 1 j 3 h', 'Wafa Assurance', 'Omar Idrissi', 'Casablanca', 'Résidence Al Andalous, Ain Sebaâ'),
+    ('SL-2026-0105', 'Ouazzani Hicham', '41676-W-41', (19, 'déc.', '13:00'), 'soon', 'sam. 19 · délai dépassé de 1 j 3 h', 'RMA', 'Rachid Fassi Fihri', 'Fès', '9 Rue Ibn Khaldoun'),
+]
+
+def atg_table():
+    rows = ''
+    for ref, nm, pl, (d, mo, h), k, det, cie, ag, ville, adr in ATG:
+        rows += (f'<tr><td><span class="mono">{ref}</span></td><td><b style="font-weight:500">{E(nm)}</b><span class="sub2 mono" style="font-weight:500">{pl}</span></td>'
+                 f'<td>{ech(k, det)}</td><td>{_day(d, mo)} {d} {mo}<span class="sub2">{h}</span></td><td class="r">0</td>'
+                 f'<td>{E(cie)}</td><td>{E(ag.split()[0])}</td><td>{E(ville)}<span class="sub2" style="max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{E(adr)}</span></td></tr>')
+    head_ = ('<tr><th>Dossier</th><th>Assuré</th><th class="th-sort">Échéance ↓</th><th>RDV</th><th class="r">Photos</th><th>Compagnie</th><th>Agent</th><th>Lieu</th></tr>')
+    return f'<section class="panel"><table class="lt"><thead>{head_}</thead><tbody>{rows}</tbody></table></section>'
+
+atg_filters = ('<div class="filters"><div class="seg"><span class="on">Avant · 23</span><span>En cours · 19</span><span>Après · 17</span></div>'
+               '<div class="inp" style="width:260px">' + icon('search', 16) + ' Réf., assuré, adresse, plaque…</div>'
+               '<div class="inp">Toutes les compagnies ' + icon('chevd', 16) + '</div><div class="inp">Tous les agents ' + icon('chevd', 16) + '</div>'
+               '<div style="flex:1"></div><div class="seg"><span class="on">Liste</span><span>Carte</span></div></div>'
+               '<div class="filters"><span style="font-size:13px;color:var(--ink3)">Échéance</span><div class="fchips"><span class="on">Toutes<b>23</b></span><span>En retard<b>20</b></span><span>Aujourd’hui<b>1</b></span><span>À venir<b>2</b></span></div>'
+               '</div>')
+write('missions-terrain__1366', desktop('Missions terrain', 'Youssef El Amrani', 'directeur', 'usercheck',
+      '<header class="head"><div><h1>Missions terrain</h1><p>23 missions avant visite · la plus en retard en premier</p></div><a class="btn pri" href="#">Scanner la plaque</a></header>'
+      + atg_filters + atg_table()).replace(CSS_LIST_MARK, CSS_LIST))
+
+def atg_cards(agent):
+    out = ''
+    for ref, nm, pl, (d, mo, h), k, det, cie, ag, ville, adr in ATG:
+        if ag != agent:
+            continue
+        short = det.replace('depuis ', '').split(' · ')[0] if k == 'late' else ('demain' if d == 18 else f'{_day(d, mo)} {d}') if k == 'soon' else h
+        cls, lab = {'late': ('red', 'En retard'), 'today': ('tday', 'Aujourd’hui'), 'soon': ('grey', 'À venir')}[k]
+        out += (f'<div class="mcard"><div class="time"><b>{h}</b><span>{_day(d, mo)} {d}</span></div>'
+                f'<div class="ctop"><span class="mono">{ref}</span><span class="tag {cls}">{lab} · {E(short)}</span></div>'
+                f'<div class="nm">{E(nm)}</div><div class="ad">{E(ville)} · {E(adr)}</div>'
+                f'<div class="meta"><span>0 photo · {E(cie)}</span><span class="chev">{icon("chev", 18)}</span></div></div>')
+    return out
+write('missions-terrain__390', phone('Missions', 'Omar Idrissi', 'Terrain',
+      '<div class="seg" style="margin-bottom:12px"><span class="on">Avant · 13</span><span>En cours · 11</span><span>Après · 10</span></div>'
+      + kstrip([('12', 'en retard', True), ('1', 'à venir', False), ('0', 'aujourd’hui', False)])
+      + atg_cards('Omar Idrissi')).replace(CSS_LIST_MARK, CSS_LIST))
+
+CHIF = [  # ref, kind, detail, statut, assuré, plaque, chiffreur, nature, reçu, compagnie
+    ('SL-2026-0113', 'late', 'depuis 4 j 3 h', 'Chiffrage en cours', 'Cherkaoui Yassine', '15029-A-6', 'Hamza Alaoui', 'Classique', '10 déc.', 'Wafa Assurance'),
+    ('SL-2026-0112', 'late', 'depuis 2 j 17 h', 'Chiffrage en cours', 'Guessous Sanaa', '97109-E-7', 'Nadia Chraibi', 'Arbitrage', '12 déc.', 'Sanlam'),
+    ('SL-2026-0111', 'late', 'depuis 2 j 17 h', 'Chiffrage en cours', 'Tahiri Rachid', '89190-W-41', 'Hamza Alaoui', 'Classique', '13 déc.', 'RMA'),
+    ('SL-2026-0114', 'late', 'depuis 1 j 3 h', 'Chiffrage en cours', 'Benabdallah Houda', '22948-B-1', 'Hamza Alaoui', 'Collégiale', '15 déc.', 'RMA'),
+    ('SL-2026-0115', 'done', 'chiffré le 08/12', 'Accord', 'Amrani Mustapha', '30867-D-26', 'Hamza Alaoui', 'Contradictoire 2ème', '6 déc.', 'Sanlam'),
+    ('SL-2026-0117', 'done', 'chiffré le 07/12', 'Proposition d’accord', 'Lamrani Driss', '46705-W-41', 'Hamza Alaoui', 'Classique', '5 déc.', 'RMA'),
+    ('SL-2026-0116', 'done', 'chiffré le 06/12', 'Accord', 'Belhaj Nawal', '38786-H-33', 'Nadia Chraibi', 'Forfait', '4 déc.', 'Wafa Assurance'),
+    ('SL-2026-0119', 'done', 'chiffré le 03/12', '2ème proposition d’accord', 'Sqalli Adil', '62543-A-6', 'Hamza Alaoui', 'Classique', '1 déc.', 'Wafa Assurance'),
+    ('SL-2026-0118', 'done', 'chiffré le 01/12', '2ème accord', 'Filali Zineb', '54624-E-7', 'Hamza Alaoui', 'Contradictoire 1er', '29 nov.', 'Sanlam'),
+    ('SL-2026-0125', 'done', 'chiffré le 26/11', 'Réforme', 'Naciri Jamal', '20058-A-6', 'Hamza Alaoui', 'Classique', '24 nov.', 'Wafa Assurance'),
+    ('SL-2026-0121', 'done', 'chiffré le 25/11', '3ème proposition d’accord', 'Berrada Othmane', '78381-D-26', 'Hamza Alaoui', 'Classique', '23 nov.', 'Sanlam'),
+    ('SL-2026-0120', 'done', 'chiffré le 22/11', '3ème accord', 'Hajji Samira', '70462-B-1', 'Nadia Chraibi', 'Arbitrage', '20 nov.', 'RMA'),
+    ('SL-2026-0122', 'done', 'chiffré le 19/11', 'Accord envoyé', 'Benmoussa Ghita', '86300-H-33', 'Hamza Alaoui', 'Collégiale', '17 nov.', 'Wafa Assurance'),
+    ('SL-2026-0123', 'done', 'chiffré le 12/11', 'Accord envoyé', 'Zniber Tarik', '94219-W-41', 'Hamza Alaoui', 'Contradictoire 2ème', '10 nov.', 'RMA'),
+    ('SL-2026-0124', 'done', 'chiffré le 07/11', 'Accord envoyé', 'Mernissi Asmae', '12139-E-7', 'Nadia Chraibi', 'Forfait', '5 nov.', 'Sanlam'),
+]
+def stat_chip(st):
+    tone = 'amber' if 'Chiffrage' in st else ('red' if st == 'Réforme' else ('green' if 'ccord' in st and 'roposition' not in st else 'grey'))
+    return f'<span class="tag {tone}" style="font-weight:500">{E(st)}</span>'
+def chif_table():
+    rows = ''.join(f'<tr><td><span class="mono">{r}</span></td><td>{ech(k, det)}</td><td>{stat_chip(st)}</td><td>{E(nm)}</td><td><span class="mono" style="font-weight:500">{pl}</span></td>'
+                   f'<td>{E(ch)}</td><td>{E(nat)}</td><td class="r">2</td><td>{rec}</td></tr>' for r, k, det, st, nm, pl, ch, nat, rec, cie in CHIF)
+    return ('<section class="panel"><table class="lt"><thead><tr><th>Dossier</th><th class="th-sort">Échéance ↓</th><th>Statut</th><th>Assuré</th><th>Immatriculation</th>'
+            f'<th>Chiffreur</th><th>Nature</th><th class="r">Obs.</th><th>Reçu le</th></tr></thead><tbody>{rows}</tbody></table></section>')
+write('chiffrage-file__1366', desktop('Assignations au chiffrage', 'Youssef El Amrani', 'directeur', 'calc',
+      '<header class="head"><div><h1>Assignations au chiffrage</h1><p>15 chiffrages · 4 en retard · les plus en retard en premier</p></div></header>'
+      '<div class="filters"><div class="seg"><span>À traiter · 4</span><span class="on">Tous · 15</span></div><div class="inp" style="width:240px">' + icon('search', 16) + ' Réf., assuré, plaque…</div>'
+      '<div class="inp">Toutes les compagnies ' + icon('chevd', 16) + '</div><div class="inp">Tous les chiffreurs ' + icon('chevd', 16) + '</div><div class="inp">Tous les types ' + icon('chevd', 16) + '</div></div>'
+      '<div class="filters"><span style="font-size:13px;color:var(--ink3)">Échéance</span><div class="fchips"><span class="on">Toutes<b>15</b></span><span>En retard<b>4</b></span><span>Moins de 6 h<b>0</b></span><span>Aujourd’hui<b>0</b></span><span>À venir<b>0</b></span><span>Terminés<b>11</b></span></div></div>'
+      + chif_table()).replace(CSS_LIST_MARK, CSS_LIST))
+def chif_cards():
+    out = ''
+    for r, k, det, st, nm, pl, ch, nat, rec, cie in CHIF:
+        if ch != 'Hamza Alaoui':
+            continue
+        lab = f'En retard · {det.replace("depuis ", "")}' if k == 'late' else f'Terminé · {det.replace("chiffré le ", "")}'
+        out += (f'<div class="ccard"><div class="ctop"><span class="mono">{r}</span><span class="tag {"red" if k == "late" else "green"}">{E(lab)}</span></div>'
+                f'<div class="nm">{E(nm)}</div><div class="meta"><span>{E(cie)} · {E(st)}</span><span class="amt">8 952,00 DHS</span></div></div>')
+    return out
+write('chiffrage-file__390', phone('Chiffrage', 'Hamza Alaoui', 'Chiffrage',
+      '<div class="seg" style="margin-bottom:12px"><span>À traiter · 3</span><span class="on">Tous · 11</span></div>'
+      + kstrip([('3', 'en retard', True), ('8', 'terminés', False), ('0', 'aujourd’hui', False)])
+      + chif_cards()).replace(CSS_LIST_MARK, CSS_LIST))
+
 print('ok', sorted(p.name for p in OUT.glob('*.html')))

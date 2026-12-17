@@ -9,6 +9,7 @@ body{background:var(--bg);font:14px/1.5 Inter,system-ui,sans-serif;color:var(--i
 h1,h2,h3,.num{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em}
 a{color:var(--teal);text-decoration:none;font-weight:500}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600;font-size:13px;letter-spacing:0}
+/* list */
 /* shell */
 .app{display:flex;min-height:100vh}
 .rail{width:64px;flex:none;background:#efece5;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:4px}
@@ -129,6 +130,9 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .phone .brow .track{grid-column:1/-1;order:3}
 .phone .seg{display:flex;overflow:hidden}.phone .seg span{flex:1;text-align:center;padding:7px 4px}
 .phone .acc .ar{display:grid;grid-template-columns:1fr 20px;row-gap:2px}.phone .acc .ar span:not(.chev){grid-row:2}.phone .acc .ar .chev{grid-column:2;grid-row:1/3}
+.kstrip{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
+.kstrip div{flex:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:12px;color:var(--ink2);white-space:nowrap;line-height:20px}
+.kstrip b{font:600 15px Outfit;color:var(--ink);margin-right:4px}.kstrip .red b{color:var(--red)}.kstrip .red{border-color:#ecc7c1}
 .tabbar{position:fixed;bottom:0;width:390px;height:72px;background:#fbfaf7;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:10px}
 .tabbar div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--ink3);font-weight:500}
 .tabbar div.on{color:var(--teal)}
