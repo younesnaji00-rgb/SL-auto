@@ -592,4 +592,7 @@ write('chiffrage-file__390', phone('Chiffrage', 'Hamza Alaoui', 'Chiffrage',
       + kstrip([('3', 'en retard', True), ('8', 'terminés', False), ('0', 'aujourd’hui', False)])
       + chif_cards()).replace(CSS_LIST_MARK, CSS_LIST))
 
+exec((Path(__file__).parent / 'b1.py').read_text(encoding='utf-8'))
+exec((Path(__file__).parent / 'b2.py').read_text(encoding='utf-8'))
+
 print('ok', sorted(p.name for p in OUT.glob('*.html')))
