@@ -92,6 +92,12 @@ const PAGES = [
   { name: 'assignations-atg', path: '/assignations-atg', roles: [D, T], full: true },
   { name: 'assignation-atg-detail', path: `/assignations-atg/${ATG_DOSSIER}`, roles: [T] },
   { name: 'utilisateurs', path: '/utilisateurs', roles: [D], full: true, ready: 'text=Salma Bennani' },
+  // The creation form: a dialog on desktop (inline before the redesign), a sheet on a phone.
+  { name: 'nouvel-utilisateur', path: '/utilisateurs', roles: [D], ready: 'text=Salma Bennani',
+    then: async (page) => {
+      await clickFirstVisible(page, ['[data-tour="usr-create"]']);
+      await page.waitForSelector('[role="dialog"]', { timeout: 10_000 }).catch(() => {});
+    } },
   // There is no /profil route on main: the account card is /utilisateurs/<uid>.
   { name: 'profil', path: '/utilisateurs/u-directeur', roles: [D], ready: 'text=Youssef El Amrani' },
   { name: 'compagnies', path: '/compagnies', roles: [D], ready: 'text=Wafa Assurance' },
