@@ -257,3 +257,17 @@ HARNESS_CSS=harness/redesign/common.css,harness/redesign/a-calme.css HARNESS_NO_
 
 PowerShell: set each variable with `$env:NAME = "value"` first, then run the `node` line.
 Reseed before each direction: a sweep changes some data (for example, Missions terrain then comes back empty).
+
+
+## Allo SL (SL-assistance)
+
+The same harness works on Allo SL: seed, build and start Allo SL exactly as above
+(from its own checkout), then run the shots with its localStorage prefix so the
+guided tour stays closed:
+
+```bash
+HARNESS_STORAGE_PREFIX=sl-assistance node harness/shots.cjs http://localhost:3200 harness/shots/allo
+```
+
+On Windows (PowerShell): `$env:HARNESS_STORAGE_PREFIX="sl-assistance"` before the command.
+Chiffrage pages don't exist in Allo SL; those shots are reported as failed.

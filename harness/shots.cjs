@@ -105,17 +105,19 @@ const PAGES = [
 ];
 
 // ── Storage set before any app script runs ──────────────────────────────────
+// localStorage prefix of the app: sl-auto (SL Auto) or sl-assistance (Allo SL).
+const STORAGE_PREFIX = process.env.HARNESS_STORAGE_PREFIX || 'sl-auto';
 const TOUR_KEYS = ['assignations-atg', 'assignations-chiffrage', 'atg-detail', 'chiffrage-detail', 'compagnies', 'consultation',
   'dashboard', 'devis-editor', 'dossier-detail', 'dossiers', 'editor', 'jours-feries', 'login', 'mes-rappels', 'monitoring',
   'sidebar-intro', 'signaler-bug', 'tampons', 'utilisateur-detail', 'utilisateurs', 'viewer'];
 
-function initScript({ theme, phone, tourKeys }) {
+function initScript({ theme, phone, tourKeys, prefix }) {
   try {
     const ls = window.localStorage;
-    ls.setItem('sl-auto.tour.disabled', '1');
-    ls.setItem('sl-auto.tour.welcomed', '1');
-    ls.setItem('sl-auto.tour.helpBtns', '1');
-    for (const k of tourKeys) { ls.setItem(`sl-auto.tour.${k}`, '1'); ls.setItem(`sl-auto.tour.${k}.pointed`, '1'); }
+    ls.setItem(prefix + '.tour.disabled', '1');
+    ls.setItem(prefix + '.tour.welcomed', '1');
+    ls.setItem(prefix + '.tour.helpBtns', '1');
+    for (const k of tourKeys) { ls.setItem(`${prefix}.tour.${k}`, '1'); ls.setItem(`${prefix}.tour.${k}.pointed`, '1'); }
     ls.removeItem('sl-auto.tour.pending');
     ls.setItem('sl-auto-ios-install-hint-dismissed', '1');
     // The theme of THIS pass (shots.cjs flips it between passes).
@@ -249,7 +251,7 @@ async function newContext(browser, vp, theme) {
     permissions: vp.phone ? ['geolocation'] : [],
     geolocation: { latitude: 33.5731, longitude: -7.5898 },
   });
-  await ctx.addInitScript(initScript, { theme, phone: vp.phone, tourKeys: TOUR_KEYS });
+  await ctx.addInitScript(initScript, { theme, phone: vp.phone, tourKeys: TOUR_KEYS, prefix: STORAGE_PREFIX });
   if (EXTRA_CSS) {
     // Design mockups: a stylesheet layered over the real app at capture time
     // (HARNESS_CSS=a.css,b.css). It is appended to the app's own CSS bundles
