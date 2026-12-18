@@ -212,21 +212,23 @@ export function PhoneDossierList({
             key={d.id}
             recordId={d.id}
             dataTour="dos-row"
-            id={d.refExpert || <span className="font-sans font-normal text-ink-4">{t('Sans réf.')}</span>}
+            // Phone density (owner 2026-12-18): three lines — réf + age on
+            // one line, the name, then statut · compagnie across the full
+            // width so the statut chip no longer wraps in a narrow column.
+            // The observation stays in the unfolded details.
+            id={
+              <span className="flex items-center gap-2">
+                <span className="min-w-0 truncate">
+                  {d.refExpert || <span className="font-sans font-normal text-ink-4">{t('Sans réf.')}</span>}
+                </span>
+                {ageNode && <span className="ml-auto shrink-0 font-sans font-normal">{ageNode}</span>}
+              </span>
+            }
             title={name || t('Assuré non renseigné')}
             meta={
-              d.compagnie || obs ? (
-                <>
-                  {d.compagnie && <span>{d.compagnie}</span>}
-                  {/* Plain quiet text (redesign 2026-12-17): colour is kept for « En retard ». */}
-                  {obs && <span className="min-w-0 max-w-[160px] truncate">{obs}</span>}
-                </>
-              ) : undefined
-            }
-            trailing={
               <>
-                {ageNode}
                 <StatusChip status={d.statut} data-tour="dos-statut-pill" />
+                {d.compagnie && <span>{d.compagnie}</span>}
               </>
             }
             leading={

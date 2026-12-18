@@ -33,7 +33,7 @@ import { format, isToday, isYesterday } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
-import { RecordCard, RecordCardActions, RecordCardList, RecordCardListSkeleton } from '@/components/ui/record-card';
+import { RecordCard, RecordCardList, RecordCardListSkeleton } from '@/components/ui/record-card';
 import { ScopePills, type ScopePill } from '@/components/ui/scope-pills';
 import { usePhoneChrome } from '@/components/layout/page-chrome';
 import { dateFnsLocale, useT } from '@/i18n';
@@ -247,37 +247,6 @@ export default function PhoneRappelsList({
               unread={unread}
               onClick={() => onSelect(r)}
               ariaLabel={`${ref} — ${r.observation || ''}`.trim()}
-              footer={
-                <RecordCardActions>
-                  {/* 36 px rim buttons (design) — the primitive's phone floor
-                      (44) is lowered here on purpose: two side-by-side inside a card. */}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="flex-1 gap-1.5 px-2 text-[13px] font-medium max-md:min-h-9 [&_svg]:size-5"
-                    onClick={() => (isSent ? onOpenSentDossier(r) : onOpenDossier(r))}
-                  >
-                    <FolderOpen aria-hidden />
-                    {t('Ouvrir le dossier')}
-                  </Button>
-                  {/* Always present so the two buttons keep equal widths (design
-                      197–200); without a session there is nothing to replay → disabled. */}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="flex-1 gap-1.5 px-2 text-[13px] font-medium max-md:min-h-9 [&_svg]:size-5"
-                    data-tour="rap-detail-btn"
-                    disabled={!r.sessionId}
-                    aria-label={r.sessionId ? undefined : t('Aucun traitement')}
-                    onClick={() => onShowReplay(r)}
-                  >
-                    <History aria-hidden />
-                    {t('Voir le traitement')}
-                  </Button>
-                </RecordCardActions>
-              }
             >
               {/* Rappel text + state row: a full-width block under the header
                   (design 197–200), flush with the card padding so the 2-line
@@ -292,9 +261,37 @@ export default function PhoneRappelsList({
                 >
                   {r.observation || <span className="text-ink-4">—</span>}
                 </p>
+                {/* Phone density (owner 2026-12-18): the two 36 px buttons
+                    under every card became two small links on the state row. */}
                 <div className="flex min-w-0 items-center gap-2 text-[12px] leading-4 text-ink-3">
                   {chip}
                   {from && <span className="min-w-0 truncate">{from}</span>}
+                  <span className="ml-auto flex shrink-0 items-center">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 gap-1 px-2 text-[12.5px] text-primary [&_svg]:size-3.5"
+                      onClick={() => (isSent ? onOpenSentDossier(r) : onOpenDossier(r))}
+                    >
+                      <FolderOpen aria-hidden />
+                      {t('Dossier')}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 gap-1 px-2 text-[12.5px] text-ink-2 [&_svg]:size-3.5"
+                      data-tour="rap-detail-btn"
+                      disabled={!r.sessionId}
+                      title={r.sessionId ? t('Voir le traitement') : t('Aucun traitement')}
+                      aria-label={r.sessionId ? t('Voir le traitement') : t('Aucun traitement')}
+                      onClick={() => onShowReplay(r)}
+                    >
+                      <History aria-hidden />
+                      {t('Traitement')}
+                    </Button>
+                  </span>
                 </div>
               </div>
             </RecordCard>

@@ -591,8 +591,33 @@ export default function ConsultationClientPage() {
           for exceptions), whole tile clickable, active tile = quiet primary
           ring. No count-up (motion-spec §8), no chart. Hidden until three
           statuses exist so the grid always ends on a full row. */}
-      {(loading || topStatuses.length === 3) && (
-        // Phones: 2-up, 12 px gutter, 36 px figure (mobile-synthesis §7).
+      {/* PHONE (density, owner 2026-12-18): the four 100 px tiles become one
+          scrolling row of pills — same counts, same filter on tap. */}
+      {isPhone && !loading && topStatuses.length === 3 && (
+        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden" role="group" aria-label={t('Statuts')}>
+          {([['Tous', baseList.length] as const, ...topStatuses]).map(([label, count]) => {
+            const isAll = label === 'Tous';
+            const active = filters.status === label;
+            return (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={active || undefined}
+                onClick={() => (isAll || active ? clearFilter('status') : setFilters({ status: label }))}
+                className={cn(
+                  'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium',
+                  active ? 'bg-ink text-background' : 'bg-surface-3 text-ink-2',
+                )}
+              >
+                {!isAll && <span className={cn('h-2 w-2 shrink-0 rounded-full', DOT_BY_TONE[statusTone(label)])} aria-hidden />}
+                {isAll ? t('Total') : t(label)}
+                <span className="font-semibold tabular-nums">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {!isPhone && (loading || topStatuses.length === 3) && (
         <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
           {loading
             ? Array.from({ length: 4 }).map((_, i) => (
@@ -897,19 +922,29 @@ export default function ConsultationClientPage() {
                     <RecordCard
                       key={d.id}
                       recordId={d.id}
-                      id={d.refExpert ? <Highlight text={d.refExpert} query={filters.search} /> : <span className="font-sans font-normal text-ink-4">{t('Sans réf.')}</span>}
-                      title={assureName ? <Highlight text={assureName} query={filters.search} /> : t('Assuré non renseigné')}
-                      meta={d.compagnie ? <span>{t(d.compagnie)}</span> : undefined}
-                      trailing={
-                        <>
+                      // Phone density (owner 2026-12-18): réf + age on one
+                      // line, the name, then statut · compagnie full width.
+                      id={
+                        <span className="flex items-center gap-2">
+                          <span className="min-w-0 truncate">
+                            {d.refExpert ? <Highlight text={d.refExpert} query={filters.search} /> : <span className="font-sans font-normal text-ink-4">{t('Sans réf.')}</span>}
+                          </span>
                           {validDate && ageDays !== null && (
-                            isToday(validDate)
-                              ? <Badge variant="time">{t('Aujourd’hui')}</Badge>
-                              : <span className="text-[12px] leading-4 tabular-nums text-ink-3">{ageDays >= 0 && ageDays < 100 ? `${ageDays} ${t('j')}` : format(validDate, 'dd/MM/yyyy')}</span>
+                            <span className="ml-auto shrink-0 font-sans font-normal">
+                              {isToday(validDate)
+                                ? <Badge variant="time">{t('Aujourd’hui')}</Badge>
+                                : <span className="text-[12px] leading-4 tabular-nums text-ink-3">{ageDays >= 0 && ageDays < 100 ? `${ageDays} ${t('j')}` : format(validDate, 'dd/MM/yyyy')}</span>}
+                            </span>
                           )}
+                        </span>
+                      }
+                      title={assureName ? <Highlight text={assureName} query={filters.search} /> : t('Assuré non renseigné')}
+                      meta={
+                        <>
                           <span className={cn('inline-flex max-w-full rounded-md', flashIds.has(d.id) && 'animate-value-flash')}>
                             <StatusChip status={d.statut} />
                           </span>
+                          {d.compagnie && <span>{t(d.compagnie)}</span>}
                         </>
                       }
                       returned={returnedId === d.id}

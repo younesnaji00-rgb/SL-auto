@@ -394,6 +394,18 @@ export default function PhoneMissionsList({
               'bg-tertiary-bg text-tertiary-deep',
               t('Prochaine mission planifiée'),
             )}
+          {/* « Itinéraire » on the filter row (phone density, owner 2026-12-18). */}
+          <button
+            type="button"
+            data-tour="atg-route"
+            disabled={!visible.some(({ p }) => p.adresse?.trim())}
+            onClick={() => onRoute(visible.map(({ p }) => p))}
+            title={t("Ouvrir l'itinéraire dans Google Maps")}
+            className="ml-auto flex h-8 shrink-0 items-center gap-1 rounded-md px-1.5 text-[12px] font-medium text-primary transition-colors hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-ink-4 disabled:hover:bg-transparent"
+          >
+            <Navigation className="h-3.5 w-3.5" aria-hidden />
+            {t('Itinéraire')}
+          </button>
         </div>
       )}
 
@@ -406,20 +418,6 @@ export default function PhoneMissionsList({
         <div className="pt-2">{emptyState}</div>
       ) : (
         <div data-tour="atg-groups" className="flex flex-col">
-          {/* « Itinéraire » routes what the list shows (no more group bands). */}
-          <div className="flex justify-end">
-            <button
-              type="button"
-              data-tour="atg-route"
-              disabled={!visible.some(({ p }) => p.adresse?.trim())}
-              onClick={() => onRoute(visible.map(({ p }) => p))}
-              title={t("Ouvrir l'itinéraire dans Google Maps")}
-              className="flex h-10 items-center gap-1 rounded-md px-1.5 text-[12px] font-medium text-primary transition-colors hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-ink-4 disabled:hover:bg-transparent"
-            >
-              <Navigation className="h-3.5 w-3.5" aria-hidden />
-              {t('Itinéraire')}
-            </button>
-          </div>
           {visible.length === 0 ? (
             <p className="py-8 text-center text-[13px] text-ink-3">{t('Aucune mission dans ce filtre.')}</p>
           ) : (
@@ -463,15 +461,14 @@ export default function PhoneMissionsList({
                                 {renderEcheance(p, group)}
                               </span>
                               <span className="text-[15px] font-semibold leading-[1.3] text-ink [text-wrap:pretty]">{p.assureNom || '—'}</span>
-                              <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] leading-4 text-ink-3 [&>*]:min-w-0">
-                                {place && <span className="max-w-full truncate">{place}</span>}
-                                {/* Photo progress: colour only for the done state; zero stays quiet. */}
-                                {photoCount > 0 ? (
-                                  <Badge variant="success">
+                              <span className="mt-0.5 flex min-w-0 items-center gap-x-1.5 text-[12px] leading-4 text-ink-3 [&>*]:min-w-0">
+                                {place && <span className="min-w-0 truncate">{place}</span>}
+                                {/* Photo progress: shown once there is one (« 0 photo »
+                                    was a line of its own on most cards). */}
+                                {photoCount > 0 && (
+                                  <Badge variant="success" className="shrink-0">
                                     {photoCount} {photoCount > 1 ? t('photos') : t('photo')}
                                   </Badge>
-                                ) : (
-                                  <span className="text-[11px] text-ink-4">0 {t('photo')}</span>
                                 )}
                               </span>
                             </span>

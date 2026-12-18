@@ -157,7 +157,6 @@ export function PhoneGestionnaireDashboard({ dossiers, chiffrages = [], sla, rap
     <div className="flex flex-col gap-2">
       {/* The page header (and its subtitle) is not painted on a phone: say
           whose dossiers these are here (QA GE-006/007). */}
-      {!viewAs && <p className="t-caption px-1">{t('Les dossiers de vos compagnies')}</p>}
       <PhoneKpiLine items={kpis} />
 
       <PhoneBlock

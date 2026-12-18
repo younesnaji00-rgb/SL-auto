@@ -415,7 +415,10 @@ export function PhoneStepScreen({
           enterFrom === 'left' && 'slide-in-from-left-4',
         )}
       >
-        <div className="mb-1 flex items-center justify-between gap-3">
+        {/* Phone density (owner 2026-12-18): with tabs below, the step bar
+            above already names the step and its state, so this row is kept
+            for screen readers only. */}
+        <div className={cn('mb-1 flex items-center justify-between gap-3', tabs && tabs.length > 0 && step.status !== 'blocked' && 'sr-only')}>
           <h2 className="font-headline text-[15px] font-semibold leading-tight text-ink">{t(step.longLabel)}</h2>
           <StepStatusChip status={step.status} label={step.statusLabel} filled />
         </div>
