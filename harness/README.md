@@ -271,3 +271,16 @@ HARNESS_STORAGE_PREFIX=sl-assistance node harness/shots.cjs http://localhost:320
 
 On Windows (PowerShell): `$env:HARNESS_STORAGE_PREFIX="sl-assistance"` before the command.
 Chiffrage pages don't exist in Allo SL; those shots are reported as failed.
+
+## Before/after comparison site
+
+`harness/compare/build.py` turns two shot folders into a small site with an
+« Avant / Après » switch (Space toggles, ← → change screen, A / P pick a side).
+Take the "after" shots with `HARNESS_NO_DARK=1 HARNESS_WIDTHS=1366,390`, then:
+
+```bash
+python3 harness/compare/build.py harness/shots/baseline /path/to/after-shots /path/to/site
+```
+
+Add `--inline` to get one self-contained `index.html` (images embedded, ~15 MB)
+that opens on a phone without a server. Needs Python 3 with Pillow.
