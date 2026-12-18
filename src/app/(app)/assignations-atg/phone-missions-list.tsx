@@ -124,8 +124,11 @@ export interface PhoneMissionsListProps {
   onOpenNext: (() => void) | null;
   /** Group « Itinéraire » — the page's multi-stop Google Maps route. */
   onRoute: (items: PhoneMission[]) => void;
-  /** The page's DeadlineChip (24 business hours; `calm` inside En retard). */
-  renderDeadline: (p: PhoneMission, calm: boolean) => React.ReactNode;
+  /** Active « Échéance » filter chip (the list is ONE list, no group bands). */
+  echeance: 'toutes' | PhoneMissionGroupKey;
+  onEcheanceChange: (next: 'toutes' | PhoneMissionGroupKey) => void;
+  /** The page's échéance label for a card (« En retard · 2 j 3 h », « Aujourd'hui · 11:30 »…). */
+  renderEcheance: (p: PhoneMission, group: PhoneMissionGroupKey) => React.ReactNode;
   /** Plate-scan entry allowed for this user (the bar's filled button). */
   canScan: boolean;
   greetingName: string;
@@ -182,7 +185,9 @@ export default function PhoneMissionsList({
   onOpenMission,
   onOpenNext,
   onRoute,
-  renderDeadline,
+  echeance,
+  onEcheanceChange,
+  renderEcheance,
   canScan,
   greetingName,
   emptyState,
@@ -273,9 +278,12 @@ export default function PhoneMissionsList({
   const todayCount = groups.find((g) => g.key === 'today')?.items.length ?? 0;
   const futureCount = groups.find((g) => g.key === 'future')?.items.length ?? 0;
 
-  const jumpToGroup = (g: PhoneMissionGroupKey) => {
-    document.getElementById(`atg-group-${g}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  // The ONE list: triage order, narrowed by the active échéance chip.
+  const visible = groups
+    .filter((g) => echeance === 'toutes' || g.key === echeance)
+    .flatMap((g) => g.items.map((p) => ({ p, group: g.key })));
+  const pickEcheance = (next: 'toutes' | PhoneMissionGroupKey) => () => onEcheanceChange(echeance === next ? 'toutes' : next);
+  const activePill = 'bg-ink font-semibold text-background';
 
   // Summary chip: 40 px hit area around a 28 px pill (the design's 26 px
   // chip, lifted to the touch floor without growing the visual).
@@ -344,30 +352,35 @@ export default function PhoneMissionsList({
           className="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
-          {/* The alarm chip is painted only when there is something to alarm about. */}
-          {lateCount > 0 &&
-            summaryChip(
-              'late',
-              <>
-                <TriangleAlert className="h-3.5 w-3.5" aria-hidden />
-                {t('En retard')} {lateCount}
-              </>,
-              () => jumpToGroup('expired'),
-              'bg-status-danger-bg font-semibold text-status-danger-fg',
-              t('Voir les missions en retard'),
-            )}
+          {summaryChip(
+            'all',
+            <>{t('Toutes')} {lateCount + todayCount + futureCount}</>,
+            pickEcheance('toutes'),
+            echeance === 'toutes' ? activePill : 'bg-surface-3 text-ink-2',
+            t('Toutes les missions'),
+          )}
+          {summaryChip(
+            'late',
+            <>
+              {lateCount > 0 && echeance !== 'expired' && <TriangleAlert className="h-3.5 w-3.5" aria-hidden />}
+              {t('En retard')} {lateCount}
+            </>,
+            pickEcheance('expired'),
+            echeance === 'expired' ? activePill : lateCount > 0 ? 'bg-status-danger-bg font-semibold text-status-danger-fg' : 'bg-surface-3 text-ink-3',
+            t('Voir les missions en retard'),
+          )}
           {summaryChip(
             'today',
             <>{t("Aujourd'hui")} {todayCount}</>,
-            todayCount > 0 ? () => jumpToGroup('today') : null,
-            'bg-tertiary-bg text-tertiary-deep',
+            pickEcheance('today'),
+            echeance === 'today' ? activePill : 'bg-tertiary-bg text-tertiary-deep',
             t("Voir les missions d'aujourd'hui"),
           )}
           {summaryChip(
             'future',
             <>{t('À venir')} {futureCount}</>,
-            futureCount > 0 ? () => jumpToGroup('future') : null,
-            'bg-surface-3 text-ink-2',
+            pickEcheance('future'),
+            echeance === 'future' ? activePill : 'bg-surface-3 text-ink-2',
             t('Voir les missions à venir'),
           )}
           {nextTime &&
@@ -393,32 +406,26 @@ export default function PhoneMissionsList({
         <div className="pt-2">{emptyState}</div>
       ) : (
         <div data-tour="atg-groups" className="flex flex-col">
-          {groups.map((group) => {
-            const addressable = group.items.filter((p) => p.adresse?.trim()).length;
-            const calm = group.key === 'expired';
-            return (
-              <section key={group.key} id={`atg-group-${group.key}`} data-tour={`atg-group-${group.key}`} aria-label={t(group.label)} className="scroll-mt-14">
-                {/* 34 px band: label 12/600 · count chip · « Itinéraire » link. */}
-                <div className="-mx-4 mt-1 flex h-[34px] items-center gap-2 border-y border-hairline bg-surface-2 px-4">
-                  <h2 className="text-[12px] font-semibold text-ink-2">{t(group.label)}</h2>
-                  <Badge variant={group.tone}>{group.items.length}</Badge>
-                  <button
-                    type="button"
-                    data-tour="atg-route"
-                    disabled={addressable === 0}
-                    onClick={() => onRoute(group.items)}
-                    title={t("Ouvrir l'itinéraire dans Google Maps")}
-                    className="-my-[3px] ml-auto flex h-10 items-center gap-1 rounded-md px-1.5 text-[12px] font-medium text-primary transition-colors hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-ink-4 disabled:hover:bg-transparent"
-                  >
-                    <Navigation className="h-3.5 w-3.5" aria-hidden />
-                    {t('Itinéraire')}
-                  </button>
-                </div>
-
-                {/* An empty band is the band alone (the « 0 » chip says it). */}
-                {group.items.length > 0 && (
-                <RecordCardList ariaLabel={`${t('Missions')} ${t(group.label)}`} className="pb-3 pt-2">
-                  {group.items.map((p) => {
+          {/* « Itinéraire » routes what the list shows (no more group bands). */}
+          <div className="flex justify-end">
+            <button
+              type="button"
+              data-tour="atg-route"
+              disabled={!visible.some(({ p }) => p.adresse?.trim())}
+              onClick={() => onRoute(visible.map(({ p }) => p))}
+              title={t("Ouvrir l'itinéraire dans Google Maps")}
+              className="flex h-10 items-center gap-1 rounded-md px-1.5 text-[12px] font-medium text-primary transition-colors hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-ink-4 disabled:hover:bg-transparent"
+            >
+              <Navigation className="h-3.5 w-3.5" aria-hidden />
+              {t('Itinéraire')}
+            </button>
+          </div>
+          {visible.length === 0 ? (
+            <p className="py-8 text-center text-[13px] text-ink-3">{t('Aucune mission dans ce filtre.')}</p>
+          ) : (
+                <RecordCardList ariaLabel={t('Missions')} className="pb-3">
+                  {visible.map(({ p, group }) => {
+                    const calm = group === 'expired';
                     const key = missionKey(p);
                     const rdv = toDate(p.dateRDV);
                     const dossierLive = live[p.dossierId];
@@ -451,7 +458,10 @@ export default function PhoneMissionsList({
                               emphasis={calm ? 'muted' : isNext ? 'next' : 'default'}
                             />
                             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                              <span className="font-mono text-[12px] font-semibold leading-4 tabular-nums text-ink-3">{p.dossierNom || p.dossierId}</span>
+                              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <span className="font-mono text-[12px] font-semibold leading-4 tabular-nums text-ink-3">{p.dossierNom || p.dossierId}</span>
+                                {renderEcheance(p, group)}
+                              </span>
                               <span className="text-[15px] font-semibold leading-[1.3] text-ink [text-wrap:pretty]">{p.assureNom || '—'}</span>
                               <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] leading-4 text-ink-3 [&>*]:min-w-0">
                                 {place && <span className="max-w-full truncate">{place}</span>}
@@ -463,8 +473,6 @@ export default function PhoneMissionsList({
                                 ) : (
                                   <span className="text-[11px] text-ink-4">0 {t('photo')}</span>
                                 )}
-                                {/* Deadline: hidden once photos exist (the mission's job is done). */}
-                                {photoCount === 0 && renderDeadline(p, calm)}
                               </span>
                             </span>
                           </button>
@@ -482,10 +490,7 @@ export default function PhoneMissionsList({
                     );
                   })}
                 </RecordCardList>
-                )}
-              </section>
-            );
-          })}
+          )}
         </div>
       )}
 

@@ -23,7 +23,8 @@ import { DateRangeFilter } from '@/components/date-range-filter';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
-import { format } from 'date-fns';
+import { format, isTomorrow } from 'date-fns';
+import { DossierFilterChips } from '@/components/dossiers/dossier-kpi-strip';
 import { StatusChip } from '@/components/ui/status-chip';
 import { cn } from '@/lib/utils';
 import { dateFnsLocale, useT, t as tGlobal } from '@/i18n';
@@ -80,10 +81,17 @@ const WARNING_HOURS = 6;
 
 const HOTKEY_GROUP = 'File de chiffrage';
 
-// A3 — urgency bands, deadline-asc only (attention R2: the band header carries
-// the urgency meaning once instead of every row carrying it).
-const BAND_ORDER = ['En retard', 'Moins de 6 h', "Aujourd'hui", 'À venir', 'Terminés'] as const;
-type BandName = (typeof BAND_ORDER)[number];
+// Redesign 2026-12-18 — no more urgency bands: ONE list sorted by deadline,
+// each row carrying its own « Échéance » label, and the bands' counts turned
+// into filter chips above the table (owner: « no more grouping by on time or
+// à venir or for today »).
+type BandName = 'En retard' | "Aujourd'hui" | 'À venir' | 'Terminés';
+type EcheanceFilter = 'toutes' | 'retard' | 'aujourdhui' | 'avenir';
+const FILTER_BAND: Record<Exclude<EcheanceFilter, 'toutes'>, BandName> = {
+  retard: 'En retard',
+  aujourdhui: "Aujourd'hui",
+  avenir: 'À venir',
+};
 
 interface QueueEntry {
   item: ChiffrageItem;
@@ -91,12 +99,12 @@ interface QueueEntry {
   overdue: boolean;
   elapsedHours: number;
   remainingHours: number;
+  /** The 24 h business-hours deadline (null when the assignment has no date). */
+  end: Date | null;
   band: BandName;
 }
 
-type RenderRow =
-  | { kind: 'band'; band: BandName; count: number }
-  | { kind: 'item'; entry: QueueEntry; idx: number };
+type RenderRow = { kind: 'item'; entry: QueueEntry; idx: number };
 
 function formatRemaining(hours: number): string {
   if (hours >= 1) return `${Math.floor(hours)} ${tGlobal('h restantes')}`;
@@ -457,11 +465,10 @@ export default function AssignationsChiffragePage() {
     [filteredChiffrages, queueScope],
   );
 
-  // Bands only under the default deadline-asc sort; any other sort = flat list
-  // (A3). « Terminés » renders last either way when banded.
-  const banded = deadlineSort === 'asc';
+  // « Échéance » filter chips (they replace the old band headers).
+  const [echeanceFilter, setEcheanceFilter] = useState<EcheanceFilter>('toutes');
 
-  const { renderRows, flatEntries, orderedIds, completedIds, nbRetard, nbAujourdhui } = useMemo(() => {
+  const { renderRows, flatEntries, orderedIds, completedIds, nbRetard, nbAujourdhui, nbAVenir } = useMemo(() => {
     const now = new Date();
     const entries: QueueEntry[] = scopedChiffrages.map((c) => {
       const created = toDate(c.createdAt);
@@ -474,33 +481,29 @@ export default function AssignationsChiffragePage() {
       let band: BandName;
       if (completed) band = 'Terminés';
       else if (overdue) band = 'En retard';
-      else if (remainingHours <= WARNING_HOURS) band = 'Moins de 6 h';
       else if (end && isToday(end)) band = "Aujourd'hui";
       else band = 'À venir';
-      return { item: c, completed, overdue, elapsedHours, remainingHours, band };
+      return { item: c, completed, overdue, elapsedHours, remainingHours, end, band };
     });
 
-    // A5 — calm load summary figures (attention R5: the count is the ambient signal).
-    const retard = entries.filter(e => !e.completed && e.overdue).length;
-    const today = entries.filter(e => e.band === 'Moins de 6 h' || e.band === "Aujourd'hui").length;
+    // Chip counts — taken BEFORE the échéance filter so each chip always says
+    // what clicking it would show.
+    const retard = entries.filter(e => e.band === 'En retard').length;
+    const today = entries.filter(e => e.band === "Aujourd'hui").length;
+    const later = entries.filter(e => e.band === 'À venir').length;
+
+    // Under the default deadline-asc order the finished ones go last (they
+    // no longer have a deadline to meet); any other sort stays as sorted.
+    const ordered = deadlineSort === 'asc'
+      ? [...entries.filter(e => !e.completed), ...entries.filter(e => e.completed)]
+      : entries;
+    const visible = echeanceFilter === 'toutes' ? ordered : ordered.filter(e => e.band === FILTER_BAND[echeanceFilter]);
 
     const rows: RenderRow[] = [];
     const flat: QueueEntry[] = [];
-    if (banded) {
-      for (const band of BAND_ORDER) {
-        const inBand = entries.filter(e => e.band === band);
-        if (inBand.length === 0) continue; // empty bands hidden — absence IS the calm signal
-        rows.push({ kind: 'band', band, count: inBand.length });
-        for (const entry of inBand) {
-          rows.push({ kind: 'item', entry, idx: flat.length });
-          flat.push(entry);
-        }
-      }
-    } else {
-      for (const entry of entries) {
-        rows.push({ kind: 'item', entry, idx: flat.length });
-        flat.push(entry);
-      }
+    for (const entry of visible) {
+      rows.push({ kind: 'item', entry, idx: flat.length });
+      flat.push(entry);
     }
     return {
       renderRows: rows,
@@ -509,8 +512,9 @@ export default function AssignationsChiffragePage() {
       completedIds: flat.filter(e => e.completed).map(e => e.item.id),
       nbRetard: retard,
       nbAujourdhui: today,
+      nbAVenir: later,
     };
-  }, [scopedChiffrages, banded, holidays]);
+  }, [scopedChiffrages, deadlineSort, echeanceFilter, holidays]);
 
   // D1 — persist the rendered order (band order = render order) so the
   // detail page's Précédent / Suivant follows what the queue displayed.
@@ -590,26 +594,33 @@ export default function AssignationsChiffragePage() {
   const [tbodyRef, enableAnimations] = useAutoAnimate<HTMLTableSectionElement>({ duration: 200 });
   useEffect(() => { enableAnimations(!loading); }, [loading, enableAnimations]);
 
-  // A2 — Délai cell: countdown text is the load-bearing datum (attention R1/R6);
-  // no graphic on healthy rows, chip only at threshold, ✓ + date when done.
-  const renderDelai = (entry: QueueEntry) => {
-    if (entry.completed) {
-      return (
-        <DeadlineBar
-          percent={100}
-          overdue={false}
-          completedLabel={`${t('Chiffré le')} ${format(entry.completed, 'dd/MM/yyyy HH:mm')}`}
-        />
-      );
-    }
+  // Échéance cell — a label (what kind of deadline) over its detail (when).
+  const echeanceDetail = (entry: QueueEntry): string => {
+    if (entry.completed) return `${t('chiffré le')} ${format(entry.completed, 'dd/MM HH:mm')}`;
     if (entry.overdue) {
       const late = formatBusinessLateness(entry.elapsedHours - DEADLINE_HOURS);
-      return <Badge variant="danger">{late ? `${t('En retard')} ${late}` : t('En retard')}</Badge>;
+      return late ? `${t('depuis')} ${late}` : '';
     }
-    if (entry.remainingHours <= WARNING_HOURS) {
-      return <Badge variant="warning">{formatRemaining(entry.remainingHours)}</Badge>;
-    }
-    return <span className="t-body-sm tabular-nums text-ink-2">{formatRemaining(entry.remainingHours)}</span>;
+    if (!entry.end) return '';
+    const hour = format(entry.end, 'HH:mm');
+    if (entry.band === "Aujourd'hui") return `${t('avant')} ${hour} · ${formatRemaining(entry.remainingHours)}`;
+    if (isTomorrow(entry.end)) return `${t('demain')} ${hour}`;
+    return format(entry.end, 'EEE dd/MM HH:mm', { locale: dateFnsLocale() });
+  };
+  const echeanceVariant = (entry: QueueEntry) =>
+    entry.completed ? 'success' as const
+      : entry.overdue ? 'danger' as const
+      : entry.remainingHours <= WARNING_HOURS ? 'warning' as const
+      : 'neutral' as const;
+  const echeanceLabel = (entry: QueueEntry) => (entry.completed ? t('Terminé') : t(entry.band));
+  const renderDelai = (entry: QueueEntry) => {
+    const detail = echeanceDetail(entry);
+    return (
+      <div className="flex flex-col items-start gap-1">
+        <Badge variant={echeanceVariant(entry)}>{echeanceLabel(entry)}</Badge>
+        {detail && <span className="whitespace-nowrap text-[12px] tabular-nums text-ink-3">{detail}</span>}
+      </div>
+    );
   };
 
   // Empty table cells read « — » in ink-4 (blueprint §9: empty = — muted).
@@ -664,30 +675,22 @@ export default function AssignationsChiffragePage() {
   // deadline order (research §5: the queue's fixed order is the sort).
   const phoneSort: 'proche' | 'lointain' = deadlineSort === 'desc' ? 'lointain' : 'proche';
 
-  // The flat render list regrouped so each band can carry its own sticky
-  // header inside its own group wrapper (research §9).
-  const bandGroups = useMemo(() => {
-    const groups: { band: BandName | null; count: number; entries: QueueEntry[] }[] = [];
-    for (const row of renderRows) {
-      if (row.kind === 'band') groups.push({ band: row.band, count: row.count, entries: [] });
-      else {
-        if (groups.length === 0) groups.push({ band: null, count: 0, entries: [] });
-        groups[groups.length - 1].entries.push(row.entry);
-      }
-    }
-    return groups;
-  }, [renderRows]);
+  // Phone: one flat list (no group headers) — the label rides on each card.
+  const phoneGroups = useMemo(
+    () => (flatEntries.length ? [{ band: null, count: flatEntries.length, entries: flatEntries }] : []),
+    [flatEntries],
+  );
 
-  /** The compact form of the Délai cell — the row's trailing decision figure. */
+  /** The phone card's label: « En retard · 2 j 3 h », « Aujourd'hui · 16:30 », « À venir · demain 09:00 ». */
   const renderDelaiChip = (entry: QueueEntry) => {
-    if (entry.completed) return <Badge variant="success">{t('Chiffré')}</Badge>;
-    if (entry.overdue) {
-      const late = formatBusinessLateness(entry.elapsedHours - DEADLINE_HOURS);
-      return <Badge variant="danger">{late ? `${t('En retard')} ${late}` : t('En retard')}</Badge>;
+    let detail = '';
+    if (entry.overdue && !entry.completed) detail = formatBusinessLateness(entry.elapsedHours - DEADLINE_HOURS);
+    else if (!entry.completed && entry.end) {
+      detail = entry.band === "Aujourd'hui" ? format(entry.end, 'HH:mm')
+        : isTomorrow(entry.end) ? `${t('demain')} ${format(entry.end, 'HH:mm')}`
+        : format(entry.end, 'dd/MM');
     }
-    if (entry.remainingHours <= WARNING_HOURS) return <Badge variant="warning">{formatRemaining(entry.remainingHours)}</Badge>;
-    // Always a Badge so every card's trailing column has the same anatomy.
-    return <Badge variant="neutral">{formatRemaining(entry.remainingHours)}</Badge>;
+    return <Badge variant={echeanceVariant(entry)}>{detail ? `${echeanceLabel(entry)} · ${detail}` : echeanceLabel(entry)}</Badge>;
   };
 
   // A8 — peek content from data ALREADY in the page's state maps.
@@ -721,19 +724,6 @@ export default function AssignationsChiffragePage() {
       <PageHeader
         title={titleForRoute('/assignations-chiffrage') ?? t('Assignations au chiffrage')}
         count={scopedChiffrages.length}
-        meta={
-          // A5 — quiet load summary (attention R5: periphery informs without
-          // overburdening); danger-fg only when > 0; zero-state omitted.
-          !loading && (nbRetard > 0 || nbAujourdhui > 0) ? (
-            <span className="t-caption tabular-nums">
-              {nbRetard > 0 && (
-                <span className="font-medium text-status-danger-fg">{nbRetard} {t('en retard')}</span>
-              )}
-              {nbRetard > 0 && nbAujourdhui > 0 && ' · '}
-              {nbAujourdhui > 0 && <>{nbAujourdhui} {t("aujourd'hui")}</>}
-            </span>
-          ) : undefined
-        }
         filters={
           // Filter toolbar (element-specs §2: search first with a format-cue
           // placeholder, ≤ 3 promoted filters + clear-all; NN/g filter
@@ -862,7 +852,7 @@ export default function AssignationsChiffragePage() {
       {isPhone && (
         <PhoneChiffrageQueue
           loading={loading}
-          groups={bandGroups}
+          groups={phoneGroups}
           scope={queueScope}
           onScopeChange={setQueueScope}
           nbATraiter={nbATraiter}
@@ -890,13 +880,33 @@ export default function AssignationsChiffragePage() {
           par » lives in the peek). The Card is the table's only frame.
           Desktop / tablet only — the phone renders the band list above. */}
       {!isPhone && (
+        <DossierFilterChips
+          dataTour="ach-band"
+          ariaLabel={t('Filtrer par échéance')}
+          loading={loading}
+          tiles={([
+            ['toutes', 'Toutes', scopedChiffrages.length, false],
+            ['retard', 'En retard', nbRetard, true],
+            ['aujourdhui', "Aujourd'hui", nbAujourdhui, false],
+            ['avenir', 'À venir', nbAVenir, false],
+          ] as const).map(([key, label, value, danger]) => ({
+            key,
+            label: t(label),
+            value,
+            danger,
+            active: echeanceFilter === key,
+            onClick: () => setEcheanceFilter(key),
+          }))}
+        />
+      )}
+      {!isPhone && (
       <Card className="overflow-hidden max-md:hidden" data-tour="ach-table">
         <Table regionLabel={t('Assignations au chiffrage')}>
           <TableHeader>
             <TableRow>
               <TableHead className={STICKY_HEAD}>{t('Dossier')}</TableHead>
               <TableHead data-tour="ach-delai">
-                <SortableHeader label={t('Délai')} sort={deadlineSort} onChange={setDeadlineSort} />
+                <SortableHeader label={t('Échéance')} sort={deadlineSort} onChange={setDeadlineSort} />
               </TableHead>
               <TableHead>{t('Statut')}</TableHead>
               <TableHead>{t("Nom d'assuré")}</TableHead>
@@ -940,23 +950,6 @@ export default function AssignationsChiffragePage() {
               </TableRow>
             ) : (
               renderRows.map((row) => {
-                if (row.kind === 'band') {
-                  // A3 — band header row: t-label + count pill, whitespace +
-                  // hairline only (no tinted section), layer-cake scanning.
-                  return (
-                    <TableRow key={`band-${row.band}`} className="hover:bg-transparent">
-                      <TableCell colSpan={colCount} className="h-auto pb-1.5 pt-5" data-tour="ach-band">
-                        <span className="inline-flex items-center gap-2">
-                          <span className="t-label">{t(row.band)}</span>
-                          <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-surface-3 px-1.5 text-[11px] font-medium tabular-nums text-ink-2">
-                            {row.count}
-                          </span>
-                        </span>
-                      </TableCell>
-                    </TableRow>
-                  );
-                }
-
                 const { entry, idx } = row;
                 const c = entry.item;
                 const statut = dossierStatuts[c.dossierId] || 'Nouveau';
@@ -1003,7 +996,7 @@ export default function AssignationsChiffragePage() {
                         {c.dossierNom || t('Sans réf.')}
                       </Link>
                     </TableCell>
-                    {/* A2 — deadline: countdown text, chip only at threshold. */}
+                    {/* Échéance — label over its detail. */}
                     <TableCell>{renderDelai(entry)}</TableCell>
                     <TableCell>
                       {/* Status chip (§11: Carbon tag ✓ read-only category; label always, one pair per state). */}
@@ -1138,7 +1131,7 @@ export default function AssignationsChiffragePage() {
           onOpenChange={setPhoneSortOpen}
           value={phoneSort}
           options={[
-            { value: 'proche', label: t('Délai le plus proche'), hint: t('Groupé par urgence') },
+            { value: 'proche', label: t('Délai le plus proche'), hint: t('En retard d’abord') },
             { value: 'lointain', label: t('Délai le plus lointain') },
           ]}
           onChange={(v) => setDeadlineSort(v === 'lointain' ? 'desc' : 'asc')}

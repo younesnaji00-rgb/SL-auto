@@ -42,7 +42,7 @@ export const assignationsAtgTutorial: PageTutorial = {
       anchor: 'atg-triage',
       title: 'Le résumé, en haut',
       body:
-        "« En retard », « Aujourd'hui », « À venir » : la charge de la journée en une ligne.\nCe ne sont pas des étiquettes — cliquez sur l'une d'elles et la liste saute directement à ce groupe.",
+        "« En retard », « Aujourd'hui », « À venir » : la charge de la journée en une ligne.\nCe sont des filtres — cliquez sur l'un d'eux et la liste ne montre plus que ces missions ; « Toutes » la remet en entier.",
       side: 'bottom',
       dynamic: true,
       cursorAt: 'left',
@@ -81,38 +81,10 @@ export const assignationsAtgTutorial: PageTutorial = {
     // (they resolve to their real anchors by the time the user gets there).
     {
       anchor: 'atg-groups',
-      title: 'Par échéance',
-      body: "Trois groupes : Aujourd'hui, En retard, À venir.",
-      side: 'top',
-      dynamic: true,
-    },
-    {
-      anchor: 'atg-group-today',
-      title: "Aujourd'hui",
-      body: 'Les rendez-vous du jour — la priorité de la tournée.',
-      side: 'bottom',
-      dynamic: true,
-    },
-    {
-      // The "En retard" group is absent from the DOM when nothing is
-      // overdue (the page only renders non-empty groups), so the copy adapts
-      // instead of describing a section that isn't on screen.
-      anchor: 'atg-group-expired',
-      title: 'En retard',
+      title: 'Une seule liste',
       body:
-        "Le délai de 24 h ouvrées est dépassé : la mission passe en rouge, avec le retard accumulé.",
-      bodyFn: () =>
-        document.querySelector('[data-tour="atg-group-expired"]')
-          ? "Le délai de 24 h ouvrées est dépassé : la mission passe en rouge, avec le retard accumulé."
-          : "Aucune mission en retard pour l'instant — ce groupe n'apparaît que s'il y en a.\nPassé 24 h ouvrées sans photos, la mission bascule ici et son badge de délai passe au rouge.",
-      side: 'bottom',
-      dynamic: true,
-    },
-    {
-      anchor: 'atg-group-future',
-      title: 'À venir',
-      body: 'Les missions des prochains jours, déjà planifiées.',
-      side: 'bottom',
+        "Les missions en retard d'abord, puis celles du jour, puis les suivantes.\nChaque mission porte son échéance : « En retard · depuis 2 j », « Aujourd'hui · RDV 11:30 », « À venir · demain 09:00 ».",
+      side: 'top',
       dynamic: true,
     },
     {
@@ -125,8 +97,8 @@ export const assignationsAtgTutorial: PageTutorial = {
     },
     {
       anchor: 'atg-route',
-      title: 'Itinéraire du jour',
-      body: "« Start » ouvre Google Maps avec toutes les adresses de la journée, dans l'ordre.",
+      title: 'Itinéraire',
+      body: "Ouvre Google Maps avec les adresses des missions affichées, dans l'ordre — filtrez sur « Aujourd'hui » pour la tournée du jour.",
       side: 'bottom',
       dynamic: true,
     },

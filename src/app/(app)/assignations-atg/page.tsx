@@ -24,7 +24,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card } from '@/components/ui/card';
 import {
-  Calendar, ChevronDown, Clock, Columns3, List, Map as MapIcon, Monitor, Navigation, Search, SlidersHorizontal, Smartphone, TriangleAlert,
+  Calendar, Clock, Columns3, List, Map as MapIcon, Monitor, Navigation, Search, SlidersHorizontal, Smartphone, TriangleAlert,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,13 +35,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton, SkeletonRow } from '@/components/ui/skeleton';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { IconChip } from '@/components/ui/icon-chip';
 import { DateRangeFilter } from '@/components/date-range-filter';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
-import { format, startOfDay, addDays } from 'date-fns';
+import { format, startOfDay, addDays, isTomorrow } from 'date-fns';
+import { DossierFilterChips } from '@/components/dossiers/dossier-kpi-strip';
 import { useT, dateFnsLocale } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { SlidingThumb } from '@/components/ui/sliding-thumb';
@@ -234,6 +233,60 @@ function DeadlineChip({
 }
 
 /**
+ * « Échéance » (redesign 2026-12-18) — the triage group a mission falls in,
+ * written ON the row instead of as a group header: a label (En retard ·
+ * Aujourd'hui · À venir) and its detail (how late, at what time, which day).
+ * `compact` = one badge « label · detail » for the phone card; otherwise the
+ * badge sits over a quiet detail line (desktop table cell).
+ */
+function EcheanceLabel({
+  group,
+  dateRDV,
+  createdAt,
+  compact = false,
+}: {
+  group: 'today' | 'expired' | 'future';
+  dateRDV: any;
+  createdAt: any;
+  compact?: boolean;
+}) {
+  const t = useT();
+  const holidays = useHolidays();
+  const rdv = toDate(dateRDV);
+  let label: string;
+  let detail = '';
+  let variant: 'danger' | 'time' | 'neutral';
+  if (group === 'expired') {
+    label = t('En retard');
+    variant = 'danger';
+    const info = getDeadlineInfo(dateRDV, createdAt, holidays);
+    const lateness = info.expired ? formatBusinessLateness(info.elapsedHours - DEADLINE_HOURS) : '';
+    if (lateness) detail = compact ? lateness : `${t('depuis')} ${lateness}`;
+    else if (rdv) detail = `${t('RDV')} ${format(rdv, 'd MMM', { locale: dateFnsLocale() })}`;
+    else detail = t('sans RDV');
+  } else if (group === 'today') {
+    label = t("Aujourd'hui");
+    variant = 'time';
+    if (rdv) detail = compact ? format(rdv, 'HH:mm') : `${t('RDV')} ${format(rdv, 'HH:mm')}`;
+  } else {
+    label = t('À venir');
+    variant = 'neutral';
+    if (rdv) {
+      detail = isTomorrow(rdv)
+        ? `${t('demain')} ${format(rdv, 'HH:mm')}`
+        : format(rdv, compact ? 'd MMM' : 'EEE d MMM HH:mm', { locale: dateFnsLocale() });
+    }
+  }
+  if (compact) return <Badge variant={variant}>{detail ? `${label} · ${detail}` : label}</Badge>;
+  return (
+    <span className="flex flex-col items-start gap-1">
+      <Badge variant={variant}>{label}</Badge>
+      {detail && <span className="whitespace-nowrap text-[12px] tabular-nums text-ink-3">{detail}</span>}
+    </span>
+  );
+}
+
+/**
  * Photo progress for the mission's stage — the differentiating fact surfaced
  * in the list itself (NN/g pogo-sticking remedy; GOV.UK task-list status
  * tags; ServiceM8 "job highlights"). Zero photos = the normal pending state,
@@ -401,70 +454,68 @@ function ScopeSegments({
 }
 
 type GroupKey = 'today' | 'expired' | 'future';
+type EcheanceFilter = 'toutes' | GroupKey;
 
 /**
- * Triage strip — 3–4 ACTIONABLE click-to-jump counts, modeled on Salesforce's
- * dispatcher KPI bar ("appointments in jeopardy") and Pencil & Paper's
- * "operational dashboards exist to alert people to problems"
- * (terrain-navigation-tools.md §D). Chips reuse the badge grammar; danger
- * only when the En retard count is nonzero.
+ * Échéance filter chips (redesign 2026-12-18) — they replace the triage
+ * strip's jump-to-group chips now that the list is no longer grouped: same
+ * counts, but a click FILTERS the one list. « Prochaine » and « Sans agent »
+ * stay as quiet facts beside them; « Itinéraire » routes what is shown.
  */
 function TriageStrip({
+  totalCount,
   lateCount,
   todayCount,
   futureCount,
+  active,
+  onFilter,
   nextTime,
   unassignedCount,
-  onJumpGroup,
   onJumpNext,
+  onRoute,
+  routeDisabled,
   className,
 }: {
+  totalCount: number;
   lateCount: number;
   todayCount: number;
   futureCount: number;
+  active: EcheanceFilter;
+  onFilter: (g: EcheanceFilter) => void;
   nextTime: string | null;
   unassignedCount: number;
-  onJumpGroup: (g: GroupKey) => void;
   onJumpNext: (() => void) | null;
+  onRoute: () => void;
+  routeDisabled: boolean;
   className?: string;
 }) {
   const t = useT();
-  const chip = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-transparent px-2.5 py-1 text-xs font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  const chip = 'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
   return (
-    <div className={cn('flex flex-wrap items-center gap-2', className)} role="group" aria-label={t('Résumé des missions')} data-tour="atg-triage">
-      <button
-        type="button"
-        onClick={() => onJumpGroup('expired')}
-        className={cn(chip, lateCount > 0
-          ? 'bg-status-danger-bg font-semibold text-status-danger-fg hover:brightness-[0.97]'
-          : 'border-hairline-strong bg-transparent text-ink-3 hover:bg-surface-2')}
-        title={t('Voir les missions en retard')}
-      >
-        {lateCount > 0 && <TriangleAlert className="h-3.5 w-3.5" aria-hidden />}
-        {t('En retard')} {lateCount}
-      </button>
-      <button
-        type="button"
-        onClick={() => onJumpGroup('today')}
-        className={cn(chip, 'bg-tertiary-bg text-tertiary-deep hover:brightness-[0.97]')}
-        title={t("Voir les missions d'aujourd'hui")}
-      >
-        {t("Aujourd'hui")} {todayCount}
-      </button>
-      <button
-        type="button"
-        onClick={() => onJumpGroup('future')}
-        className={cn(chip, 'bg-surface-3 text-ink-2 hover:bg-surface-4')}
-        title={t('Voir les missions à venir')}
-      >
-        {t('À venir')} {futureCount}
-      </button>
+    <div className={cn('flex flex-wrap items-center gap-2', className)}>
+      <DossierFilterChips
+        dataTour="atg-triage"
+        ariaLabel={t('Filtrer par échéance')}
+        tiles={([
+          ['toutes', 'Toutes', totalCount, false],
+          ['expired', 'En retard', lateCount, true],
+          ['today', "Aujourd'hui", todayCount, false],
+          ['future', 'À venir', futureCount, false],
+        ] as const).map(([key, label, value, danger]) => ({
+          key,
+          label: t(label),
+          value,
+          danger,
+          active: active === key,
+          onClick: () => onFilter(key),
+        }))}
+      />
       {nextTime && (
         <button
           type="button"
           onClick={onJumpNext ?? undefined}
           disabled={!onJumpNext}
-          className={cn(chip, 'bg-tertiary-bg text-tertiary-deep hover:brightness-[0.97] disabled:pointer-events-none')}
+          className={cn(chip, 'text-ink-2 hover:bg-surface-2 disabled:pointer-events-none')}
           title={t('Prochaine mission planifiée')}
         >
           <Clock className="h-3.5 w-3.5" aria-hidden />
@@ -472,10 +523,23 @@ function TriageStrip({
         </button>
       )}
       {unassignedCount > 0 && (
-        <span className={cn(chip, 'bg-status-warning-bg text-status-warning-fg')} title={t('Missions sans agent assigné')}>
+        <span className={cn(chip, 'text-status-warning-fg')} title={t('Missions sans agent assigné')}>
           {t('Sans agent')} {unassignedCount}
         </span>
       )}
+      <Button
+        type="button"
+        data-tour="atg-route"
+        size="sm"
+        variant="secondary"
+        className="ml-auto shrink-0"
+        disabled={routeDisabled}
+        onClick={onRoute}
+        title={t("Ouvrir l'itinéraire dans Google Maps")}
+      >
+        <Navigation />
+        {t('Itinéraire')}
+      </Button>
     </div>
   );
 }
@@ -889,7 +953,8 @@ export default function AssignationsATGPage() {
     [filteredPlanifications, nextMissionKey]
   );
 
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>({ today: true, expired: true, future: true });
+  // « Échéance » chips filter the ONE list (no more group sections).
+  const [echeanceFilter, setEcheanceFilter] = useState<EcheanceFilter>('toutes');
 
   // Per-section deadline sort (asc → furthest from the 24 h deadline first).
   const [deadlineSortByGroup, setDeadlineSortByGroup] = useState<Record<GroupKey, SortDirection>>({
@@ -954,16 +1019,6 @@ export default function AssignationsATGPage() {
 
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 
-  // Full absolute date for En retard / À venir; the Aujourd'hui group prints
-  // HH:mm only — the group header already says the day, so the repeated date
-  // is redundant ink (terrain-typography-spacing.md §6, option A).
-  const formatRdv = (ts: any, group: GroupKey) => {
-    const date = toDate(ts);
-    if (!date) return null;
-    try {
-      return group === 'today' ? format(date, 'HH:mm') : format(date, 'd MMM HH:mm', { locale: dateFnsLocale() });
-    } catch { return null; }
-  };
   const formatFullDate = (ts: any) => {
     const date = toDate(ts);
     if (!date) return null;
@@ -1056,16 +1111,17 @@ export default function AssignationsATGPage() {
     [planifications, selectedKeys]
   );
 
-  const visibleGroups = groups.filter(g => g.items.length > 0);
-
-  // Jump targets for the triage strip + palette.
-  const jumpToGroup = (g: GroupKey) => {
-    if (lens !== 'liste') setFilters({ lens: 'liste' });
-    setOpenSections(prev => ({ ...prev, [g]: true }));
-    window.setTimeout(() => {
-      document.getElementById(`atg-group-${g}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 50);
-  };
+  // The ONE list: triage order (En retard → Aujourd'hui → À venir), each
+  // part in its chosen deadline sort, narrowed by the échéance chip.
+  const flatMissions = useMemo(
+    () => groups
+      .filter(g => echeanceFilter === 'toutes' || g.key === echeanceFilter)
+      .flatMap(g => sortGroupItems(g.items, deadlineSortByGroup[g.key]).map(p => ({ p, group: g.key }))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [groups, echeanceFilter, deadlineSortByGroup],
+  );
+  const deadlineSort: SortDirection = deadlineSortByGroup.today ?? deadlineSortByGroup.expired ?? deadlineSortByGroup.future;
+  const setDeadlineSort = (dir: SortDirection) => setDeadlineSortByGroup({ today: dir, expired: dir, future: dir });
 
   const emptyCell = <EmptyCell />;
 
@@ -1092,52 +1148,6 @@ export default function AssignationsATGPage() {
     />
   );
 
-  // Group header row (element-specs: surface-2 band, chevron + heading +
-  // count chip; the page's ONE neutral IconChip beside « Aujourd'hui » —
-  // never beside En retard).
-  const renderGroupHeader = (group: (typeof groups)[number], dense: boolean) => {
-    const addressableCount = group.items.filter(p => p.adresse?.trim()).length;
-    const open = openSections[group.key];
-    return (
-      <div data-tour={`atg-group-${group.key}`} className={cn('flex min-h-[48px] items-center gap-3 bg-surface-2 py-2', dense ? 'rounded-lg border border-hairline px-4' : 'border-b border-hairline px-6')}>
-        <CollapsibleTrigger className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <ChevronDown className={cn('h-4 w-4 shrink-0 text-ink-3 transition-transform', open ? 'rotate-0' : '-rotate-90')} aria-hidden />
-          {group.key === 'today' && (
-            <IconChip>
-              <Calendar />
-            </IconChip>
-          )}
-          <h2 className="t-heading truncate">{t(group.label)}</h2>
-          <Badge variant={group.tone}>{group.items.length}</Badge>
-        </CollapsibleTrigger>
-        {!dense && (
-          <SortableHeader
-            label={t('Délai')}
-            sort={deadlineSortByGroup[group.key]}
-            onChange={(next) => setDeadlineSortByGroup(prev => ({ ...prev, [group.key]: next }))}
-            className="text-xs"
-          />
-        )}
-        <Button
-          type="button"
-          data-tour="atg-route"
-          size="sm"
-          variant="secondary"
-          className="shrink-0"
-          disabled={addressableCount === 0}
-          onClick={(e) => {
-            e.stopPropagation();
-            openRouteForItems(group.items);
-          }}
-          title={t("Ouvrir l'itinéraire dans Google Maps")}
-        >
-          <Navigation />
-          {t('Itinéraire')}
-        </Button>
-      </div>
-    );
-  };
-
   // Table head — 7–8 slots instead of 12 columns (terrain research: 80 % of
   // gaze stays left of centre; audit metadata lives in the peek panel; the
   // deadline sits in position 3, inside the attended zone).
@@ -1146,7 +1156,9 @@ export default function AssignationsATGPage() {
       <TableRow>
         <TableHead className={STICKY_HEAD}>{t('Dossier')}</TableHead>
         <TableHead>{t('Assuré')}</TableHead>
-        <TableHead>{t('Date RDV')}</TableHead>
+        <TableHead data-tour="atg-echeance">
+          <SortableHeader label={t('Échéance')} sort={deadlineSort} onChange={setDeadlineSort} />
+        </TableHead>
         <TableHead>{t('Photos')}</TableHead>
         <TableHead>{t('Compagnie')}</TableHead>
         {showAgentColumn && <TableHead>{t('Agent')}</TableHead>}
@@ -1217,10 +1229,7 @@ export default function AssignationsATGPage() {
           {matricule ? <span className="t-mono block text-xs text-ink-2">{matricule}</span> : null}
         </TableCell>
         <TableCell>
-          <span className="inline-flex flex-wrap items-center gap-2">
-            <span className="font-semibold tabular-nums text-ink">{formatRdv(p.dateRDV, groupKey) ?? emptyCell}</span>
-            <DeadlineChip dateRDV={p.dateRDV} createdAt={p.createdAt} calm={groupKey === 'expired'} />
-          </span>
+          <EcheanceLabel group={groupKey} dateRDV={p.dateRDV} createdAt={p.createdAt} />
         </TableCell>
         <TableCell><PhotosChip count={photoCount} /></TableCell>
         <TableCell className="text-ink-2">{p.compagnie || emptyCell}</TableCell>
@@ -1343,7 +1352,7 @@ export default function AssignationsATGPage() {
               </Button>
             )}
             <span className="ml-auto">
-              <DeadlineChip dateRDV={p.dateRDV} createdAt={p.createdAt} calm={groupKey === 'expired'} />
+              <EcheanceLabel group={groupKey} dateRDV={p.dateRDV} createdAt={p.createdAt} compact />
             </span>
           </div>
           {/* Field-agent actions: on-the-way WhatsApp (ServiceM8's on-the-way
@@ -1372,15 +1381,20 @@ export default function AssignationsATGPage() {
   );
   const nextTime = nextMission?.dateRDV ? format(toDate(nextMission.dateRDV)!, 'HH:mm') : null;
 
+  const routeItems = flatMissions.map(m => m.p);
   const triageStrip = (
     <TriageStrip
+      totalCount={lateCount + todayCount + futureCount}
       lateCount={lateCount}
       todayCount={todayCount}
       futureCount={futureCount}
+      active={echeanceFilter}
+      onFilter={setEcheanceFilter}
       nextTime={nextTime}
       unassignedCount={unassignedCount}
-      onJumpGroup={jumpToGroup}
       onJumpNext={nextMission ? () => openMission(nextMission) : null}
+      onRoute={() => openRouteForItems(routeItems)}
+      routeDisabled={!routeItems.some(p => p.adresse?.trim())}
     />
   );
 
@@ -1484,6 +1498,8 @@ export default function AssignationsATGPage() {
           <PhoneMissionsList
             loading={loading}
             groups={groups.map(g => ({ ...g, items: sortGroupItems(g.items, deadlineSortByGroup[g.key]) }))}
+            echeance={echeanceFilter}
+            onEcheanceChange={setEcheanceFilter}
             tabItems={tabScopedPlans}
             filteredCount={filteredPlanifications.length}
             activeTab={activeTab}
@@ -1505,7 +1521,7 @@ export default function AssignationsATGPage() {
             onOpenMission={openMission}
             onOpenNext={nextMission ? () => openMission(nextMission) : null}
             onRoute={openRouteForItems}
-            renderDeadline={(p, calm) => <DeadlineChip dateRDV={p.dateRDV} createdAt={p.createdAt} calm={calm} />}
+            renderEcheance={(p, group) => <EcheanceLabel group={group} dateRDV={p.dateRDV} createdAt={p.createdAt} compact />}
             canScan={canUseAtFlows && BRAND.id !== 'demo'}
             greetingName={profile?.prenom || profile?.nom || t('agent')}
             emptyState={emptyState}
@@ -1645,16 +1661,17 @@ export default function AssignationsATGPage() {
         {!loading && filteredPlanifications.length > 0 && (
           <div className="overflow-x-auto py-2">
             <TriageStrip
+              totalCount={lateCount + todayCount + futureCount}
               lateCount={lateCount}
               todayCount={todayCount}
               futureCount={futureCount}
+              active={echeanceFilter}
+              onFilter={setEcheanceFilter}
               nextTime={nextTime}
               unassignedCount={0}
-              onJumpGroup={(g) => {
-                setOpenSections(prev => ({ ...prev, [g]: true }));
-                window.setTimeout(() => document.getElementById(`atg-group-${g}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-              }}
               onJumpNext={nextMissionKey ? () => document.getElementById(`atg-row-${nextMissionKey}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : null}
+              onRoute={() => openRouteForItems(routeItems)}
+              routeDisabled={!routeItems.some(p => p.adresse?.trim())}
               className="flex-nowrap"
             />
           </div>
@@ -1674,23 +1691,9 @@ export default function AssignationsATGPage() {
         ) : filteredPlanifications.length === 0 ? (
           <div className="pt-4">{emptyState}</div>
         ) : (
-          <div data-tour="atg-groups" className="space-y-4 pt-2">
-            {visibleGroups.map((group) => (
-              <div key={group.key} id={`atg-group-${group.key}`}>
-                <Collapsible
-                  open={openSections[group.key]}
-                  onOpenChange={(open) => setOpenSections(prev => ({ ...prev, [group.key]: open }))}
-                >
-                  {renderGroupHeader(group, true)}
-                  <CollapsibleContent>
-                    <ol className="space-y-3 pt-3">
-                      {sortGroupItems(group.items, deadlineSortByGroup[group.key]).map((p) => renderMissionCard(p, group.key))}
-                    </ol>
-                  </CollapsibleContent>
-                </Collapsible>
-              </div>
-            ))}
-          </div>
+          <ol data-tour="atg-groups" className="space-y-3 pt-2">
+            {flatMissions.map(({ p, group }) => renderMissionCard(p, group))}
+          </ol>
         )}
 
         {/* Automatic arrival at the address (ATG only; a notice only when location is refused). */}
@@ -1869,29 +1872,22 @@ export default function AssignationsATGPage() {
       ) : filteredPlanifications.length === 0 ? (
         <Card className="overflow-hidden">{emptyState}</Card>
       ) : (
-        <div data-tour="atg-groups" className="space-y-6">
-          {visibleGroups.map((group) => (
-            <div key={group.key} id={`atg-group-${group.key}`} className="scroll-mt-16">
-              <Collapsible
-                open={openSections[group.key]}
-                onOpenChange={(open) => setOpenSections(prev => ({ ...prev, [group.key]: open }))}
-              >
-                {/* One paper per group; per-user density on the table wrapper. */}
-                <Card className="overflow-hidden" data-table-density={density === 'compacte' ? 'compacte' : undefined}>
-                  {renderGroupHeader(group, false)}
-                  <CollapsibleContent>
-                    <Table regionLabel={`${t('Missions')} ${t(group.label)}`}>
-                      {renderTableHeader()}
-                      <TableBody>
-                        {sortGroupItems(group.items, deadlineSortByGroup[group.key]).map((p) => renderRow(p, group.key))}
-                      </TableBody>
-                    </Table>
-                  </CollapsibleContent>
-                </Card>
-              </Collapsible>
-            </div>
-          ))}
-        </div>
+        // ONE table (no group sections): the « Échéance » column says where
+        // each mission stands; the chips above filter the list.
+        <Card className="overflow-hidden" data-tour="atg-groups" data-table-density={density === 'compacte' ? 'compacte' : undefined}>
+          <Table regionLabel={t('Missions')}>
+            {renderTableHeader()}
+            <TableBody>
+              {flatMissions.length === 0 ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={colCount} className="py-10 text-center text-ink-3">
+                    {t('Aucune mission dans ce filtre.')}
+                  </TableCell>
+                </TableRow>
+              ) : flatMissions.map(({ p, group }) => renderRow(p, group))}
+            </TableBody>
+          </Table>
+        </Card>
       )}
 
       {/* Floating bulk-action bar (sadmann7 pattern; undo toast, no confirm). */}

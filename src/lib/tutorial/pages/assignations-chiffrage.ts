@@ -5,7 +5,7 @@ import type { PageTutorial } from '../types';
  * his own assignments; admins/gestionnaires see them all (plus the chiffreur
  * filter, which is auto-skipped for other roles by DOM presence).
  *
- * The queue is sorted by deadline and grouped into urgency BANDS, so the
+ * The queue is ONE list sorted by deadline (filter chips, no bands), so the
  * walkthrough explains the shape of the list before its filters: what the
  * chiffreur needs first is "what do I do next", not "how do I search".
  */
@@ -20,17 +20,17 @@ export const assignationsChiffrageTutorial: PageTutorial = {
     },
     {
       anchor: 'ach-band',
-      title: 'Des bandes, pas des couleurs partout',
+      title: 'Une seule liste, des filtres',
       body:
-        "La file se découpe en bandes : « En retard », « Moins de 6 h », « Aujourd'hui », « À venir », « Terminés ».\nUne bande vide disparaît — pas de bande « En retard » à l'écran veut dire qu'il n'y a rien en retard.",
+        "La file n'est plus découpée en blocs : une seule liste, la plus en retard en haut.\nCes boutons la filtrent — « En retard », « Aujourd'hui », « À venir » — et leur nombre dit combien de lignes chacun montre.",
       side: 'bottom',
       cursorAt: 'left',
     },
     {
       anchor: 'ach-delai',
-      title: 'Le délai de 24 h',
+      title: "L'échéance de 24 h",
       body:
-        "Chaque ligne montre le temps qu'il reste, calculé en heures ouvrées : les jours fériés et les week-ends ne comptent pas contre vous.",
+        "Chaque ligne dit où elle en est (« En retard », « Aujourd'hui », « À venir ») puis le détail : depuis quand, ou avant quelle heure. Le délai se compte en heures ouvrées : les jours fériés et les week-ends ne comptent pas contre vous.",
       side: 'bottom',
     },
     {
