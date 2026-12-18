@@ -202,7 +202,7 @@ export function PhoneSelect({
   /* --- tier: segmented (2–5, every option visible) ------------------- */
   if (resolved === 'segmented') {
     // The trigger's own classes come along EXCEPT its height (`h-8`, `h-10`,
-    // `max-md:h-12`) and its width (`w-[160px]`, `sm:w-48`, `max-w-[12rem]`):
+    // `max-md:h-10`) and its width (`w-[160px]`, `sm:w-48`, `max-w-[12rem]`):
     // a segmented control sizes itself from its 44 px rows and lays EVERY
     // label side by side, where the closed field only ever showed one. A
     // 160 px observations trigger squeezed « À tous · Gestionnaire ·

@@ -716,7 +716,7 @@ export default function JoursFeriesSettingsPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 shrink-0 text-ink-3 hover:text-destructive max-md:h-11 max-md:w-11"
+                            className="h-8 w-8 shrink-0 text-ink-3 hover:text-destructive max-md:h-10 max-md:w-11"
                             disabled={deletingId === o.id}
                             onClick={() => handleDelete(o.id)}
                             aria-label={`${t('Supprimer')} ${o.label}`}

@@ -613,7 +613,7 @@ export default function LoginPage() {
               </Alert>
             )}
 
-            <Button type="submit" className="w-full max-md:h-12 max-md:text-[15px] max-md:font-semibold" loading={setupLoading}>
+            <Button type="submit" className="w-full max-md:h-10 max-md:text-[15px] max-md:font-semibold" loading={setupLoading}>
               {setupLoading ? t('Création…') : t('Créer le compte Admin')}
             </Button>
           </form>
@@ -738,7 +738,7 @@ export default function LoginPage() {
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2 text-ink-3 shadow-none hover:text-ink max-md:h-11 max-md:w-11"
+                className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2 text-ink-3 shadow-none hover:text-ink max-md:h-10 max-md:w-11"
                 onClick={() => setShowPassword(v => !v)}
                 aria-label={showPassword ? t('Masquer le mot de passe') : t('Afficher le mot de passe')}
                 aria-pressed={showPassword}
@@ -757,7 +757,7 @@ export default function LoginPage() {
           )}
 
           {/* One full-width primary, 48 px on a phone (density §7). */}
-          <Button type="submit" className="w-full max-md:h-12 max-md:text-[15px] max-md:font-semibold" loading={loading && !loginSuccess} disabled={loading || loginSuccess}>
+          <Button type="submit" className="w-full max-md:h-10 max-md:text-[15px] max-md:font-semibold" loading={loading && !loginSuccess} disabled={loading || loginSuccess}>
             {loginSuccess ? (
               <>
                 <Check className="h-4 w-4" aria-hidden />

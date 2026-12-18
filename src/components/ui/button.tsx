@@ -29,14 +29,13 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        // Touch targets (mobile pass 2026-09-06): a finger pad is ~9 mm, so
-        // nothing tappable is under 44 px on a phone (Apple 44 pt, WCAG 2.5.5,
-        // web.dev 48 dp). Desktop sizes are unchanged — only the phone floor
-        // is raised, via `max-md:`.
-        default: "h-10 px-4 py-2 max-md:min-h-11",
-        sm: "h-9 rounded-md px-3 max-md:min-h-11",
+        // Phone density (redesign 2026-12-18, owner: « each element takes up
+        // too much space »): the 44 px phone floor is gone — buttons keep
+        // their desktop size (36–40 px, still above WCAG 2.5.8's 24 px).
+        default: "h-10 px-4 py-2",
+        sm: "h-9 rounded-md px-3",
         lg: "h-11 rounded-md px-8",
-        icon: "h-10 w-10 max-md:h-11 max-md:w-11",
+        icon: "h-10 w-10",
       },
     },
     defaultVariants: {

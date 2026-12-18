@@ -165,7 +165,14 @@ const HEADER_ICON_BUTTON_CLASS =
 /** Recessed socket base — shared by the empty and locked states (exported for sibling tiles). */
 export const SOCKET_BASE_CLASS =
   'flex min-h-[120px] w-full flex-col items-center justify-center gap-1 rounded-[10px] bg-surface-2 px-3 py-4 text-center ' +
-  'shadow-[inset_0_1px_3px_hsl(var(--shadow-color)/0.08)]';
+  'shadow-[inset_0_1px_3px_hsl(var(--shadow-color)/0.08)] ' +
+  // Phone (density pass 2026-12-18): an empty or locked slot is ONE 44 px
+  // row — icon · name · state — not a 120 px tile alone on its grid row.
+  'max-md:min-h-[44px] max-md:flex-row max-md:justify-start max-md:gap-2.5 max-md:py-2 max-md:text-left max-md:[&>svg]:h-4 max-md:[&>svg]:w-4 max-md:[&>svg]:shrink-0';
+/** Phone row: the slot name takes the free width, the state sits at the right. */
+const SOCKET_NAME_PHONE = 'max-md:w-auto max-md:min-w-0 max-md:flex-1';
+/** Empty / locked slots span the whole grid row on a phone (one row each). */
+const SOCKET_WRAP_PHONE = 'max-md:col-span-full';
 
 /** Interactive dashed variant of the socket (empty uploadable / "add" tiles). */
 export const SOCKET_OPEN_CLASS =
@@ -794,7 +801,7 @@ export function SlotCard({
   // ── State 2: empty uploadable ("open socket") ─────────────────────────────
   if (uploadAllowed) {
     return (
-      <div id={id} className="relative" data-tour={slotTour} {...dropProps}>
+      <div id={id} className={cn('relative', SOCKET_WRAP_PHONE)} data-tour={slotTour} {...dropProps}>
         <input
           ref={inputRef}
           type="file"
@@ -814,6 +821,7 @@ export function SlotCard({
             SOCKET_BASE_CLASS,
             SOCKET_OPEN_CLASS,
             'disabled:cursor-wait',
+            controls && 'max-md:pr-12',
             dragKind && DRAG_OVER_CLASS,
           )}
         >
@@ -823,12 +831,12 @@ export function SlotCard({
             <Upload className="h-5 w-5 text-ink-3 transition-colors duration-150 group-hover/socket:text-ink" aria-hidden />
           )}
           <span
-            className={cn('t-body-sm w-full font-medium text-ink-2 transition-colors duration-150 group-hover/socket:text-ink', SLOT_NAME_CLASS)}
+            className={cn('t-body-sm w-full font-medium text-ink-2 transition-colors duration-150 group-hover/socket:text-ink', SLOT_NAME_CLASS, SOCKET_NAME_PHONE)}
             title={t(slot)}
           >
             {t(slot)}
           </span>
-          <span className="t-caption">
+          <span className="t-caption max-md:shrink-0">
             {isUploading ? (
               t('Envoi…')
             ) : (
@@ -843,11 +851,11 @@ export function SlotCard({
             )}
           </span>
           {hint && !isUploading && (
-            <span className={cn('t-caption w-full text-ink-4', SLOT_NAME_CLASS)} title={t(hint)}>{t(hint)}</span>
+            <span className={cn('t-caption w-full text-ink-4 max-md:hidden', SLOT_NAME_CLASS)} title={t(hint)}>{t(hint)}</span>
           )}
         </button>
         {controls && (
-          <div className="absolute right-1.5 top-1.5 z-10 flex items-center gap-0.5">{controls}</div>
+          <div className="absolute right-1.5 top-1.5 z-10 flex items-center gap-0.5 max-md:top-1/2 max-md:-translate-y-1/2">{controls}</div>
         )}
         {docDropCaption}
       </div>
@@ -865,16 +873,16 @@ export function SlotCard({
         : t('Aucun document');
 
   return (
-    <div id={id} className="relative" data-tour={slotTour}>
+    <div id={id} className={cn('relative', SOCKET_WRAP_PHONE)} data-tour={slotTour}>
       {/* Lighter than a disabled button (user ruling 2026-09-01): near-white
           fill + faint SOLID edge + lock. Dashed stays reserved for "drop here". */}
-      <div className={cn(SOCKET_BASE_CLASS, 'border border-hairline bg-card/60')}>
+      <div className={cn(SOCKET_BASE_CLASS, 'border border-hairline bg-card/60', controls && 'max-md:pr-12')}>
         <Lock className="h-5 w-5 text-ink-4" aria-hidden />
-        <span className={cn('t-body-sm w-full font-medium text-ink-3', SLOT_NAME_CLASS)} title={t(slot)}>{t(slot)}</span>
+        <span className={cn('t-body-sm w-full font-medium text-ink-3', SLOT_NAME_CLASS, SOCKET_NAME_PHONE)} title={t(slot)}>{t(slot)}</span>
         {/* The lock REASON is line 2 of the tile — never a tooltip: there is
             no hover on a phone (E6). */}
-        <span className="t-caption text-balance text-ink-4">{lockText}</span>
-        {hint && <span className={cn('t-caption w-full text-ink-4', SLOT_NAME_CLASS)} title={t(hint)}>{t(hint)}</span>}
+        <span className="t-caption text-balance text-ink-4 max-md:shrink-0 max-md:text-right">{lockText}</span>
+        {hint && <span className={cn('t-caption w-full text-ink-4 max-md:hidden', SLOT_NAME_CLASS)} title={t(hint)}>{t(hint)}</span>}
         {/* Round 9 item 004 — per-slot Éditer button on pending
             accord/proposition slots (chiffreur side). */}
         {onEdit && !!parsedAccord && (
@@ -892,7 +900,7 @@ export function SlotCard({
         )}
       </div>
       {controls && (
-        <div className="absolute right-1.5 top-1.5 z-10 flex items-center gap-0.5">{controls}</div>
+        <div className="absolute right-1.5 top-1.5 z-10 flex items-center gap-0.5 max-md:top-1/2 max-md:-translate-y-1/2">{controls}</div>
       )}
     </div>
   );

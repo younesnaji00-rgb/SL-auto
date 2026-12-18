@@ -101,7 +101,7 @@ function ActionValue({
       {...(action === 'map' ? { target: '_blank', rel: 'noreferrer' } : {})}
       // 44 px minimum row so the whole value is the target, not just the icon.
       className={cn(
-        'inline-flex min-h-11 items-center gap-2 break-words text-[15px] font-semibold text-ink underline decoration-hairline-strong underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'inline-flex min-h-10 items-center gap-2 break-words text-[14px] font-semibold text-ink underline decoration-hairline-strong underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         mono && 't-mono',
       )}
     >
@@ -128,7 +128,7 @@ export function DefinitionList({ items, mdColumns = 1, hideEmpty, className }: D
             </dt>
             <dd className="mt-0.5 min-w-0">
               {empty ? (
-                <span className="text-[15px] text-ink-4">—</span>
+                <span className="text-[14px] text-ink-4">—</span>
               ) : item.action && text ? (
                 <ActionValue action={item.action} text={text} mono={item.mono} />
               ) : (
@@ -136,7 +136,7 @@ export function DefinitionList({ items, mdColumns = 1, hideEmpty, className }: D
                   className={cn(
                     // Values wrap; they are never truncated (a `title`
                     // tooltip cannot be revealed on touch — WCAG 1.4.13).
-                    'block break-words text-[15px] font-semibold leading-snug text-ink',
+                    'block break-words text-[14px] font-semibold leading-snug text-ink',
                     item.mono && 't-mono',
                   )}
                 >

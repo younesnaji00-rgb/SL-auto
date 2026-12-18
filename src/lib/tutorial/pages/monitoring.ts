@@ -52,14 +52,14 @@ export const monitoringTutorial: PageTutorial = {
     },
     {
       anchor: 'mon-kpis',
-      title: 'Une carte par étape',
-      body: 'Trois barres par carte : à temps (vert), en retard (orange), à faire (gris).',
+      title: 'Une ligne par étape',
+      body: "Pour chaque étape : combien en délai, combien hors délai, combien encore en attente, et le temps médian.\nUne étape écrite en rouge a eu plus de dossiers en retard qu'à temps.",
       side: 'bottom',
     },
     {
       anchor: 'mon-chart',
-      title: 'Le graphique',
-      body: 'Les mêmes chiffres en barres, étape par étape.',
+      title: 'La barre',
+      body: 'La même chose en un coup d’œil : la part en délai, puis la part hors délai en rouge.',
       side: 'top',
     },
     {
@@ -108,7 +108,7 @@ export const monitoringTutorial: PageTutorial = {
     {
       anchor: 'mon-kpis',
       title: 'Explorer les dossiers',
-      body: "Un clic sur une barre colorée d'une carte liste les dossiers concernés.",
+      body: "Un clic sur un nombre du tableau liste les dossiers concernés.",
       side: 'bottom',
       dynamic: true,
     },

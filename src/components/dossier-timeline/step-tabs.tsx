@@ -175,7 +175,7 @@ export function StepTabs({ tabs, defaultValue, storageKey, value: controlled, on
               className={cn(
                 // Phone.dc.html facet cell: 44 px, 14 px label (600 when
                 // active), the badge INLINE after the label (gap 6).
-                'group relative flex min-h-[44px] flex-row items-center justify-center gap-1.5 px-1 text-[14px] font-medium leading-tight text-ink-3',
+                'group relative flex min-h-[40px] flex-row items-center justify-center gap-1.5 px-1 text-[13.5px] font-medium leading-tight text-ink-3',
                 'transition-colors data-[state=active]:font-semibold data-[state=active]:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
               )}
             >
@@ -198,7 +198,7 @@ export function StepTabs({ tabs, defaultValue, storageKey, value: controlled, on
           <TabsPrimitive.Content
             key={tab.value}
             value={tab.value}
-            className="pt-4 focus-visible:outline-none data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-200 data-[state=active]:ease-enter motion-reduce:animate-none"
+            className="pt-3 focus-visible:outline-none data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-200 data-[state=active]:ease-enter motion-reduce:animate-none"
           >
             {tab.content}
             {/* A 4th facet is never a hidden tab (E5): it becomes a section at

@@ -185,7 +185,7 @@ export default function SitesPage() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-9 w-9 text-ink-3 hover:text-destructive max-md:h-11 max-md:w-11"
+                    className="h-9 w-9 text-ink-3 hover:text-destructive max-md:h-10 max-md:w-11"
                     onClick={() => setToDelete(a)}
                     disabled={lastOne}
                     title={lastOne ? t('Il faut au moins une zone') : `${t('Retirer')} ${a.label}`}

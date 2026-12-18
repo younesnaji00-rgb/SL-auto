@@ -845,7 +845,7 @@ export default function ATGDossierDetailPage({ params }: { params: Promise<{ dos
               Rendez-vous · Zone · Adresse (Maps `link`) · Téléphone (`tel:` link). */}
           {filteredPlans.length === 0 ? (
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-              <div className="min-w-0 max-md:min-h-[44px]">
+              <div className="min-w-0 max-md:min-h-[40px]">
                 <dt className="t-label">{t('Téléphone')}</dt>
                 <dd className="mt-0.5 text-sm font-semibold text-ink">{phoneValue}</dd>
               </div>
@@ -854,7 +854,7 @@ export default function ATGDossierDetailPage({ params }: { params: Promise<{ dos
             <div className="space-y-4">
               {filteredPlans.map((p: any) => (
                 <dl key={p.id} className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-                  <div className="min-w-0 max-md:min-h-[44px]">
+                  <div className="min-w-0 max-md:min-h-[40px]">
                     <dt className="t-label">{t('Rendez-vous')}</dt>
                     {/* Date block = the warm anchor (addendum 1a): every RDV date
                         is the terracotta tint; the NEXT upcoming one is the page's
@@ -877,11 +877,11 @@ export default function ATGDossierDetailPage({ params }: { params: Promise<{ dos
                       {p.id === nextPlanId && <Badge variant="time">{t('Prochain')}</Badge>}
                     </dd>
                   </div>
-                  <div className="min-w-0 max-md:min-h-[44px]">
+                  <div className="min-w-0 max-md:min-h-[40px]">
                     <dt className="t-label">{t('Zone')}</dt>
                     <dd className="mt-0.5 truncate text-sm font-semibold text-ink">{p.zone || <span className="font-normal text-ink-4">—</span>}</dd>
                   </div>
-                  <div className="min-w-0 max-md:min-h-[44px]">
+                  <div className="min-w-0 max-md:min-h-[40px]">
                     <dt className="t-label">{t('Adresse')}</dt>
                     <dd className="mt-0.5 text-sm font-semibold text-ink">
                       {p.adresse ? (
@@ -898,7 +898,7 @@ export default function ATGDossierDetailPage({ params }: { params: Promise<{ dos
                       )}
                     </dd>
                   </div>
-                  <div className="min-w-0 max-md:min-h-[44px]">
+                  <div className="min-w-0 max-md:min-h-[40px]">
                     <dt className="t-label">{t('Téléphone')}</dt>
                     <dd className="mt-0.5 text-sm font-semibold text-ink">{phoneValue}</dd>
                   </div>

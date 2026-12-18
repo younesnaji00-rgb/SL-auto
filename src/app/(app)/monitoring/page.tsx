@@ -721,7 +721,7 @@ export default function MonitoringPage() {
               />
             </label>
           </div>
-          <Button variant="outline" size="sm" onClick={resetRange} className="h-10 max-md:h-12 max-md:w-full">
+          <Button variant="outline" size="sm" onClick={resetRange} className="h-10 max-md:h-10 max-md:w-full">
             <RotateCcw className="mr-2 h-4 w-4" />
             {t('Réinitialiser')}
           </Button>
@@ -749,20 +749,12 @@ export default function MonitoringPage() {
       {/* Page summary (Few: summary before detail) — above the tabs so the four
           numbers stay in view while a breakdown is compared against them
           (NN/g tabs: never make the reader switch tabs to compare). */}
+      {/* Page summary — ONE line of figures (redesign 2026-12-18: the four big
+          tiles took a full row for four numbers). */}
       {isPhone ? null : loading ? (
-        <div aria-busy="true" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="paper space-y-3 p-4">
-              <Skeleton className="h-3 w-28" />
-              <Skeleton className="h-9 w-16" />
-              <Skeleton className="h-3 w-32" />
-            </div>
-          ))}
-        </div>
+        <Skeleton className="-mt-4 h-5 w-[28rem] max-w-full" />
       ) : (
-        totalDossiersInScope > 0 && (
-          <HeadlineRow headline={headline} periodLabel={periodLabel} />
-        )
+        totalDossiersInScope > 0 && <HeadlineRow headline={headline} periodLabel={periodLabel} />
       )}
 
       {isPhone && vue === 'global' && (
@@ -802,35 +794,10 @@ export default function MonitoringPage() {
 
         <TabsContent value="global" className="space-y-6">
           {loading ? (
-            <div aria-busy="true" className="space-y-6">
-              <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-                {Array.from({ length: STEP_KEYS.length }).map((_, i) => (
-                  <div key={i} className="paper space-y-3 p-4">
-                    <Skeleton className="h-3 w-24" />
-                    <Skeleton className="h-7 w-16" />
-                    <Skeleton className="h-2 w-full" />
-                    <Skeleton className="h-2 w-full" />
-                  </div>
-                ))}
-              </div>
-              <div className="paper p-5">
-                <Skeleton className="mb-4 h-4 w-40" />
-                <Skeleton className="h-64 w-full" />
-              </div>
-              {/* Délais par étape */}
-              <div className="grid gap-6 lg:grid-cols-2">
-                <div className="paper p-5">
-                  <Skeleton className="mb-4 h-4 w-32" />
-                  <div className="space-y-3">
-                    {Array.from({ length: 6 }).map((_, i) => (
-                      <div key={i} className="flex items-center gap-4">
-                        <Skeleton className="h-4 flex-1" />
-                        <Skeleton className="h-4 w-10" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+            <div aria-busy="true" className="paper space-y-3 p-5">
+              {Array.from({ length: STEP_KEYS.length }).map((_, i) => (
+                <Skeleton key={i} className="h-5 w-full" />
+              ))}
             </div>
           ) : (
             <GlobalView
@@ -918,7 +885,9 @@ function GlobalView({
   onSelectStep: (step: StepKey, mode: DrawerMode) => void;
 }) {
   const t = useT();
-  const volumeMax = Math.max(0, ...STEP_KEYS.map((key) => counts[key]));
+  const medianOf = new Map(cycleTimes.map((r) => [r.key, r.medianHours] as const));
+  const total = cycleTimes.find((r) => r.key === 'total');
+  const scale = Math.max(1, ...STEP_KEYS.map((k) => (counts[k] ?? 0) + (horsDelaiCounts[k] ?? 0)));
 
   if (totalDossiers === 0 && !loading) {
     return (
@@ -930,123 +899,85 @@ function GlobalView({
     );
   }
 
+  /* ONE table, one row per step (redesign 2026-12-18) — it replaces the ten
+     step cards (3 bars each), « Volume par étape » (the same numbers again)
+     and « Délais par étape » (now the last column). A step where more files
+     ran late than on time gets its name in red: the eye goes there first.
+     Every number opens the dossiers behind it. */
+  const num = (value: number, mode: DrawerMode, step: StepKey, className?: string) =>
+    value > 0 ? (
+      <button
+        type="button"
+        onClick={() => onSelectStep(step, mode)}
+        className={cn('rounded px-1 font-semibold tabular-nums hover:bg-surface-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', className)}
+      >
+        {value}
+      </button>
+    ) : (
+      <span className="px-1 tabular-nums text-ink-4">0</span>
+    );
+
   return (
-    <>
-      {/* KPI tiles: one paper card per step in a 16 px gutter grid (Carbon KPI tiles,
-          Material cards) — the card edge is the separation (user ruling: a clear
-          separation on each card). Never the featured surface for a row of tiles.
-          Ten steps → 5 × 2 from xl so the grid ends on a full row. */}
-      <div data-tour="mon-kpis" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-        {STEP_KEYS.map((key, idx) => {
-          const realiseEnDelai = counts[key];
-          const horsDelai = horsDelaiCounts[key] ?? 0;
-          const realiseAllTime = realiseAllTimeCounts[key] ?? 0;
-          const nonRealise =
-            key === 'creation' ? null : Math.max(totalDossiers - realiseAllTime, 0);
-          return (
-            <KpiCard
-              key={key}
-              index={idx + 1}
-              label={t(STEP_LABELS[key])}
-              hasSla={STAGE_HAS_SLA[key]}
-              realiseEnDelai={realiseEnDelai}
-              horsDelai={horsDelai}
-              nonRealise={nonRealise}
-              total={totalDossiers}
-              onSelectRealise={() => onSelectStep(key, 'realise')}
-              onSelectHorsDelai={() => onSelectStep(key, 'horsDelai')}
-              onSelectNonRealise={() => onSelectStep(key, 'nonRealise')}
-            />
-          );
-        })}
+    <Card className="overflow-hidden" data-tour="mon-kpis">
+      <div className="flex items-baseline justify-between gap-3 px-5 pb-2 pt-4">
+        <h2 className="t-heading">{t('Étapes')}</h2>
+        <p className="t-caption">{periodLabel} · {t('cliquez un nombre pour voir les dossiers')}</p>
       </div>
-
-      {/* Volume (throughput) and Délais (cycle time) are the two per-stage
-          period measures → one shared row, half width each (owner 2026-09-02:
-          the bar list alone was too big for its data). items-start: each card
-          hugs its content instead of stretching to the taller table. */}
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-      <Card data-tour="mon-chart">
-        <CardHeader>
-          <CardTitle>{t('Volume par étape')}</CardTitle>
-          <p className="t-caption">{t('Étapes franchies en délai')} · {periodLabel}</p>
-        </CardHeader>
-        <CardContent>
-          {volumeMax === 0 ? (
-            <EmptyState
-              title={t('Aucune activité dans cette plage')}
-              description={t("Aucun dossier n'a réalisé une étape dans la période sélectionnée.")}
-            />
-          ) : (
-            /* Horizontal bar list, pipeline order (owner ruling 2026-09-02;
-               Few / NN/g / Datawrapper): many categories with long French
-               labels → horizontal bars from a shared zero baseline, the count
-               printed at the bar tip instead of an axis + hover tooltip. The
-               faint full-width track carries the shared scale; the busiest
-               stage alone gets the deeper teal. */
-            <div className="space-y-0.5">
-              {STEP_KEYS.map((key) => {
-                const value = counts[key];
-                const frac = value / volumeMax;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => onSelectStep(key, 'realise')}
-                    title={`${t(STEP_LABELS[key])} : ${value} ${t('en délai — voir les dossiers')}`}
-                    // Phones: the label sits ABOVE a full-width bar (density §7
-                    // BarList) — a 144 px label column would leave ~180 px of
-                    // bar on a 390 px screen.
-                    className="flex w-full items-center gap-3 rounded-md px-2 py-1 text-left transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-[48px] max-md:flex-col max-md:items-stretch max-md:gap-0.5 max-md:py-2"
-                  >
-                    {/* Half-width card: the label column tightens (full name in the title). */}
-                    <span className="w-36 shrink-0 truncate text-xs text-ink-2 max-md:w-full xl:w-44">
-                      {t(STEP_LABELS[key])}
-                    </span>
-                    <span className="relative block h-6 min-w-0 flex-1 max-md:w-full max-md:flex-none">
-                      {/* 2.25rem right reserve keeps the tip label inside the card at 100 %. */}
-                      <span
-                        className="absolute inset-y-[7px] left-0 right-9 rounded-full bg-surface-3/70"
-                        aria-hidden
-                      />
-                      {value > 0 && (
-                        <span
-                          className={cn(
-                            'absolute inset-y-[7px] left-0 rounded-full',
-                            value === volumeMax ? 'bg-primary' : 'bg-chart-1',
-                          )}
-                          style={{ width: `calc((100% - 2.25rem) * ${frac})` }}
-                          aria-hidden
-                        />
-                      )}
-                      <span
-                        className={cn(
-                          'absolute inset-y-0 flex items-center pl-2 text-xs font-semibold tabular-nums',
-                          value === 0 ? 'text-ink-4' : 'text-ink',
-                        )}
-                        style={{ left: `calc((100% - 2.25rem) * ${frac})` }}
-                      >
-                        {value}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-      <CycleTimeCard rows={cycleTimes} periodLabel={periodLabel} />
-      </div>
-
-    </>
+      <Table data-tour="mon-chart">
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t('Étape')}</TableHead>
+            <TableHead className="w-[34%]">{t('En délai / hors délai')}</TableHead>
+            <TableHead className="text-right">{t('En délai')}</TableHead>
+            <TableHead className="text-right">{t('Hors délai')}</TableHead>
+            <TableHead className="text-right" title={t('Non réalisé à ce jour (hors période)')}>{t('En attente')}</TableHead>
+            <TableHead className="text-right" title={t('Heures ouvrées entre le déclencheur et la réalisation')}>{t('Médiane')}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {STEP_KEYS.map((key, idx) => {
+            const ok = counts[key] ?? 0;
+            const late = STAGE_HAS_SLA[key] ? horsDelaiCounts[key] ?? 0 : 0;
+            const pending = key === 'creation' ? null : Math.max(totalDossiers - (realiseAllTimeCounts[key] ?? 0), 0);
+            const hot = late > ok && late > 0;
+            const med = medianOf.get(key);
+            return (
+              <TableRow key={key} className="hover:bg-transparent">
+                <TableCell className="py-2">
+                  <span className="flex items-center gap-2">
+                    <span className="w-4 text-right text-[11px] tabular-nums text-ink-4">{idx + 1}</span>
+                    <span className={cn('font-medium', hot ? 'text-status-danger-fg' : 'text-ink')}>{t(STEP_LABELS[key])}</span>
+                  </span>
+                </TableCell>
+                <TableCell className="py-2">
+                  <span className="flex h-2 overflow-hidden rounded-full bg-surface-3" aria-hidden>
+                    <span className="h-full bg-chart-1" style={{ width: `${(ok / scale) * 100}%` }} />
+                    {late > 0 && <span className="ml-0.5 h-full bg-status-danger-fg" style={{ width: `${(late / scale) * 100}%` }} />}
+                  </span>
+                </TableCell>
+                <TableCell className="py-2 text-right">{num(ok, 'realise', key, 'text-ink')}</TableCell>
+                <TableCell className="py-2 text-right">
+                  {STAGE_HAS_SLA[key] ? num(late, 'horsDelai', key, 'text-status-danger-fg') : <span className="text-ink-4">—</span>}
+                </TableCell>
+                <TableCell className="py-2 text-right">{pending == null ? <span className="text-ink-4">—</span> : num(pending, 'nonRealise', key, 'text-ink-2')}</TableCell>
+                <TableCell className="py-2 text-right tabular-nums text-ink-2">{med == null ? <span className="text-ink-4">—</span> : formatBusinessHours(med)}</TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+      {total?.medianHours != null && (
+        <p className="t-caption border-t border-hairline px-5 py-2.5">
+          {t('Total création → rapport')} : <span className="font-semibold text-ink">{formatBusinessHours(total.medianHours)}</span> {t('en médiane')} · {total.n} {t('dossiers')}
+        </p>
+      )}
+    </Card>
   );
 }
 
 /**
- * Headline row — Few: a dashboard is summary + exception on one screen; NN/g: the
- * top-left carries the few numbers that matter (≤ 5–7 headline KPIs). Kanban flow
- * metrics: throughput (période), SLA compliance (période), WIP (now), age (now).
+ * Page summary on ONE line (redesign 2026-12-18) — the same four figures the
+ * big tiles carried: traités · respect des délais · en attente · en retard.
  */
 function HeadlineRow({
   headline,
@@ -1056,230 +987,23 @@ function HeadlineRow({
   periodLabel: string;
 }) {
   const t = useT();
+  const sep = <span className="text-ink-4" aria-hidden>·</span>;
   return (
-    <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-      <HeadlineTile label={t('Dossiers traités')} value={headline.traites} caption={`${t('note d’honoraire déposée')} · ${periodLabel}`} />
-      <HeadlineTile
-        label={t('Respect des délais')}
-        value={headline.respectPct == null ? '—' : `${headline.respectPct} %`}
-        title={t('Assignations chiffrage · terrain · création, 24 h ouvrées')}
-        caption={
-          headline.respectPct == null
-            ? `${t('aucune assignation décidée')}${headline.respectPending > 0 ? ` · ${headline.respectPending} ${t('en attente')}` : ''} · ${periodLabel}`
-            : `${headline.respectOnTime} ${t('en délai')} · ${headline.respectLate} ${t('hors délai')}${headline.respectPending > 0 ? ` · ${headline.respectPending} ${t('en attente')}` : ''} · ${periodLabel}`
-        }
-      />
-      <HeadlineTile label={t('En attente')} value={headline.enAttente} caption={`${t('sans note d’honoraire')} · ${t("aujourd'hui")}`} />
-      {/* Exception tile — the status colour only when there IS an exception (Few:
-          bright colour for highlighting only; no red/green pair). The late list
-          itself now lives on the role dashboards (owner 2026-09-06). */}
-      <Card className="min-w-0 p-4">
-        <p className="t-label">{t("En retard aujourd'hui")}</p>
-        <p
-          className={cn(
-            'mt-2 text-[36px] font-semibold leading-none',
-            headline.enRetard > 0 ? 'text-status-danger-fg' : 'text-ink',
-          )}
-        >
-          {headline.enRetard}
-        </p>
-        <p className="t-caption mt-2">{t('assignations au-delà de 24 h ouvrées · maintenant')}</p>
-      </Card>
-    </div>
-  );
-}
-
-/**
- * Headline stat tile — label · 36 px proportional figure (M3 display-small; the
- * summary tier above the 24 px step tiles) · caption. 16 px padding (Carbon
- * tile / M3 card); content cards keep 24.
- */
-function HeadlineTile({
-  label,
-  value,
-  caption,
-  title,
-}: {
-  label: string;
-  value: number | string;
-  caption: string;
-  title?: string;
-}) {
-  return (
-    <Card className="min-w-0 p-4" title={title}>
-      <p className="t-label">{label}</p>
-      <p className="mt-2 text-[36px] font-semibold leading-none text-ink">{value}</p>
-      <p className="t-caption mt-2">{caption}</p>
-    </Card>
-  );
-}
-
-function KpiCard({
-  index,
-  label,
-  hasSla,
-  realiseEnDelai,
-  horsDelai,
-  nonRealise,
-  total,
-  onSelectRealise,
-  onSelectHorsDelai,
-  onSelectNonRealise,
-}: {
-  index: number;
-  label: string;
-  hasSla: boolean;
-  realiseEnDelai: number;
-  horsDelai: number;
-  nonRealise: number | null;
-  total: number;
-  onSelectRealise: () => void;
-  onSelectHorsDelai: () => void;
-  onSelectNonRealise: () => void;
-}) {
-  const t = useT();
-  const denominator = total <= 0 ? 1 : total;
-  const pctEnDelai = (realiseEnDelai / denominator) * 100;
-  const pctHorsDelai = (horsDelai / denominator) * 100;
-  const pctNonRealise = nonRealise != null ? (nonRealise / denominator) * 100 : 0;
-
-  return (
-    <Card className="min-w-0 p-4">
-      <div className="flex items-center gap-2">
-        <span
-          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface-3 text-[11px] font-semibold text-ink-2 shadow-rim"
-          style={tabular}
-        >
-          {index}
-        </span>
-        <p className="t-label truncate">{label}</p>
-      </div>
-      {/* Stat-tile value: 24 px (M3 headline-small — the detail tier under the 36 px
-          headline row), sans semibold, proportional figures (tabular only in columns). */}
-      <p className="mt-2 text-2xl font-semibold leading-none text-ink">
-        {realiseEnDelai}
-        <span className="t-caption ml-1.5 font-normal">{t('en délai')}</span>
-      </p>
-      <div className="mt-3 space-y-1.5">
-        {/* Magnitude in the accent hue, not a status green: ten green bars on one
-            screen would leave nothing to highlight (Few). Amber is the page's one
-            status colour — the exception. */}
-        <KpiBarRow
-          label={t('en délai')}
-          count={realiseEnDelai}
-          pct={pctEnDelai}
-          fillClass="bg-chart-1"
-          onClick={onSelectRealise}
-        />
-        {hasSla ? (
-          <KpiBarRow
-            label={t('hors délai')}
-            title={t('Délai de 24 h ouvrées dépassé — assignation clôturée ou non')}
-            count={horsDelai}
-            pct={pctHorsDelai}
-            fillClass="bg-status-warning-fg"
-            onClick={onSelectHorsDelai}
-          />
-        ) : (
-          // No SLA on this stage: say so instead of a false amber zero (keeps tile height).
-          <div className="flex items-center gap-2 text-[11px] text-ink-4">
-            <span className="inline-block h-2 w-2 shrink-0 rounded-sm bg-surface-3" aria-hidden />
-            <span className="t-caption text-ink-4">{t('Pas de délai défini')}</span>
-          </div>
-        )}
-        {nonRealise != null && (
-          // Backlog measure (Kanban WIP): counted as of today, not over the period.
-          <KpiBarRow
-            label={t('en attente')}
-            title={t('Non réalisé à ce jour (hors période)')}
-            count={nonRealise}
-            pct={pctNonRealise}
-            fillClass="bg-ink-4"
-            onClick={onSelectNonRealise}
-          />
-        )}
-      </div>
-    </Card>
-  );
-}
-
-function KpiBarRow({
-  label,
-  title,
-  count,
-  pct,
-  fillClass,
-  onClick,
-}: {
-  label: string;
-  title?: string;
-  count: number;
-  pct: number;
-  fillClass: string;
-  onClick: () => void;
-}) {
-  return (
-    <div className="flex items-center gap-2 text-[11px] text-ink-3" title={title}>
-      <span className="flex w-20 shrink-0 items-center gap-1.5">
-        <span className={`inline-block h-2 w-2 shrink-0 rounded-sm ${fillClass}`} aria-hidden />
-        <span className="truncate">{label}</span>
+    <p className="-mt-4 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-[14px] text-ink-2">
+      <span><b className="text-[16px] font-semibold tabular-nums text-ink">{headline.traites}</b> {t('traités')}</span>
+      {sep}
+      <span title={t('Assignations chiffrage · terrain · création, 24 h ouvrées')}>
+        <b className="text-[16px] font-semibold tabular-nums text-ink">{headline.respectPct == null ? '—' : `${headline.respectPct} %`}</b> {t('dans les délais')}
       </span>
-      <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-surface-3">
-        {pct > 0 && (
-          <button
-            type="button"
-            onClick={onClick}
-            className={`absolute inset-y-0 left-0 rounded-full ${fillClass} transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
-            style={{ width: `${pct}%` }}
-            title={title ? `${title} : ${count}` : `${label} : ${count}`}
-          />
-        )}
-      </div>
-      <span className="w-6 shrink-0 text-right font-semibold tabular-nums text-ink">
-        {count}
+      {sep}
+      <span><b className="text-[16px] font-semibold tabular-nums text-ink">{headline.enAttente}</b> {t('en attente')}</span>
+      {sep}
+      <span>
+        <b className={cn('text-[16px] font-semibold tabular-nums', headline.enRetard > 0 ? 'text-status-danger-fg' : 'text-ink')}>{headline.enRetard}</b>{' '}
+        {t("en retard aujourd'hui")}
       </span>
-    </div>
-  );
-}
-
-/** « Délais par étape » — claims-operations KPI: cycle time by stage (median, business hours). */
-function CycleTimeCard({ rows, periodLabel }: { rows: CycleTimeRow[]; periodLabel: string }) {
-  const t = useT();
-  return (
-    <Card className="overflow-hidden">
-      <CardHeader>
-        <CardTitle>{t('Délais par étape')}</CardTitle>
-        <p className="t-caption">{t('Heures ouvrées entre le déclencheur et la réalisation')} · {periodLabel}</p>
-      </CardHeader>
-      <CardContent className="p-0">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t('Étape')}</TableHead>
-              <TableHead className="text-right">{t('Médiane')}</TableHead>
-              <TableHead className="text-right">{t('Dossiers')}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((r) => (
-              <TableRow key={r.key}>
-                <TableCell className={cn(r.key === 'total' && 'font-medium')}>
-                  {r.key === 'total' ? t('Total (création → rapport)') : t(STEP_LABELS[r.key])}
-                </TableCell>
-                <TableCell className="text-right font-semibold tabular-nums">
-                  {r.medianHours == null ? (
-                    <span className="font-normal text-ink-4">—</span>
-                  ) : (
-                    formatBusinessHours(r.medianHours)
-                  )}
-                </TableCell>
-                <TableCell className="text-right tabular-nums text-ink-2">{r.n}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+      <span className="t-caption ml-1">{periodLabel}</span>
+    </p>
   );
 }
 

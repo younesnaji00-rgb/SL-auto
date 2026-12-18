@@ -30,7 +30,7 @@
  *
  * Every preset is a plain frozen object, safe to spread into `Input`,
  * `Textarea` or a bare `<input>`. They carry NO `className`: sizing is the
- * control's job (48 px on phones via `max-md:h-12` in `input.tsx`).
+ * control's job (48 px on phones via `max-md:h-10` in `input.tsx`).
  */
 
 import type { InputHTMLAttributes } from 'react';

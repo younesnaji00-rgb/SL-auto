@@ -632,7 +632,7 @@ export default function ModalPlanification({ open, onOpenChange, initialData, do
                     }
                   }}
                 >
-                  <SelectTrigger id="plan-zone" className="h-8 max-md:h-12 text-xs max-md:text-base text-muted-foreground max-md:text-ink" aria-label={t('Zone')}>
+                  <SelectTrigger id="plan-zone" className="h-8 max-md:h-10 text-xs max-md:text-base text-muted-foreground max-md:text-ink" aria-label={t('Zone')}>
                     <SelectValue placeholder={t('Filtrer par zone')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -763,7 +763,7 @@ export default function ModalPlanification({ open, onOpenChange, initialData, do
                   // "quarter-hour intervals"); the OS wheel/keypad is the one
                   // touch time control nobody has to learn.
                   step={900}
-                  className="pl-10 h-10 max-md:h-12"
+                  className="pl-10 h-10 max-md:h-10"
                   value={formData.timeRDV}
                   onChange={(e) => { const v = e.target.value; setFormData((prev) => ({ ...prev, timeRDV: v })); }}
                   {...formErrors.fieldProps('plan-heure')}
@@ -781,7 +781,7 @@ export default function ModalPlanification({ open, onOpenChange, initialData, do
               {...INPUT_ADDRESS}
               enterKeyHint="next"
               placeholder={t('N°, rue, quartier, ville')}
-              className="h-10 max-md:h-12 pr-11"
+              className="h-10 max-md:h-10 pr-11"
               value={formData.adresse}
               onChange={(e) => { const v = e.target.value; setFormData((prev) => ({ ...prev, adresse: v })); }}
               {...formErrors.fieldProps('plan-adresse')}
@@ -1052,7 +1052,7 @@ export default function ModalPlanification({ open, onOpenChange, initialData, do
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading} className="max-md:hidden">
             {t('Annuler')}
           </Button>
-          <Button onClick={handleSave} disabled={loading} data-tour="plan-save" className="max-md:h-12 max-md:text-[15px] max-md:font-semibold">
+          <Button onClick={handleSave} disabled={loading} data-tour="plan-save" className="max-md:h-10 max-md:text-[15px] max-md:font-semibold">
             {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : t('Enregistrer')}
           </Button>
         </DialogFooter>

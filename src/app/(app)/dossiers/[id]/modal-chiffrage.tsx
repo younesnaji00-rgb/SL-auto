@@ -330,7 +330,7 @@ export default function ModalChiffrage({ open, onOpenChange, dossierId }: ModalC
             end of the body as a 48 px full-width button (§2.5). */}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting} className="max-md:hidden">{t('Annuler')}</Button>
-          <Button data-tour="chif-send" className="max-md:h-12 max-md:text-[15px] max-md:font-semibold" onClick={handleAssign} disabled={sent || isSubmitting || !selectedChiffreurId || loadingChiffreurs || totalFileCount === 0 || gateClosed}>
+          <Button data-tour="chif-send" className="max-md:h-10 max-md:text-[15px] max-md:font-semibold" onClick={handleAssign} disabled={sent || isSubmitting || !selectedChiffreurId || loadingChiffreurs || totalFileCount === 0 || gateClosed}>
             {sent ? <Check className="mr-2 h-4 w-4" /> : isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
             {sent ? t('Envoyé') : `${t('Envoyer')} (${totalFileCount})`}
           </Button>

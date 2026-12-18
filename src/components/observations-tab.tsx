@@ -183,6 +183,10 @@ export default function ObservationsTab({
   const [pendingProofs, setPendingProofs] = useState<File[]>([]);
   const newProofInputRef = useRef<HTMLInputElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
+  // Redesign 2026-12-18 (« too crowded »): the composer is ONE line until the
+  // user taps it — the preset picker, text, visibility, proof and send only
+  // unfold then, instead of filling half a phone screen above the thread.
+  const [composerOpen, setComposerOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Collapsible variant defaults to CLOSED so observations don't dominate the
   // step's vertical space. Unread count below acts as the notification.
@@ -211,6 +215,7 @@ export default function ObservationsTab({
     if (!canAdd) return;
     const onNew = () => {
       setIsOpen(true);
+      setComposerOpen(true);
       // Two frames: let the collapsible expand before scrolling to the field.
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
@@ -562,6 +567,7 @@ export default function ObservationsTab({
       setChiffrageAccordChoice('');
       setPendingProofs([]);
       setVisibilityScope('all');
+      setComposerOpen(false);
       toast({ title: t('Observation ajoutée') });
     } catch (err: any) {
       console.error('Failed to add observation:', err);
@@ -573,8 +579,21 @@ export default function ObservationsTab({
 
   const content = (
     <div className="space-y-4">
-      {/* Compose area */}
-      {canAdd && (
+      {/* Compose area — one line until opened. */}
+      {canAdd && !composerOpen && !presetFilled && !customFilled && pendingProofs.length === 0 && (
+        <button
+          type="button"
+          onClick={() => {
+            setComposerOpen(true);
+            requestAnimationFrame(() => composerRef.current?.focus());
+          }}
+          className="flex h-10 w-full items-center gap-2 rounded-md border border-input bg-card px-3 text-left text-sm text-ink-3 transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Send className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          {t('Ajouter une observation…')}
+        </button>
+      )}
+      {canAdd && (composerOpen || presetFilled || customFilled || pendingProofs.length > 0) && (
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
@@ -671,7 +690,7 @@ export default function ObservationsTab({
               disabled={isSubmitting}
             >
               <SelectTrigger
-                className="h-8 w-[160px] text-xs"
+                className="h-8 w-[140px] text-xs"
                 aria-label={t("Visibilité de l'observation")}
               >
                 <Eye className="mr-1 h-3.5 w-3.5 text-ink-3" />
@@ -706,7 +725,8 @@ export default function ObservationsTab({
               disabled={isSubmitting}
             >
               <Paperclip className="h-3.5 w-3.5" />
-              {t('Attacher une preuve')}
+              <span className="max-sm:hidden">{t('Attacher une preuve')}</span>
+              <span className="sm:hidden">{t('Preuve')}</span>
             </Button>
             {pendingProofs.length > 0 && (
               <span className="t-caption">
@@ -726,13 +746,11 @@ export default function ObservationsTab({
                 {t('Annuler')}
               </Button>
             )}
-          </div>
-          <div className="flex justify-end">
             <Button
               size="sm"
               onClick={handleSubmit}
               disabled={submitDisabled}
-              className="h-8 text-xs gap-1.5"
+              className="ml-auto h-8 gap-1.5 text-xs"
             >
               {isSubmitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
               {t('Envoyer')}
@@ -771,7 +789,6 @@ export default function ObservationsTab({
                 return ta - tb;
               });
             const firstViewers = viewerEntries.slice(0, 3);
-            const extraViewers = Math.max(0, viewerEntries.length - 3);
             const replayStatus = hl.statusForEntry('observations', obs.id);
             // Newest (index 0 — list is sorted desc) open by default.
             const rowOpen = openObs[obs.id] ?? obsIndex === 0;
@@ -921,21 +938,20 @@ export default function ObservationsTab({
                       viewed this observation and when. Hidden entirely when
                       no one has viewed yet. */}
                   {firstViewers.length > 0 && (
-                    <p className="t-caption mt-1.5">
-                      {t('Vu par')}{' '}
-                      {firstViewers.map((v, i) => {
-                        const d = v.viewedAt?.toDate ? v.viewedAt.toDate() : null;
-                        const when = d ? format(d, 'd MMM HH:mm', { locale: dateFnsLocale() }) : '';
-                        return (
-                          <span key={i}>
-                            {i > 0 ? ', ' : ''}
-                            {v.name}
-                            {v.role ? ` — ${t(v.role)}` : ''}
-                            {when ? ` (${when})` : ''}
-                          </span>
-                        );
-                      })}
-                      {extraViewers > 0 && `, +${extraViewers} ${extraViewers > 1 ? t('autres') : t('autre')}`}
+                    // One short line (« Vu par Younes Naji et 7 autres ») —
+                    // the full list with roles and times sits in the title.
+                    <p
+                      className="t-caption mt-1"
+                      title={viewerEntries
+                        .map((v) => {
+                          const d = v.viewedAt?.toDate ? v.viewedAt.toDate() : null;
+                          return `${v.name}${v.role ? ` — ${t(v.role)}` : ''}${d ? ` (${format(d, 'd MMM HH:mm', { locale: dateFnsLocale() })})` : ''}`;
+                        })
+                        .join('\n')}
+                    >
+                      {t('Vu par')} {firstViewers[0].name}
+                      {viewerEntries.length > 1 &&
+                        ` ${t('et')} ${viewerEntries.length - 1} ${viewerEntries.length - 1 > 1 ? t('autres') : t('autre')}`}
                     </p>
                   )}
                   </CollapsibleContent>

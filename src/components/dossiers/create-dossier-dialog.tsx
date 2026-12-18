@@ -444,7 +444,7 @@ export function CreateDossierDialog({
           <Button variant="outline" onClick={handleCancel} disabled={isCreating} className="max-md:hidden">
             {t('Annuler')}
           </Button>
-          <Button onClick={handleConfirm} loading={isCreating} data-tour="dos-create-submit" className="max-md:h-12 max-md:text-[15px] max-md:font-semibold">
+          <Button onClick={handleConfirm} loading={isCreating} data-tour="dos-create-submit" className="max-md:h-10 max-md:text-[15px] max-md:font-semibold">
             {t('Créer')}
           </Button>
         </DialogFooter>

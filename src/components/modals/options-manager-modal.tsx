@@ -201,7 +201,7 @@ export function OptionsManagerModal({
                   {editingId === opt.id ? (
                     <>
                       <Input
-                        className="h-8 max-md:h-12 text-sm"
+                        className="h-8 max-md:h-10 text-sm"
                         value={editLabel}
                         autoFocus
                         onChange={(e) => setEditLabel(e.target.value)}
@@ -225,7 +225,7 @@ export function OptionsManagerModal({
                             variant="ghost"
                             // Hover-revealed on a mouse, always visible on touch
                             // (D 3: no hover-only affordance on a phone).
-                            className="h-8 w-8 max-md:h-11 max-md:w-11 text-muted-foreground hover:text-foreground [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity"
+                            className="h-8 w-8 max-md:h-10 max-md:w-11 text-muted-foreground hover:text-foreground [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity"
                             onClick={() => { setEditingId(opt.id); setEditLabel(opt.label); }}
                           >
                             <Settings className="h-3.5 w-3.5" />
@@ -236,7 +236,7 @@ export function OptionsManagerModal({
                             type="button"
                             size="icon"
                             variant="ghost"
-                            className="h-8 w-8 max-md:h-11 max-md:w-11 text-destructive [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity"
+                            className="h-8 w-8 max-md:h-10 max-md:w-11 text-destructive [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity"
                             loading={isDeleting === opt.id}
                             onClick={() => setDeleteTarget({ id: opt.id, label: opt.label })}
                           >

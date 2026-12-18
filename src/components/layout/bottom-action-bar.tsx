@@ -67,7 +67,7 @@ export function BottomActionBar({ primary, secondary = [], caption, className }:
   const icons = secondary.slice(0, 2);
 
   const primaryCls = cn(
-    'h-12 min-w-0 flex-1 gap-2 text-[15px] font-semibold',
+    'h-10 min-w-0 flex-1 gap-2 text-[14px] font-semibold',
     primary?.variant === 'amber' && 'bg-status-warning-fg text-status-warning-bg hover:bg-status-warning-fg/90',
   );
 
@@ -83,8 +83,8 @@ export function BottomActionBar({ primary, secondary = [], caption, className }:
         className,
       )}
     >
-      {caption && <div className="px-4 pt-2 text-[12px] leading-tight text-ink-3">{caption}</div>}
-      <div className="flex h-14 items-center gap-2 px-4">
+      {caption && <div className="line-clamp-2 px-4 pt-1.5 text-[12px] leading-tight text-ink-3">{caption}</div>}
+      <div className="flex h-12 items-center gap-2 px-4">
         {icons.map((s, i) => {
           const inner = (
             <>
@@ -92,7 +92,7 @@ export function BottomActionBar({ primary, secondary = [], caption, className }:
               <span className="sr-only">{s.label}</span>
             </>
           );
-          const cls = 'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-card text-ink-2 shadow-rim transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50';
+          const cls = 'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-card text-ink-2 shadow-rim transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50';
           if (s.href && !s.disabled) {
             return s.external ? (
               <a key={i} href={s.href} target="_blank" rel="noopener noreferrer" className={cls} aria-label={s.label} title={s.label} data-tour={s.dataTour}>

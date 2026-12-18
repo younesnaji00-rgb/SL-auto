@@ -409,14 +409,14 @@ export function PhoneStepScreen({
         onPointerCancel={(e) => endPointer(e, true)}
         onClickCapture={onClickCapture}
         className={cn(
-          'touch-pan-y px-4 pb-6 pt-3',
+          'touch-pan-y px-4 pb-6 pt-2',
           enterFrom && 'animate-in fade-in-0 duration-200 ease-standard motion-reduce:animate-none',
           enterFrom === 'right' && 'slide-in-from-right-4',
           enterFrom === 'left' && 'slide-in-from-left-4',
         )}
       >
-        <div className="mb-2.5 flex items-center justify-between gap-3">
-          <h2 className="font-headline text-[17px] font-semibold leading-tight text-ink">{t(step.longLabel)}</h2>
+        <div className="mb-1 flex items-center justify-between gap-3">
+          <h2 className="font-headline text-[15px] font-semibold leading-tight text-ink">{t(step.longLabel)}</h2>
           <StepStatusChip status={step.status} label={step.statusLabel} filled />
         </div>
         {step.status === 'blocked' && step.blockedReason && <p className="mb-3 text-[12px] text-ink-3">{t(step.blockedReason)}</p>}

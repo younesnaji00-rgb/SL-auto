@@ -164,7 +164,7 @@ export default function Step4Pieces({ dossierId, dossier, readOnly, onSendToChif
 
   const gatedButton = (label: string, tour?: string) => {
     const node = (
-      <Button size="sm" onClick={handleSendToChiffrage} disabled={assignerDisabled} className="h-11 gap-1.5 md:h-9" data-tour={tour}>
+      <Button size="sm" onClick={handleSendToChiffrage} disabled={assignerDisabled} className="h-9 gap-1.5" data-tour={tour}>
         <Send className="h-3.5 w-3.5" /> {t(label)}
       </Button>
     );
@@ -195,7 +195,9 @@ export default function Step4Pieces({ dossierId, dossier, readOnly, onSendToChif
     return (
       <div className="space-y-4">
         {showAssigner && (
-          <div className="flex justify-end">{gatedButton('Assigner au chiffrage', 'dosd-assign-chiffrage')}</div>
+          // Phone: the bottom action bar already carries « Envoyer au chiffrage »
+          // and its reason — the in-step copy was the same button twice.
+          <div className="flex justify-end max-md:hidden">{gatedButton('Assigner au chiffrage', 'dosd-assign-chiffrage')}</div>
         )}
         <TypedDocumentsGrid
           dossierId={dossierId}

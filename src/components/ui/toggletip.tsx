@@ -62,7 +62,7 @@ export function Toggletip({
               // (element-specs: never a 32 px control on touch).
               'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors',
               'hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              'max-md:h-11 max-md:w-11 max-md:-my-2.5',
+              'max-md:h-10 max-md:w-11 max-md:-my-2.5',
               className,
             )}
           >

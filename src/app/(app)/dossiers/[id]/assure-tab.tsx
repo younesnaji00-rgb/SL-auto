@@ -72,7 +72,7 @@ export default function AssureTab({ dossier, dossierRef }: { dossier: any; dossi
                     <div className="space-y-2"><Label>{t('CIN')}</Label><Input {...INPUT_ID} value={values.cin} onChange={e => handleChange('cin', e.target.value)} /></div>
                 </div>
                 <div className="flex justify-end max-md:block">
-                    <Button onClick={handleSave} loading={isSaving} className="max-md:h-12 max-md:w-full max-md:text-[15px] max-md:font-semibold">
+                    <Button onClick={handleSave} loading={isSaving} className="max-md:h-10 max-md:w-full max-md:text-[15px] max-md:font-semibold">
                         {!isSaving && <Save className="mr-2 h-4 w-4" />}
                         {isSaving ? t('Enregistrement...') : t('Sauvegarder')}
                     </Button>

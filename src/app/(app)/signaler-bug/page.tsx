@@ -558,7 +558,7 @@ function ChatThread({
                 {t('Annuler')}
               </Button>
             </div>
-            <Button onClick={handleSend} loading={isSending} className="max-md:h-12 max-md:w-full max-md:text-[15px] max-md:font-semibold">
+            <Button onClick={handleSend} loading={isSending} className="max-md:h-10 max-md:w-full max-md:text-[15px] max-md:font-semibold">
               {isSending ? t('Envoi…') : t('Envoyer')}
             </Button>
           </div>
@@ -612,7 +612,7 @@ function ChatThread({
                   disabled={isSending}
                 />
               </div>
-              <Button onClick={handleSend} loading={isSending} className="max-md:h-12 max-md:w-full max-md:text-[15px] max-md:font-semibold">
+              <Button onClick={handleSend} loading={isSending} className="max-md:h-10 max-md:w-full max-md:text-[15px] max-md:font-semibold">
                 {isSending ? t('Envoi…') : t('Envoyer')}
               </Button>
             </div>
