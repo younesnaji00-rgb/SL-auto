@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the before/after comparison site from two harness shot folders.
 
-usage: python3 harness/compare/build.py <before_dir> <after_dir> <out_dir> [--inline]
+usage: python3 harness/compare/build.py <before_dir> <after_dir> <out_dir> [--inline] [--app NAME]
 
 Writes out_dir/index.html + out_dir/img/{avant,apres}/<name>.jpg, or with
 --inline a single self-contained index.html (images as data: URIs).
@@ -11,6 +11,7 @@ from PIL import Image
 
 before, after, out = sys.argv[1:4]
 inline = '--inline' in sys.argv
+app = sys.argv[sys.argv.index('--app') + 1] if '--app' in sys.argv else 'SL Auto'
 
 PAGES = [
     ('login', 'Connexion'), ('dashboard', 'Tableau de bord'), ('dossiers', 'Dossiers'),
@@ -84,6 +85,6 @@ for key, label in PAGES:
             screens.append(item)
 
 tpl = open(os.path.join(os.path.dirname(__file__), 'template.html'), encoding='utf-8').read()
-html = tpl.replace('/*SCREENS*/[]', json.dumps(screens, ensure_ascii=False))
+html = tpl.replace('/*SCREENS*/[]', json.dumps(screens, ensure_ascii=False)).replace('SL Auto', app)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(html)
 print(len(screens), 'screens', 'inline' if inline else 'files')

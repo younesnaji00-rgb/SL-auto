@@ -279,7 +279,7 @@ Chiffrage pages don't exist in Allo SL; those shots are reported as failed.
 Take the "after" shots with `HARNESS_NO_DARK=1 HARNESS_WIDTHS=1366,390`, then:
 
 ```bash
-python3 harness/compare/build.py harness/shots/baseline /path/to/after-shots /path/to/site
+python3 harness/compare/build.py harness/shots/baseline /path/to/after-shots /path/to/site [--app "Allo SL"]
 ```
 
 Add `--inline` to get one self-contained `index.html` (images embedded, ~15 MB)
