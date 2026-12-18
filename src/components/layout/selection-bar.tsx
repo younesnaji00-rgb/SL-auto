@@ -42,7 +42,7 @@ export function SelectionBar({ selection }: { selection: PhoneSelection }) {
         {text}
       </p>
       {onSelectAll && (
-        <Button variant="ghost" size="sm" className="h-10 shrink-0 px-3 text-[13px]" onClick={onSelectAll}>
+        <Button variant="ghost" size="sm" className="h-9 shrink-0 px-3 text-[13px]" onClick={onSelectAll}>
           {allSelected ? t('Tout désélectionner') : t('Tout sélectionner')}
         </Button>
       )}

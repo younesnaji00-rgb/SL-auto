@@ -318,7 +318,7 @@ function RoleTab({
         <div className="flex items-center gap-2" data-tour="dash-user-select">
           <label className="t-label whitespace-nowrap">{t('Voir')}</label>
           <Select value={selected?.id ?? ALL_TEAM} onValueChange={(v) => onSelectUser(v === ALL_TEAM ? null : v)}>
-            <SelectTrigger className="h-9 w-60 max-md:h-10 max-md:w-full">
+            <SelectTrigger className="h-9 w-60 max-md:h-9 max-md:w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

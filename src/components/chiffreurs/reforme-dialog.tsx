@@ -244,7 +244,7 @@ export function ReformeDialog({ dossierId, open, onOpenChange }: ReformeDialogPr
                   value={state.typeReforme || 'Technique'}
                   onValueChange={(v) => set('typeReforme', v)}
                 >
-                  <SelectTrigger id="typeReforme" className="mt-1 h-10 max-md:h-10" aria-label={t("Type de réforme")}><SelectValue placeholder={t("Choisir")} /></SelectTrigger>
+                  <SelectTrigger id="typeReforme" className="mt-1 h-9 max-md:h-9" aria-label={t("Type de réforme")}><SelectValue placeholder={t("Choisir")} /></SelectTrigger>
                   <SelectContent>
                     {REFORME_TYPES.map((rt) => (
                       <SelectItem key={rt} value={rt}>{t(rt)}</SelectItem>
@@ -282,7 +282,7 @@ export function ReformeDialog({ dossierId, open, onOpenChange }: ReformeDialogPr
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving} className="max-md:hidden">
             {t('Annuler')}
           </Button>
-          <Button onClick={handleSave} loading={saving} disabled={loading} className="max-md:h-10 max-md:text-[15px] max-md:font-semibold">
+          <Button onClick={handleSave} loading={saving} disabled={loading} className="max-md:h-9 max-md:text-[15px] max-md:font-semibold">
             {t("Déposer le dossier")}
           </Button>
         </DialogFooter>

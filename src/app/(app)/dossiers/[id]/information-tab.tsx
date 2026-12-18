@@ -177,7 +177,7 @@ const FieldRow = ({
     <dl
       key={editing ? 'edit' : 'read'}
       className={cn(
-        'grid grid-cols-1 gap-x-6 gap-y-4',
+        'grid grid-cols-1 gap-x-6 gap-y-2.5',
         FIELD_GRID[cols],
         // Fade alone was invisible (hairline borders on cream — owner
         // 2026-09-02): the incoming mode also RISES 4px, 300ms in / 200 out.
@@ -203,7 +203,7 @@ const FieldRow = ({
               {editing && f.modal}
               {status && <ChangeBadge status={status} className="ml-auto" />}
             </dt>
-            <dd className="mt-1 min-h-[20px]">
+            <dd className="mt-0.5 min-h-[20px]">
               {editing && f.edit ? (
                 <div className={cn('w-full', f.path && errors?.[f.path] && '[&_input]:border-status-danger-fg [&_input]:ring-1 [&_input]:ring-status-danger-fg [&_button]:border-status-danger-fg [&_button]:ring-1 [&_button]:ring-status-danger-fg')}>
                   {f.edit}
@@ -263,14 +263,14 @@ const Section = ({
   className?: string;
 }) => (
   <Card variant="outline" role="region" aria-label={title} className={cn('min-w-0', className)}>
-    <header className="flex min-h-[48px] items-center justify-between gap-3 border-b border-hairline px-6 py-3 max-md:min-h-[40px] max-md:px-3 max-md:py-1.5">
+    <header className="flex min-h-[40px] items-center justify-between gap-3 border-b border-hairline px-5 py-1.5 max-md:px-3">
       <div className="flex min-w-0 items-center gap-2">
         {icon && <span className="shrink-0 text-ink-3 [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}
         <h3 className="t-heading truncate">{title}</h3>
       </div>
       {actions && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
     </header>
-    <div className="px-6 py-5 max-md:px-3 max-md:py-3">{children}</div>
+    <div className="px-5 py-3 max-md:px-3">{children}</div>
   </Card>
 );
 
@@ -292,7 +292,7 @@ const EmptySection = ({ title, icon, onEdit }: { title: string; icon?: React.Rea
       <span className="t-caption hidden truncate sm:inline">· {t('Aucune information')}</span>
     </div>
     {onEdit && (
-      <Button type="button" size="sm" variant="ghost" className="h-7 shrink-0 gap-1.5 px-2 text-xs text-ink-2 max-md:h-10 max-md:px-3 max-md:text-[14px]" onClick={onEdit}>
+      <Button type="button" size="sm" variant="ghost" className="h-7 shrink-0 gap-1.5 px-2 text-xs text-ink-2 max-md:h-9 max-md:px-3 max-md:text-[14px]" onClick={onEdit}>
         <Pencil className="h-3.5 w-3.5" /> {t('Modifier')}
       </Button>
     )}
@@ -821,7 +821,7 @@ export default function InformationTab({ dossier, dossierRef, dossierId, headerA
       label: t('Compagnie'), value: form.compagnie, path: 'compagnie', required: true,
       edit: (
         <Select value={listCompagnie(form.compagnie)} onValueChange={(v) => handleChange('compagnie', v)}>
-          <SelectTrigger className="h-8 max-md:h-10" aria-label={t('Compagnie')}><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
+          <SelectTrigger className="h-8 max-md:h-9" aria-label={t('Compagnie')}><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
           <SelectContent>{compagnies.map(c => <SelectItem key={c.id} value={c.label}>{c.label}</SelectItem>)}</SelectContent>
         </Select>
       ),
@@ -831,7 +831,7 @@ export default function InformationTab({ dossier, dossierRef, dossierId, headerA
       modal: <OptionsManagerModal collectionName="options_types_dossier" title={t('Types de dossier')} />,
       edit: (
         <Select value={form.typeDossier} onValueChange={(v) => handleChange('typeDossier', v)}>
-          <SelectTrigger className="h-8 max-md:h-10" aria-label={t('Type de dossier')}><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
+          <SelectTrigger className="h-8 max-md:h-9" aria-label={t('Type de dossier')}><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
           <SelectContent>{dossierTypes.map(t => <SelectItem key={t.id} value={t.label}>{t.label}</SelectItem>)}</SelectContent>
         </Select>
       ),
@@ -841,7 +841,7 @@ export default function InformationTab({ dossier, dossierRef, dossierId, headerA
       modal: <OptionsManagerModal collectionName="options_natures" title={t('Natures')} />,
       edit: (
         <Select value={form.nature} onValueChange={(v) => handleChange('nature', v)}>
-          <SelectTrigger className="h-8 max-md:h-10" aria-label={t('Nature du dossier')}><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
+          <SelectTrigger className="h-8 max-md:h-9" aria-label={t('Nature du dossier')}><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
           <SelectContent>{natures.map(n => <SelectItem key={n.id} value={n.label}>{n.label}</SelectItem>)}</SelectContent>
         </Select>
       ),
@@ -851,27 +851,27 @@ export default function InformationTab({ dossier, dossierRef, dossierId, headerA
       modal: <OptionsManagerModal collectionName="options_statuts" title={t('Statuts')} />,
       edit: (
         <Select value={form.statut} onValueChange={(v) => handleChange('statut', v)}>
-          <SelectTrigger className="h-8 max-md:h-10" aria-label={t('Statut')}><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
+          <SelectTrigger className="h-8 max-md:h-9" aria-label={t('Statut')}><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
           <SelectContent className="max-h-[min(var(--radix-select-content-available-height,300px),300px)]">{statuses.map(s => <SelectItem key={s.id} value={s.label}><span className="flex items-center gap-2"><span className={cn("w-2 h-2 rounded-full shrink-0", getStatusDotColor(s.label))} />{t(s.label)}</span></SelectItem>)}</SelectContent>
         </Select>
       ),
     },
-    { label: t('Réf Dossier'), value: form.refExpert, path: 'refExpert', required: true, edit: <Input {...INPUT_ID} className="h-8 max-md:h-10" value={form.refExpert} onChange={(e) => handleChange('refExpert', e.target.value)} /> },
-    { label: t('Référence compagnie'), value: form.referenceCompagnie, path: 'referenceCompagnie', edit: <Input {...INPUT_ID} className="h-8 max-md:h-10" value={form.referenceCompagnie} onChange={(e) => handleChange('referenceCompagnie', e.target.value)} /> },
+    { label: t('Réf Dossier'), value: form.refExpert, path: 'refExpert', required: true, edit: <Input {...INPUT_ID} className="h-8 max-md:h-9" value={form.refExpert} onChange={(e) => handleChange('refExpert', e.target.value)} /> },
+    { label: t('Référence compagnie'), value: form.referenceCompagnie, path: 'referenceCompagnie', edit: <Input {...INPUT_ID} className="h-8 max-md:h-9" value={form.referenceCompagnie} onChange={(e) => handleChange('referenceCompagnie', e.target.value)} /> },
     // Required unless the véhicule's immatriculation already gives the plate.
-    { label: t('Matricule'), value: form.matricule, path: 'matricule', kind: 'plate', required: !String(form.vehicule?.immatriculation ?? '').trim(), edit: <Input {...INPUT_PLATE} className="h-8 max-md:h-10 t-mono" value={form.matricule} onChange={(e) => handleChange('matricule', e.target.value)} /> },
-    { label: t('N° de Police'), value: form.policeNumber, path: 'policeNumber', edit: <Input {...INPUT_ID} className="h-8 max-md:h-10" value={form.policeNumber} onChange={(e) => handleChange('policeNumber', e.target.value)} /> },
+    { label: t('Matricule'), value: form.matricule, path: 'matricule', kind: 'plate', required: !String(form.vehicule?.immatriculation ?? '').trim(), edit: <Input {...INPUT_PLATE} className="h-8 max-md:h-9 t-mono" value={form.matricule} onChange={(e) => handleChange('matricule', e.target.value)} /> },
+    { label: t('N° de Police'), value: form.policeNumber, path: 'policeNumber', edit: <Input {...INPUT_ID} className="h-8 max-md:h-9" value={form.policeNumber} onChange={(e) => handleChange('policeNumber', e.target.value)} /> },
     // Sinistre / requête are dates the gestionnaire COPIES off a paper mission
     // — often months old. §2.3: typed masked field on touch, never a calendar.
-    { label: t('Date Sinistre'), value: formatDateDisplay(form.dateSinistre), path: 'dateSinistre', required: true, edit: <DatePicker horizon="far" label={t('Date Sinistre')} className="h-8 max-md:h-10" value={form.dateSinistre} onChange={(d) => handleChange('dateSinistre', d)} /> },
-    { label: t('Date Requête'), value: formatDateDisplay(form.dateRequete), path: 'dateRequete', required: true, edit: <DatePicker horizon="far" label={t('Date Requête')} className="h-8 max-md:h-10" value={form.dateRequete} onChange={(d) => handleChange('dateRequete', d)} /> },
+    { label: t('Date Sinistre'), value: formatDateDisplay(form.dateSinistre), path: 'dateSinistre', required: true, edit: <DatePicker horizon="far" label={t('Date Sinistre')} className="h-8 max-md:h-9" value={form.dateSinistre} onChange={(d) => handleChange('dateSinistre', d)} /> },
+    { label: t('Date Requête'), value: formatDateDisplay(form.dateRequete), path: 'dateRequete', required: true, edit: <DatePicker horizon="far" label={t('Date Requête')} className="h-8 max-md:h-9" value={form.dateRequete} onChange={(d) => handleChange('dateRequete', d)} /> },
     // The firm's role sits with the dossier identity (it fills the third
     // slot of the last row at no height cost) and drives the Experts rows.
     {
       label: t('Rôle du dossier'), value: EXPERT_ROLE_LABELS[form.expertRank as ExpertRole] ? t(EXPERT_ROLE_LABELS[form.expertRank as ExpertRole]) : '', path: 'expertRank',
       edit: (
         <Select value={form.expertRank} onValueChange={(v) => handleChange('expertRank', v)}>
-          <SelectTrigger className="h-8 max-md:h-10" aria-label={t('Rôle du dossier')}><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
+          <SelectTrigger className="h-8 max-md:h-9" aria-label={t('Rôle du dossier')}><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
           <SelectContent>
             <SelectItem value="1er">{t(EXPERT_ROLE_LABELS['1er'])}</SelectItem>
             <SelectItem value="2eme">{t(EXPERT_ROLE_LABELS['2eme'])}</SelectItem>
@@ -885,64 +885,64 @@ export default function InformationTab({ dossier, dossierRef, dossierId, headerA
   const expertFields = (role: ExpertRole): FieldDef[] => [
     { label: t('Expert'), value: t(EXPERT_ROLE_LABELS[role]) },
     // The expert of the dossier's role is required; the others stay optional.
-    { label: t('Nom complet'), value: form.experts?.[role]?.nom, path: `experts.${role}.nom`, required: role === ((form.expertRank as ExpertRole) || '1er'), edit: <Input {...INPUT_NAME} className="h-8 max-md:h-10" value={form.experts?.[role]?.nom ?? ''} onChange={(e) => handleExpertChange(role, 'nom', e.target.value)} /> },
-    { label: t('Téléphone'), value: form.experts?.[role]?.telephone, path: `experts.${role}.telephone`, kind: 'tel', edit: <Input {...INPUT_TEL} placeholder={BRAND.phonePlaceholder} className="h-8 max-md:h-10" value={form.experts?.[role]?.telephone ?? ''} onChange={(e) => handleExpertChange(role, 'telephone', e.target.value)} /> },
-    { label: t('Email'), value: form.experts?.[role]?.email, path: `experts.${role}.email`, kind: 'email', edit: <Input {...INPUT_EMAIL} className="h-8 max-md:h-10" value={form.experts?.[role]?.email ?? ''} onChange={(e) => handleExpertChange(role, 'email', e.target.value)} /> },
-    { label: t('Compagnie'), value: form.experts?.[role]?.compagnie, path: `experts.${role}.compagnie`, edit: <Input {...INPUT_NAME} className="h-8 max-md:h-10" value={form.experts?.[role]?.compagnie ?? ''} onChange={(e) => handleExpertChange(role, 'compagnie', e.target.value)} /> },
+    { label: t('Nom complet'), value: form.experts?.[role]?.nom, path: `experts.${role}.nom`, required: role === ((form.expertRank as ExpertRole) || '1er'), edit: <Input {...INPUT_NAME} className="h-8 max-md:h-9" value={form.experts?.[role]?.nom ?? ''} onChange={(e) => handleExpertChange(role, 'nom', e.target.value)} /> },
+    { label: t('Téléphone'), value: form.experts?.[role]?.telephone, path: `experts.${role}.telephone`, kind: 'tel', edit: <Input {...INPUT_TEL} placeholder={BRAND.phonePlaceholder} className="h-8 max-md:h-9" value={form.experts?.[role]?.telephone ?? ''} onChange={(e) => handleExpertChange(role, 'telephone', e.target.value)} /> },
+    { label: t('Email'), value: form.experts?.[role]?.email, path: `experts.${role}.email`, kind: 'email', edit: <Input {...INPUT_EMAIL} className="h-8 max-md:h-9" value={form.experts?.[role]?.email ?? ''} onChange={(e) => handleExpertChange(role, 'email', e.target.value)} /> },
+    { label: t('Compagnie'), value: form.experts?.[role]?.compagnie, path: `experts.${role}.compagnie`, edit: <Input {...INPUT_NAME} className="h-8 max-md:h-9" value={form.experts?.[role]?.compagnie ?? ''} onChange={(e) => handleExpertChange(role, 'compagnie', e.target.value)} /> },
   ];
 
   const assureFields: FieldDef[] = [
-    { label: t('Nom complet'), value: form.assure.nom, path: 'assure.nom', kind: 'name', required: true, edit: <Input {...INPUT_NAME} className="h-8 max-md:h-10" value={form.assure.nom} onChange={(e) => handleNestedChange('assure', 'nom', e.target.value)} /> },
-    { label: t('Téléphone'), value: form.assure.telephone, path: 'assure.telephone', kind: 'tel', edit: <Input {...INPUT_TEL} placeholder={BRAND.phonePlaceholder} className="h-8 max-md:h-10" value={form.assure.telephone} onChange={(e) => handleNestedChange('assure', 'telephone', e.target.value)} /> },
-    { label: 'WhatsApp', value: form.assure.whatsapp, path: 'assure.whatsapp', kind: 'tel', edit: <Input {...INPUT_TEL} placeholder={BRAND.phonePlaceholder} className="h-8 max-md:h-10" value={form.assure.whatsapp} onChange={(e) => handleNestedChange('assure', 'whatsapp', e.target.value)} /> },
-    { label: t('Téléphone 2'), value: form.assure.telephone2, path: 'assure.telephone2', kind: 'tel', edit: <Input {...INPUT_TEL} placeholder={BRAND.phonePlaceholder} className="h-8 max-md:h-10" value={form.assure.telephone2} onChange={(e) => handleNestedChange('assure', 'telephone2', e.target.value)} /> },
-    { label: t('Email'), value: form.assure.email, path: 'assure.email', kind: 'email', edit: <Input {...INPUT_EMAIL} className="h-8 max-md:h-10" value={form.assure.email} onChange={(e) => handleNestedChange('assure', 'email', e.target.value)} /> },
-    { label: t('Adresse'), value: form.assure.adresse, path: 'assure.adresse', kind: 'address', edit: <Input {...INPUT_ADDRESS} className="h-8 max-md:h-10" value={form.assure.adresse} onChange={(e) => handleNestedChange('assure', 'adresse', e.target.value)} /> },
-    { label: t('CIN'), value: form.assure.cin, path: 'assure.cin', kind: 'cin', edit: <Input {...INPUT_ID} className="h-8 max-md:h-10" value={form.assure.cin} onChange={(e) => handleNestedChange('assure', 'cin', e.target.value)} /> },
+    { label: t('Nom complet'), value: form.assure.nom, path: 'assure.nom', kind: 'name', required: true, edit: <Input {...INPUT_NAME} className="h-8 max-md:h-9" value={form.assure.nom} onChange={(e) => handleNestedChange('assure', 'nom', e.target.value)} /> },
+    { label: t('Téléphone'), value: form.assure.telephone, path: 'assure.telephone', kind: 'tel', edit: <Input {...INPUT_TEL} placeholder={BRAND.phonePlaceholder} className="h-8 max-md:h-9" value={form.assure.telephone} onChange={(e) => handleNestedChange('assure', 'telephone', e.target.value)} /> },
+    { label: 'WhatsApp', value: form.assure.whatsapp, path: 'assure.whatsapp', kind: 'tel', edit: <Input {...INPUT_TEL} placeholder={BRAND.phonePlaceholder} className="h-8 max-md:h-9" value={form.assure.whatsapp} onChange={(e) => handleNestedChange('assure', 'whatsapp', e.target.value)} /> },
+    { label: t('Téléphone 2'), value: form.assure.telephone2, path: 'assure.telephone2', kind: 'tel', edit: <Input {...INPUT_TEL} placeholder={BRAND.phonePlaceholder} className="h-8 max-md:h-9" value={form.assure.telephone2} onChange={(e) => handleNestedChange('assure', 'telephone2', e.target.value)} /> },
+    { label: t('Email'), value: form.assure.email, path: 'assure.email', kind: 'email', edit: <Input {...INPUT_EMAIL} className="h-8 max-md:h-9" value={form.assure.email} onChange={(e) => handleNestedChange('assure', 'email', e.target.value)} /> },
+    { label: t('Adresse'), value: form.assure.adresse, path: 'assure.adresse', kind: 'address', edit: <Input {...INPUT_ADDRESS} className="h-8 max-md:h-9" value={form.assure.adresse} onChange={(e) => handleNestedChange('assure', 'adresse', e.target.value)} /> },
+    { label: t('CIN'), value: form.assure.cin, path: 'assure.cin', kind: 'cin', edit: <Input {...INPUT_ID} className="h-8 max-md:h-9" value={form.assure.cin} onChange={(e) => handleNestedChange('assure', 'cin', e.target.value)} /> },
   ];
 
   const vehiculeFields: FieldDef[] = [
-    { label: t('Marque'), value: form.vehicule.marque, path: 'vehicule.marque', required: true, edit: <Input {...INPUT_TEXT} autoCapitalize="words" className="h-8 max-md:h-10" value={form.vehicule.marque} onChange={(e) => handleNestedChange('vehicule', 'marque', e.target.value)} /> },
-    { label: t('Modèle'), value: form.vehicule.modele, path: 'vehicule.modele', edit: <Input {...INPUT_TEXT} autoCapitalize="words" className="h-8 max-md:h-10" value={form.vehicule.modele} onChange={(e) => handleNestedChange('vehicule', 'modele', e.target.value)} /> },
-    { label: t('Immatriculation'), value: form.vehicule.immatriculation, path: 'vehicule.immatriculation', kind: 'plate', edit: <Input {...INPUT_PLATE} className="h-8 max-md:h-10 t-mono" value={form.vehicule.immatriculation} onChange={(e) => handleNestedChange('vehicule', 'immatriculation', e.target.value)} /> },
-    { label: t('Numéro de série'), value: form.vehicule.serie, path: 'vehicule.serie', edit: <Input {...INPUT_ID} className="h-8 max-md:h-10" value={form.vehicule.serie} onChange={(e) => handleNestedChange('vehicule', 'serie', e.target.value)} /> },
-    { label: t('Énergie'), value: form.vehicule.energie, path: 'vehicule.energie', edit: <Input {...INPUT_TEXT} className="h-8 max-md:h-10" value={form.vehicule.energie} onChange={(e) => handleNestedChange('vehicule', 'energie', e.target.value)} /> },
-    { label: t('Puissance fiscale'), value: form.vehicule.puissance, path: 'vehicule.puissance', kind: 'numeric', edit: <Input {...INPUT_NUMERIC} className="h-8 max-md:h-10" value={form.vehicule.puissance} onChange={(e) => handleNestedChange('vehicule', 'puissance', e.target.value)} /> },
-    { label: t('Mise en circ. (Date)'), value: formatDateDisplay(form.vehicule.mec), path: 'vehicule.mec', edit: <DatePicker horizon="far" label={t('Mise en circ. (Date)')} className="h-8 max-md:h-10" value={form.vehicule.mec} onChange={(d) => handleNestedChange('vehicule', 'mec', d)} /> },
-    { label: t('Kilométrage'), value: form.vehicule.km, path: 'vehicule.km', kind: 'numeric', edit: <Input {...INPUT_NUMERIC} className="h-8 max-md:h-10" value={form.vehicule.km} onChange={(e) => handleNestedChange('vehicule', 'km', e.target.value)} /> },
-    { label: t('Immatriculation antérieure'), value: form.vehicule.immatriculationAnterieur, path: 'vehicule.immatriculationAnterieur', kind: 'plate', edit: <Input {...INPUT_PLATE} className="h-8 max-md:h-10 t-mono" value={form.vehicule.immatriculationAnterieur} onChange={(e) => handleNestedChange('vehicule', 'immatriculationAnterieur', e.target.value)} /> },
+    { label: t('Marque'), value: form.vehicule.marque, path: 'vehicule.marque', required: true, edit: <Input {...INPUT_TEXT} autoCapitalize="words" className="h-8 max-md:h-9" value={form.vehicule.marque} onChange={(e) => handleNestedChange('vehicule', 'marque', e.target.value)} /> },
+    { label: t('Modèle'), value: form.vehicule.modele, path: 'vehicule.modele', edit: <Input {...INPUT_TEXT} autoCapitalize="words" className="h-8 max-md:h-9" value={form.vehicule.modele} onChange={(e) => handleNestedChange('vehicule', 'modele', e.target.value)} /> },
+    { label: t('Immatriculation'), value: form.vehicule.immatriculation, path: 'vehicule.immatriculation', kind: 'plate', edit: <Input {...INPUT_PLATE} className="h-8 max-md:h-9 t-mono" value={form.vehicule.immatriculation} onChange={(e) => handleNestedChange('vehicule', 'immatriculation', e.target.value)} /> },
+    { label: t('Numéro de série'), value: form.vehicule.serie, path: 'vehicule.serie', edit: <Input {...INPUT_ID} className="h-8 max-md:h-9" value={form.vehicule.serie} onChange={(e) => handleNestedChange('vehicule', 'serie', e.target.value)} /> },
+    { label: t('Énergie'), value: form.vehicule.energie, path: 'vehicule.energie', edit: <Input {...INPUT_TEXT} className="h-8 max-md:h-9" value={form.vehicule.energie} onChange={(e) => handleNestedChange('vehicule', 'energie', e.target.value)} /> },
+    { label: t('Puissance fiscale'), value: form.vehicule.puissance, path: 'vehicule.puissance', kind: 'numeric', edit: <Input {...INPUT_NUMERIC} className="h-8 max-md:h-9" value={form.vehicule.puissance} onChange={(e) => handleNestedChange('vehicule', 'puissance', e.target.value)} /> },
+    { label: t('Mise en circ. (Date)'), value: formatDateDisplay(form.vehicule.mec), path: 'vehicule.mec', edit: <DatePicker horizon="far" label={t('Mise en circ. (Date)')} className="h-8 max-md:h-9" value={form.vehicule.mec} onChange={(d) => handleNestedChange('vehicule', 'mec', d)} /> },
+    { label: t('Kilométrage'), value: form.vehicule.km, path: 'vehicule.km', kind: 'numeric', edit: <Input {...INPUT_NUMERIC} className="h-8 max-md:h-9" value={form.vehicule.km} onChange={(e) => handleNestedChange('vehicule', 'km', e.target.value)} /> },
+    { label: t('Immatriculation antérieure'), value: form.vehicule.immatriculationAnterieur, path: 'vehicule.immatriculationAnterieur', kind: 'plate', edit: <Input {...INPUT_PLATE} className="h-8 max-md:h-9 t-mono" value={form.vehicule.immatriculationAnterieur} onChange={(e) => handleNestedChange('vehicule', 'immatriculationAnterieur', e.target.value)} /> },
   ];
 
   const intermediaireFields: FieldDef[] = [
-    { label: t('Nom / Raison sociale'), value: form.intermediaireNom, path: 'intermediaireNom', kind: 'name', pair: true, edit: <Input {...INPUT_NAME} className="h-8 max-md:h-10" value={form.intermediaireNom} onChange={(e) => handleChange('intermediaireNom', e.target.value)} /> },
-    { label: t('Prénom'), value: form.intermediairePrenom, path: 'intermediairePrenom', kind: 'name', pair: true, edit: <Input {...INPUT_NAME} className="h-8 max-md:h-10" value={form.intermediairePrenom} onChange={(e) => handleChange('intermediairePrenom', e.target.value)} /> },
-    { label: t('Type'), value: form.intermediaireType, path: 'intermediaireType', edit: <Input {...INPUT_TEXT} className="h-8 max-md:h-10" value={form.intermediaireType} onChange={(e) => handleChange('intermediaireType', e.target.value)} /> },
-    { label: t('Code Intermédiaire'), value: form.intermediaireCode, path: 'intermediaireCode', edit: <Input {...INPUT_ID} className="h-8 max-md:h-10" value={form.intermediaireCode} onChange={(e) => handleChange('intermediaireCode', e.target.value)} /> },
+    { label: t('Nom / Raison sociale'), value: form.intermediaireNom, path: 'intermediaireNom', kind: 'name', pair: true, edit: <Input {...INPUT_NAME} className="h-8 max-md:h-9" value={form.intermediaireNom} onChange={(e) => handleChange('intermediaireNom', e.target.value)} /> },
+    { label: t('Prénom'), value: form.intermediairePrenom, path: 'intermediairePrenom', kind: 'name', pair: true, edit: <Input {...INPUT_NAME} className="h-8 max-md:h-9" value={form.intermediairePrenom} onChange={(e) => handleChange('intermediairePrenom', e.target.value)} /> },
+    { label: t('Type'), value: form.intermediaireType, path: 'intermediaireType', edit: <Input {...INPUT_TEXT} className="h-8 max-md:h-9" value={form.intermediaireType} onChange={(e) => handleChange('intermediaireType', e.target.value)} /> },
+    { label: t('Code Intermédiaire'), value: form.intermediaireCode, path: 'intermediaireCode', edit: <Input {...INPUT_ID} className="h-8 max-md:h-9" value={form.intermediaireCode} onChange={(e) => handleChange('intermediaireCode', e.target.value)} /> },
     { label: t('Compagnie'), value: form.intermediaireCompagnie, path: 'intermediaireCompagnie', edit: (
       <Select value={form.intermediaireCompagnie} onValueChange={(v) => handleChange('intermediaireCompagnie', v)}>
-        <SelectTrigger className="h-8 max-md:h-10" aria-label={t('Compagnie')}><SelectValue placeholder={t('Sélectionner')} /></SelectTrigger>
+        <SelectTrigger className="h-8 max-md:h-9" aria-label={t('Compagnie')}><SelectValue placeholder={t('Sélectionner')} /></SelectTrigger>
         <SelectContent>{dbCompagnies.map((c: any) => <SelectItem key={c.id} value={c.label}>{c.label}</SelectItem>)}</SelectContent>
       </Select>
     ) },
-    { label: t('Téléphone'), value: form.intermediaireTelephone, path: 'intermediaireTelephone', kind: 'tel', edit: <Input {...INPUT_TEL} placeholder={BRAND.phonePlaceholder} className="h-8 max-md:h-10" value={form.intermediaireTelephone} onChange={(e) => handleChange('intermediaireTelephone', e.target.value)} /> },
-    { label: t('Email'), value: form.intermediaireEmail, path: 'intermediaireEmail', kind: 'email', edit: <Input {...INPUT_EMAIL} className="h-8 max-md:h-10" value={form.intermediaireEmail} onChange={(e) => handleChange('intermediaireEmail', e.target.value)} /> },
-    { label: t('Adresse'), value: form.intermediaireAdresse, path: 'intermediaireAdresse', kind: 'address', edit: <Input {...INPUT_ADDRESS} className="h-8 max-md:h-10" value={form.intermediaireAdresse} onChange={(e) => handleChange('intermediaireAdresse', e.target.value)} /> },
+    { label: t('Téléphone'), value: form.intermediaireTelephone, path: 'intermediaireTelephone', kind: 'tel', edit: <Input {...INPUT_TEL} placeholder={BRAND.phonePlaceholder} className="h-8 max-md:h-9" value={form.intermediaireTelephone} onChange={(e) => handleChange('intermediaireTelephone', e.target.value)} /> },
+    { label: t('Email'), value: form.intermediaireEmail, path: 'intermediaireEmail', kind: 'email', edit: <Input {...INPUT_EMAIL} className="h-8 max-md:h-9" value={form.intermediaireEmail} onChange={(e) => handleChange('intermediaireEmail', e.target.value)} /> },
+    { label: t('Adresse'), value: form.intermediaireAdresse, path: 'intermediaireAdresse', kind: 'address', edit: <Input {...INPUT_ADDRESS} className="h-8 max-md:h-9" value={form.intermediaireAdresse} onChange={(e) => handleChange('intermediaireAdresse', e.target.value)} /> },
   ];
 
   const adverseFields: FieldDef[] = [
-    { label: t('Nom'), value: form.adverseNom, path: 'adverseNom', kind: 'name', pair: true, edit: <Input {...INPUT_NAME} className="h-8 max-md:h-10" value={form.adverseNom} onChange={(e) => handleChange('adverseNom', e.target.value)} /> },
-    { label: t('Prénom'), value: form.adversePrenom, path: 'adversePrenom', kind: 'name', pair: true, edit: <Input {...INPUT_NAME} className="h-8 max-md:h-10" value={form.adversePrenom} onChange={(e) => handleChange('adversePrenom', e.target.value)} /> },
-    { label: t('Téléphone'), value: form.adverseTelephone, path: 'adverseTelephone', kind: 'tel', edit: <Input {...INPUT_TEL} placeholder={BRAND.phonePlaceholder} className="h-8 max-md:h-10" value={form.adverseTelephone} onChange={(e) => handleChange('adverseTelephone', e.target.value)} /> },
-    { label: t('Email'), value: form.adverseEmail, path: 'adverseEmail', kind: 'email', edit: <Input {...INPUT_EMAIL} className="h-8 max-md:h-10" value={form.adverseEmail} onChange={(e) => handleChange('adverseEmail', e.target.value)} /> },
-    { label: t('Adresse'), value: form.adverseAdresse, path: 'adverseAdresse', kind: 'address', edit: <Input {...INPUT_ADDRESS} className="h-8 max-md:h-10" value={form.adverseAdresse} onChange={(e) => handleChange('adverseAdresse', e.target.value)} /> },
+    { label: t('Nom'), value: form.adverseNom, path: 'adverseNom', kind: 'name', pair: true, edit: <Input {...INPUT_NAME} className="h-8 max-md:h-9" value={form.adverseNom} onChange={(e) => handleChange('adverseNom', e.target.value)} /> },
+    { label: t('Prénom'), value: form.adversePrenom, path: 'adversePrenom', kind: 'name', pair: true, edit: <Input {...INPUT_NAME} className="h-8 max-md:h-9" value={form.adversePrenom} onChange={(e) => handleChange('adversePrenom', e.target.value)} /> },
+    { label: t('Téléphone'), value: form.adverseTelephone, path: 'adverseTelephone', kind: 'tel', edit: <Input {...INPUT_TEL} placeholder={BRAND.phonePlaceholder} className="h-8 max-md:h-9" value={form.adverseTelephone} onChange={(e) => handleChange('adverseTelephone', e.target.value)} /> },
+    { label: t('Email'), value: form.adverseEmail, path: 'adverseEmail', kind: 'email', edit: <Input {...INPUT_EMAIL} className="h-8 max-md:h-9" value={form.adverseEmail} onChange={(e) => handleChange('adverseEmail', e.target.value)} /> },
+    { label: t('Adresse'), value: form.adverseAdresse, path: 'adverseAdresse', kind: 'address', edit: <Input {...INPUT_ADDRESS} className="h-8 max-md:h-9" value={form.adverseAdresse} onChange={(e) => handleChange('adverseAdresse', e.target.value)} /> },
     { label: t('Compagnie'), value: form.adverseCompagnie, path: 'adverseCompagnie', edit: (
       <Select value={form.adverseCompagnie} onValueChange={(v) => handleChange('adverseCompagnie', v)}>
-        <SelectTrigger className="h-8 max-md:h-10" aria-label={t('Compagnie')}><SelectValue placeholder={t('Sélectionner')} /></SelectTrigger>
+        <SelectTrigger className="h-8 max-md:h-9" aria-label={t('Compagnie')}><SelectValue placeholder={t('Sélectionner')} /></SelectTrigger>
         <SelectContent>{dbCompagnies.map((c: any) => <SelectItem key={c.id} value={c.label}>{c.label}</SelectItem>)}</SelectContent>
       </Select>
     ) },
-    { label: t('Matricule'), value: form.adverseMatricule, path: 'adverseMatricule', kind: 'plate', edit: <Input {...INPUT_PLATE} className="h-8 max-md:h-10 t-mono" value={form.adverseMatricule} onChange={(e) => handleChange('adverseMatricule', e.target.value)} /> },
-    { label: t('N° Permis'), value: form.adversePermis, path: 'adversePermis', edit: <Input {...INPUT_ID} className="h-8 max-md:h-10" value={form.adversePermis} onChange={(e) => handleChange('adversePermis', e.target.value)} /> },
+    { label: t('Matricule'), value: form.adverseMatricule, path: 'adverseMatricule', kind: 'plate', edit: <Input {...INPUT_PLATE} className="h-8 max-md:h-9 t-mono" value={form.adverseMatricule} onChange={(e) => handleChange('adverseMatricule', e.target.value)} /> },
+    { label: t('N° Permis'), value: form.adversePermis, path: 'adversePermis', edit: <Input {...INPUT_ID} className="h-8 max-md:h-9" value={form.adversePermis} onChange={(e) => handleChange('adversePermis', e.target.value)} /> },
   ];
 
   const expertRoles = visibleExpertRoles((form.expertRank as ExpertRole) || '1er');
@@ -1072,10 +1072,10 @@ export default function InformationTab({ dossier, dossierRef, dossierId, headerA
             </span>
           </div>
           <div className="flex gap-2">
-            <Button size="sm" className="h-7 text-xs max-md:h-10 max-md:text-[14px]" onClick={handleRestoreDraft}>
+            <Button size="sm" className="h-7 text-xs max-md:h-9 max-md:text-[14px]" onClick={handleRestoreDraft}>
               {t('Restaurer')}
             </Button>
-            <Button size="sm" variant="ghost" className="h-7 text-xs text-status-warning-fg hover:text-status-warning-fg max-md:h-10 max-md:text-[14px]" onClick={clearDraft}>
+            <Button size="sm" variant="ghost" className="h-7 text-xs text-status-warning-fg hover:text-status-warning-fg max-md:h-9 max-md:text-[14px]" onClick={clearDraft}>
               {t('Ignorer')}
             </Button>
           </div>

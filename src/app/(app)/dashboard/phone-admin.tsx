@@ -201,9 +201,9 @@ function PhoneDirection({ dossiers, chiffrages, missions, workflowLogs, users, s
         loading={loading}
       >
         {pie.slices.length > 0 && (
-          <li className="flex flex-col items-center gap-4 border-t border-hairline px-3.5 py-4">
+          <li className="flex items-center gap-3 border-t border-hairline px-3 py-3">
             <Viz
-              className="m-0"
+              className="m-0 shrink-0"
               label={t('Part de chaque étape dans la durée médiane totale')}
               table={
                 <VizTable
@@ -213,7 +213,7 @@ function PhoneDirection({ dossiers, chiffrages, missions, workflowLogs, users, s
                 />
               }
             >
-              <svg viewBox="0 0 200 200" className="block h-[176px] w-[176px]" aria-hidden>
+              <svg viewBox="0 0 200 200" className="block h-[112px] w-[112px]" aria-hidden>
                 {pie.slices.length === 1 ? (
                   <circle cx="100" cy="100" r="92" fill={pie.slices[0].color} />
                 ) : (
@@ -221,9 +221,9 @@ function PhoneDirection({ dossiers, chiffrages, missions, workflowLogs, users, s
                 )}
               </svg>
             </Viz>
-            <ul className="w-full space-y-2">
+            <ul className="min-w-0 flex-1 space-y-1.5">
               {pie.slices.map((s) => (
-                <li key={s.key} className="grid grid-cols-[auto_1fr_auto] items-center gap-x-2.5 text-[13px]">
+                <li key={s.key} className="grid grid-cols-[auto_1fr_auto] items-center gap-x-2 text-[13px]">
                   <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: s.color }} aria-hidden />
                   <span className="min-w-0 truncate text-ink-2">{t(s.label)}</span>
                   <span className="whitespace-nowrap tabular-nums">

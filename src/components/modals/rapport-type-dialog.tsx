@@ -114,7 +114,7 @@ export function RapportTypeDialog({
           >
             {t('Annuler')}
           </Button>
-          <Button onClick={handleConfirm} disabled={isGenerating} className="gap-2 max-md:h-10 max-md:text-[15px] max-md:font-semibold">
+          <Button onClick={handleConfirm} disabled={isGenerating} className="gap-2 max-md:h-9 max-md:text-[15px] max-md:font-semibold">
             {isGenerating ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (

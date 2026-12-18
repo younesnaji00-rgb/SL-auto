@@ -77,7 +77,7 @@ const CommandInput = React.forwardRef<
       ref={ref}
       className={cn(
         // 16 px below md: anything smaller makes iOS Safari zoom the page.
-        "flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 max-md:h-10 max-md:text-[16px]",
+        "flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 max-md:h-9 max-md:text-[16px]",
         className
       )}
       {...props}

@@ -46,7 +46,7 @@ export function SitesPicker({
           <label
             key={area}
             className={cn(
-              'flex h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm transition-colors max-md:h-10',
+              'flex h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm transition-colors max-md:h-9',
               on ? 'border-primary/50 bg-accent text-ink' : 'border-input bg-card text-ink-2 hover:bg-surface-2',
             )}
           >

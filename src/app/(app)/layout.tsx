@@ -158,7 +158,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
             className={cn(
               fullWidth
                 ? 'w-full'
-                : cn('mx-auto p-4 md:p-6 lg:p-8', uncapped ? 'max-w-none' : 'max-w-[1600px]'),
+                : cn('mx-auto p-3 md:p-5 lg:px-6 lg:py-5', uncapped ? 'max-w-none' : 'max-w-[1600px]'),
             )}
           >
             {children}

@@ -388,7 +388,7 @@ export default function CommentairesTab({ dossierId }: CommentairesTabProps) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-ink-3 hover:text-ink max-md:h-10 max-md:w-11"
+                        className="h-8 w-8 text-ink-3 hover:text-ink max-md:h-9 max-md:w-11"
                         onClick={() => handleStartEdit(comment)}
                         aria-label={t('Modifier le commentaire')}
                       >
@@ -399,7 +399,7 @@ export default function CommentairesTab({ dossierId }: CommentairesTabProps) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-ink-3 hover:text-destructive max-md:h-10 max-md:w-11"
+                        className="h-8 w-8 text-ink-3 hover:text-destructive max-md:h-9 max-md:w-11"
                         onClick={() => handleDeleteComment(comment.id, comment.pieceJointe?.storagePath || comment.attachments?.[0]?.storagePath)}
                         disabled={deletingId === comment.id}
                         aria-label={t('Supprimer le commentaire')}

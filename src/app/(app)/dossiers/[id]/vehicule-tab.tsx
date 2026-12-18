@@ -91,7 +91,7 @@ export default function VehiculeTab({ dossier, dossierRef }: { dossier: any; dos
                     <div className="space-y-2"><Label>{t('Kilométrage')}</Label><Input {...INPUT_NUMERIC} value={values.km} onChange={e => handleChange('km', e.target.value)} /></div>
                 </div>
                 <div className="flex justify-end max-md:block">
-                    <Button onClick={handleSave} loading={isSaving} className="max-md:h-10 max-md:w-full max-md:text-[15px] max-md:font-semibold">
+                    <Button onClick={handleSave} loading={isSaving} className="max-md:h-9 max-md:w-full max-md:text-[15px] max-md:font-semibold">
                         {!isSaving && <Save className="mr-2 h-4 w-4" />}
                         {isSaving ? t('Enregistrement...') : t('Sauvegarder')}
                     </Button>

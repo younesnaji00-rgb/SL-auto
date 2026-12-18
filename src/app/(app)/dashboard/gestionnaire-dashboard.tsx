@@ -156,13 +156,13 @@ export function GestionnaireDashboard({ dossiers, chiffrages = [], sla, rappelsR
         <StatTile label={t('En cours')} value={tiles.enCours} loading={loading} href="/dossiers">
           {/* The one tile that decomposes itself: the same 24 dossiers, split
               into the three lists below it, so the page reads as one whole. */}
-          <div className="mt-3">
+          <div className="mt-2">
             <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-surface-3">
               <span className="bg-chart-1" style={{ width: `${share(view.aTraiter.length, tiles.enCours)}%` }} />
               <span className="bg-primary" style={{ width: `${share(attente, tiles.enCours)}%` }} />
               <span className="bg-ink/30" style={{ width: `${share(view.sansMouvement.length, tiles.enCours)}%` }} />
             </div>
-            <p className="t-caption mt-2 tabular-nums">
+            <p className="t-caption mt-1.5 tabular-nums">
               {view.aTraiter.length} {t('à traiter')} · {attente} {t('en attente')} · {view.sansMouvement.length}{' '}
               {t('sans mvt')}
             </p>
@@ -181,7 +181,7 @@ export function GestionnaireDashboard({ dossiers, chiffrages = [], sla, rappelsR
           href={lateHref}
           title={`${t('Dossiers à traiter depuis')} ${LATE_AFTER_DAYS} ${t('jours ou plus — la même règle que la liste Dossiers')}`}
         >
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {view.lateDossiers.slice(0, 2).map((d) => (
               <span
                 key={d.id}
@@ -203,7 +203,7 @@ export function GestionnaireDashboard({ dossiers, chiffrages = [], sla, rappelsR
 
         {!viewAs && (
           <StatTile label={t('Rappels non lus')} value={tiles.rappelsNonLus} loading={loading} href="/mes-rappels">
-            <p className="t-caption mt-3 truncate tabular-nums">
+            <p className="t-caption mt-1.5 truncate tabular-nums">
               {tiles.rappelOldest
                 ? `${tiles.rappelOldest.senderNom || '—'} · ${tiles.rappelOldest.dossierRef || ''}`
                 : t('rien en attente de lecture')}
@@ -212,7 +212,7 @@ export function GestionnaireDashboard({ dossiers, chiffrages = [], sla, rappelsR
         )}
 
         <StatTile label={`${t('Terminés')} · 7 j`} value={tiles.termines7} loading={loading}>
-          <div className="t-caption mt-3 flex flex-wrap items-center gap-x-1.5">
+          <div className="t-caption mt-1.5 flex flex-wrap items-center gap-x-1.5">
             <Delta cur={tiles.termines7} prev={tiles.termines7Prev} suffix={t('vs 7 j préc.')} />
           </div>
           <p className="t-caption mt-0.5">
@@ -239,7 +239,7 @@ export function GestionnaireDashboard({ dossiers, chiffrages = [], sla, rappelsR
                 data={etapeData}
                 label={t('Dossiers ouverts par prochaine étape')}
                 caption={t('Mes dossiers par étape')}
-                size={196}
+                size={160}
               />
               <SliceLegend slices={etapeSlices} className="w-full min-w-0 flex-1 space-y-2" />
             </div>

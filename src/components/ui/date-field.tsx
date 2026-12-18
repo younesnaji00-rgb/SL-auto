@@ -295,7 +295,7 @@ export function DateField({
         className={cn(
           // Same field anatomy as Input, plus room for the trailing button.
           'flex h-10 w-full rounded-md border border-input bg-card px-3 py-2 pr-12 text-base tabular-nums text-ink shadow-none ring-offset-background placeholder:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
-          'max-md:h-10',
+          'max-md:h-9',
           error && 'border-destructive focus-visible:ring-destructive',
         )}
       />

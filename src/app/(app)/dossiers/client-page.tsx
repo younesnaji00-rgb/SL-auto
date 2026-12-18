@@ -1053,12 +1053,7 @@ export default function DossiersClientPage() {
         return (
           <TableCell key={key} className="tabular-nums" title={relativeDate((d as any).createdAt)}>
             {late ? (
-              <>
-                <Badge variant="danger">{t('En retard')}</Badge>
-                <span className="mt-1 block whitespace-nowrap text-[12px] text-ink-3">
-                  {age} {t('j')}
-                </span>
-              </>
+              <Badge variant="danger" className="whitespace-nowrap">{t('En retard')} · {age} {t('j')}</Badge>
             ) : (
               <span className="whitespace-nowrap text-ink-2">{age} {t('j')}</span>
             )}

@@ -91,7 +91,7 @@ const ToastAction = React.forwardRef<
     className={cn(
       // 44 px tall on a phone (D §5: the action is the whole point of an undo
       // toast and it has ~8 s to be hit with a thumb).
-      "inline-flex h-8 max-md:h-10 max-md:px-4 max-md:text-[15px] shrink-0 items-center justify-center rounded-md bg-card px-3 text-[13px] font-medium text-ink shadow-rim ring-offset-background transition-colors hover:bg-surface-2 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 group-[.destructive]:text-status-danger-fg group-[.destructive]:hover:bg-status-danger-fg group-[.destructive]:hover:text-status-danger-bg group-[.destructive]:focus:ring-status-danger-fg",
+      "inline-flex h-8 max-md:h-9 max-md:px-4 max-md:text-[15px] shrink-0 items-center justify-center rounded-md bg-card px-3 text-[13px] font-medium text-ink shadow-rim ring-offset-background transition-colors hover:bg-surface-2 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 group-[.destructive]:text-status-danger-fg group-[.destructive]:hover:bg-status-danger-fg group-[.destructive]:hover:text-status-danger-bg group-[.destructive]:focus:ring-status-danger-fg",
       className
     )}
     {...props}

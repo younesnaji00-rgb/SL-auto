@@ -136,7 +136,7 @@ const TableHead = React.forwardRef<
       // (render-verified 2026-09-04: at 12 px/500 they do). Form labels,
       // tile labels and definition keys keep `t-label` in sentence case —
       // this rule lives on the table head, never on the type role.
-      "t-label sticky top-0 z-[1] h-11 whitespace-nowrap bg-card px-3 text-left align-middle text-[11px] font-normal uppercase tracking-[0.08em] tabular-nums [&:has([role=checkbox])]:pr-0",
+      "t-label sticky top-0 z-[1] h-9 whitespace-nowrap bg-card px-3 text-left align-middle text-[11px] font-normal uppercase tracking-[0.08em] tabular-nums [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}
@@ -150,7 +150,7 @@ const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("h-11 whitespace-nowrap px-3 py-2 align-middle text-ink tabular-nums [&:has([role=checkbox])]:pr-0", className)}
+    className={cn("h-10 whitespace-nowrap px-3 py-1.5 align-middle text-ink tabular-nums [&:has([role=checkbox])]:pr-0", className)}
     {...props}
   />
 ))

@@ -90,7 +90,7 @@ export default function PartieAdverseTab({ dossier, dossierRef }: { dossier: any
         <Input
           {...attrs}
           aria-label={label}
-          className="h-9 max-md:h-10"
+          className="h-9 max-md:h-9"
           value={form[field]}
           onChange={(e) => setForm(f => ({ ...f, [field]: e.target.value }))}
         />

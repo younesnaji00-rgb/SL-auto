@@ -117,7 +117,7 @@ export function PageHeader({
   return (
     // Title = t-display (28/600 Outfit), subtitle = t-caption; the page's
     // `space-y-6` wrapper provides the 24 px below the header.
-    <header className={cn('flex flex-col gap-3', className)} data-page-header>
+    <header className={cn('flex flex-col gap-2.5', className)} data-page-header>
       {/* The title line is desktop/tablet only — on a phone it lives in the bar. */}
       <div className="hidden flex-wrap items-start justify-between gap-x-4 gap-y-2 md:flex">
         <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -146,10 +146,18 @@ export function PageHeader({
                 </span>
               )}
               {meta}
+              {/* Density pass 2026-12-18: the subtitle sits on the title line
+                  (one row less on every page), truncated with the full text
+                  in the tooltip. */}
+              {subtitle && (
+                <p
+                  className="t-caption min-w-0 max-w-[65ch] flex-1 basis-48 truncate"
+                  title={typeof subtitle === 'string' ? subtitle : undefined}
+                >
+                  {subtitle}
+                </p>
+              )}
             </div>
-            {subtitle && (
-              <p className="t-caption mt-1 max-w-[65ch]">{subtitle}</p>
-            )}
           </div>
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">{actions}</div>}

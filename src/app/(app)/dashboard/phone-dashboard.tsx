@@ -168,9 +168,9 @@ export function PhoneGestionnaireDashboard({ dossiers, chiffrages = [], sla, rap
         dataTour="dash-etapes"
       >
         {etapeSlices.length > 0 && (
-          <li className="flex flex-col items-center gap-4 border-t border-hairline px-3.5 py-4">
-            <Pie data={etapeData} label={t('Dossiers ouverts par prochaine étape')} caption={t('Mes dossiers par étape')} size={176} />
-            <SliceLegend slices={etapeSlices} className="w-full space-y-2" />
+          <li className="flex items-center gap-3 border-t border-hairline px-3 py-3">
+            <Pie data={etapeData} label={t('Dossiers ouverts par prochaine étape')} caption={t('Mes dossiers par étape')} size={112} />
+            <SliceLegend slices={etapeSlices} className="min-w-0 flex-1 space-y-1.5" />
           </li>
         )}
       </PhoneBlock>

@@ -48,7 +48,7 @@ export const RecordCardList = React.forwardRef<HTMLUListElement, RecordCardListP
       ref={ref}
       aria-label={ariaLabel}
       data-tour={dataTour}
-      className={cn('m-0 flex list-none flex-col gap-2 p-0 [overflow-anchor:auto]', className)}
+      className={cn('m-0 flex list-none flex-col gap-1.5 p-0 [overflow-anchor:auto]', className)}
       {...props}
     >
       {children}
@@ -138,7 +138,7 @@ export const RecordCard = React.forwardRef<HTMLLIElement, RecordCardProps>(
           {id !== undefined && id !== null && (
             <span className="font-mono text-[12px] font-semibold leading-4 tabular-nums text-ink-3">{id}</span>
           )}
-          <span className="text-[15px] font-semibold leading-[1.3] text-ink [text-wrap:pretty]">{title}</span>
+          <span className="text-[14px] font-semibold leading-[1.3] text-ink [text-wrap:pretty]">{title}</span>
           {meta && (
             <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] leading-4 text-ink-3 [&>*]:min-w-0">
               {meta}
@@ -179,7 +179,7 @@ export const RecordCard = React.forwardRef<HTMLLIElement, RecordCardProps>(
           className,
         )}
       >
-        <div className={cn('flex items-start gap-1.5 py-2.5 pl-3.5', expandable ? 'pr-1.5' : 'pr-3.5')}>
+        <div className={cn('flex items-start gap-1.5 py-2 pl-3', expandable ? 'pr-1.5' : 'pr-3')}>
           {header}
           {expandable && (
             <button

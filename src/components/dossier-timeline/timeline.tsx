@@ -89,13 +89,13 @@ function TimelineSection({ step, position, children, collapsed, onToggle, active
       </div>
 
       <div
-        className="paper px-5 py-4"
+        className="paper px-4 py-3"
         // `auto` (not `hidden`): find-in-page, anchor scrolling and
         // `scrollIntoView` still reach a skipped section, which the step
         // navigation depends on.
         style={deferPaint ? { contentVisibility: 'auto', containIntrinsicSize: 'auto 480px' } : undefined}
       >
-        <div className={cn('flex items-center gap-3 transition-[margin] duration-250 ease-standard motion-reduce:transition-none', collapsed ? 'mb-0' : 'mb-4')}>
+        <div className={cn('flex items-center gap-3 transition-[margin] duration-250 ease-standard motion-reduce:transition-none', collapsed ? 'mb-0' : 'mb-2')}>
           <button
             type="button"
             // A blocked step is not openable (QA bug 008): the header still

@@ -317,10 +317,19 @@
     height: 2.25rem;
   }
   [data-table-density="confortable"] td {
-    height: 3.25rem;
+    height: 2.75rem;
   }
   [data-table-density="confortable"] th {
-    height: 3.25rem;
+    height: 2.75rem;
+  }
+  /* Second density pass (owner 2026-12-18: « everything can be compacted
+     even more »): the vertical rhythm between a page's blocks drops one step
+     everywhere inside the app (24 → 16 px, 32 → 20 px). */
+  main .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 1rem;
+  }
+  main .space-y-8 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 1.25rem;
   }
   p {
     text-wrap: pretty;
@@ -364,8 +373,8 @@
     t-mono     refs, plates               13 mono tabular ink
 */
 @layer components {
-  .t-display { @apply font-headline text-[30px] font-bold leading-[1.2] tracking-[-0.02em] text-ink; }
-  .t-title   { @apply font-headline text-xl font-semibold leading-[1.25] tracking-[-0.015em] text-ink; }
+  .t-display { @apply font-headline text-[24px] font-bold leading-[1.2] tracking-[-0.02em] text-ink; }
+  .t-title   { @apply font-headline text-lg font-semibold leading-[1.25] tracking-[-0.015em] text-ink; }
   .t-heading { @apply text-[15px] font-semibold leading-[1.35] text-ink; }
   .t-body    { @apply text-sm leading-[1.5] text-ink; }
   .t-body-sm { @apply text-[13px] leading-[1.45] text-ink; }

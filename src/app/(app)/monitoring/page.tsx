@@ -721,7 +721,7 @@ export default function MonitoringPage() {
               />
             </label>
           </div>
-          <Button variant="outline" size="sm" onClick={resetRange} className="h-10 max-md:h-10 max-md:w-full">
+          <Button variant="outline" size="sm" onClick={resetRange} className="h-9 max-md:h-9 max-md:w-full">
             <RotateCcw className="mr-2 h-4 w-4" />
             {t('Réinitialiser')}
           </Button>
@@ -822,7 +822,7 @@ export default function MonitoringPage() {
             <div className="flex flex-col gap-1">
               <label className="t-label">{t('Rôle')}</label>
               <Select value={roleFilter} onValueChange={setRoleFilter}>
-                <SelectTrigger className="h-10 w-56">
+                <SelectTrigger className="h-9 w-56">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -212,7 +212,7 @@ export default function ModalReclamation({ open, onOpenChange, dossierId }: Moda
             variant="destructive"
             onClick={handleSubmit}
             disabled={isSubmitting || !reclamationText.trim()}
-            className="max-md:h-10 max-md:text-[15px] max-md:font-semibold"
+            className="max-md:h-9 max-md:text-[15px] max-md:font-semibold"
           >
             {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {t('Soumettre')}

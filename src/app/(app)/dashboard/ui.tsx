@@ -73,29 +73,33 @@ export interface StatTileProps {
 
 export function StatTile({ label, value, caption, danger, size = 'headline', href, loading, title, dataTour, className, children }: StatTileProps) {
   const valueClass = cn(
-    'mt-1 font-semibold leading-none',
-    size === 'hero' ? 'text-[48px]' : size === 'detail' ? 'text-2xl' : 'text-[36px]',
+    'font-semibold leading-none tabular-nums',
+    // Density pass 2026-12-18: the figure sits ON the label's line (label
+    // left, figure right) — a 155 px tile becomes a ~70 px one.
+    size === 'hero' ? 'text-[30px]' : size === 'detail' ? 'text-xl' : 'text-[26px]',
     danger ? 'text-status-danger-fg' : 'text-ink',
   );
   const body = (
     <>
-      <p className="t-label">{label}</p>
-      {loading ? <Skeleton className={cn('mt-2 w-16', size === 'detail' ? 'h-7' : 'h-9')} /> : <p className={valueClass}>{value}</p>}
-      {caption && <div className="t-caption mt-2 flex flex-wrap items-center gap-x-1">{caption}</div>}
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="t-label truncate">{label}</p>
+        {loading ? <Skeleton className="h-6 w-12" /> : <p className={valueClass}>{value}</p>}
+      </div>
+      {caption && <div className="t-caption mt-1 flex flex-wrap items-center gap-x-1">{caption}</div>}
       {children}
     </>
   );
   if (href) {
     return (
       <Card className={cn('h-full min-w-0 p-0', className)} title={title} data-tour={dataTour}>
-        <Link href={href} className="block rounded-[inherit] p-4 transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link href={href} className="block rounded-[inherit] px-4 py-3 transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {body}
         </Link>
       </Card>
     );
   }
   return (
-    <Card className={cn('h-full min-w-0 p-4', className)} title={title} data-tour={dataTour}>
+    <Card className={cn('h-full min-w-0 px-4 py-3', className)} title={title} data-tour={dataTour}>
       {body}
     </Card>
   );
@@ -140,7 +144,7 @@ export function Block({ title, count, countDanger, caption, moreHref, moreLabel,
       the header — take the overflow and scroll.
     */
     <Card className={cn('flex h-full min-w-0 flex-col overflow-hidden', className)} data-tour={dataTour}>
-      <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-3 sm:px-5 sm:pt-5">
+      <div className="flex items-start justify-between gap-3 px-4 pb-2 pt-3">
         <div className="min-w-0">
           <h2 className="t-heading flex items-center gap-2">
             <span className="truncate">{title}</span>

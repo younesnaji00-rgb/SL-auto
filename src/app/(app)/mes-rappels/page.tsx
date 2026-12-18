@@ -679,7 +679,7 @@ export default function MesRappelsPage() {
                 <div
                   role="group"
                   aria-label={t('État des rappels')}
-                  className="relative isolate flex h-9 items-center gap-0.5 rounded-md bg-surface-2 p-0.5 max-md:h-10 max-md:w-full md:w-fit"
+                  className="relative isolate flex h-9 items-center gap-0.5 rounded-md bg-surface-2 p-0.5 max-md:h-9 max-md:w-full md:w-fit"
                 >
                   <SlidingThumb className="rounded-md bg-accent shadow-rim" deps={[segment, aTraiter.length]} />
                   <Button

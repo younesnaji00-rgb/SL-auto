@@ -81,7 +81,7 @@ export default function FacturationTab({ dossier, dossierRef }: { dossier: any; 
                     </div>
                 </div>
                 <div className="flex justify-end pt-4 max-md:block">
-                    <Button onClick={handleSave} loading={isSaving} className="max-md:h-10 max-md:w-full max-md:text-[15px] max-md:font-semibold">
+                    <Button onClick={handleSave} loading={isSaving} className="max-md:h-9 max-md:w-full max-md:text-[15px] max-md:font-semibold">
                         {!isSaving && <Save className="mr-2 h-4 w-4" />}
                         {isSaving ? t('Enregistrement...') : t('Sauvegarder')}
                     </Button>

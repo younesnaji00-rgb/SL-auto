@@ -265,7 +265,7 @@ export default function DossierEditModal({ isOpen, onClose, dossierId }: Dossier
                       <Label className="t-label">{t('Compagnie')}</Label>
                     </div>
                     <Select value={formData.compagnie} onValueChange={(v) => setFormData({ ...formData, compagnie: v })}>
-                      <SelectTrigger className="mt-1 h-10 max-md:h-10"><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
+                      <SelectTrigger className="mt-1 h-9 max-md:h-9"><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
                       <SelectContent>{compagnies.map(c => <SelectItem key={c.id} value={c.label}>{t(c.label)}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
@@ -275,7 +275,7 @@ export default function DossierEditModal({ isOpen, onClose, dossierId }: Dossier
                       <OptionsManagerModal collectionName="options_types_dossier" title="Types de dossier" />
                     </div>
                     <Select value={formData.typeDossier} onValueChange={(v) => setFormData({ ...formData, typeDossier: v })}>
-                      <SelectTrigger className="mt-1 h-10 max-md:h-10"><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
+                      <SelectTrigger className="mt-1 h-9 max-md:h-9"><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
                       <SelectContent>{dossierTypes.map(dt => <SelectItem key={dt.id} value={dt.label}>{t(dt.label)}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
@@ -285,7 +285,7 @@ export default function DossierEditModal({ isOpen, onClose, dossierId }: Dossier
                       <OptionsManagerModal collectionName="options_natures" title="Natures" />
                     </div>
                     <Select value={formData.nature} onValueChange={(v) => setFormData({ ...formData, nature: v })}>
-                      <SelectTrigger className="mt-1 h-10 max-md:h-10"><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
+                      <SelectTrigger className="mt-1 h-9 max-md:h-9"><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
                       <SelectContent className="max-h-[min(var(--radix-select-content-available-height,300px),300px)]">{natures.map(n => <SelectItem key={n.id} value={n.label}>{t(n.label)}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
@@ -344,7 +344,7 @@ export default function DossierEditModal({ isOpen, onClose, dossierId }: Dossier
                   <div className="min-w-0">
                     <Label className="t-label">{t('Réparateur')}</Label>
                     <Select value={formData.repairerType} onValueChange={(v) => setFormData({ ...formData, repairerType: v })}>
-                      <SelectTrigger className="mt-1 h-10 max-md:h-10"><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
+                      <SelectTrigger className="mt-1 h-9 max-md:h-9"><SelectValue placeholder={t('Choisir')} /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="Agréé">{t('Agréé')}</SelectItem>
                         <SelectItem value="Normal">{t('Normal')}</SelectItem>
@@ -363,7 +363,7 @@ export default function DossierEditModal({ isOpen, onClose, dossierId }: Dossier
           <Button variant="outline" onClick={onClose} disabled={saving} className="max-md:hidden">
             {t('Annuler')}
           </Button>
-          <Button onClick={handleUpdate} loading={saving} disabled={loading} className="max-md:h-10 max-md:text-[15px] max-md:font-semibold">
+          <Button onClick={handleUpdate} loading={saving} disabled={loading} className="max-md:h-9 max-md:text-[15px] max-md:font-semibold">
             {t('Enregistrer')}
           </Button>
         </DialogFooter>

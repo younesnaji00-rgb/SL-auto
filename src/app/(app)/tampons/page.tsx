@@ -457,14 +457,14 @@ export default function TamponsSettingsPage() {
               variant={queued.length > 0 ? 'tonal' : 'default'}
               onClick={openPicker}
               disabled={isImporting}
-              className={cn('max-md:h-10 max-md:w-full', dragOver && 'ring-2 ring-ring ring-offset-2 ring-offset-background')}
+              className={cn('max-md:h-9 max-md:w-full', dragOver && 'ring-2 ring-ring ring-offset-2 ring-offset-background')}
               {...dropProps}
             >
               <ImageIcon className="h-4 w-4" aria-hidden />
               {t('Choisir des images')}
             </Button>
             {queued.length > 0 && !isImporting && (
-              <Button type="button" onClick={handleBatchImport} className="max-md:h-10 max-md:w-full">
+              <Button type="button" onClick={handleBatchImport} className="max-md:h-9 max-md:w-full">
                 {t('Importer')} {queued.length} {queued.length > 1 ? t('tampons') : t('tampon')}
               </Button>
             )}
@@ -797,7 +797,7 @@ export default function TamponsSettingsPage() {
                         <PopoverTrigger asChild>
                           <Button
                             variant="outline"
-                            className="w-full justify-between font-normal max-md:h-10"
+                            className="w-full justify-between font-normal max-md:h-9"
                             aria-label={`${t('Tampons de')} ${label}`}
                           >
                             <span className="truncate text-left">{triggerLabel}</span>
