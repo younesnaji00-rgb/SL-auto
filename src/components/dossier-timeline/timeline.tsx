@@ -17,6 +17,7 @@ import { useCollapsedSteps } from '@/hooks/use-collapsed-steps';
 import { usePresence } from '@/hooks/use-presence';
 import { DOSSIER_STEP_DEFS, type StepState } from '@/lib/dossier-steps';
 import { GOTO_STEP_EVENT, type GotoStepDetail } from '@/lib/step-navigation';
+import { StepHeaderSlotContext } from './step-header-slot';
 
 export interface TimelineSectionProps {
   step: StepState;
@@ -51,6 +52,8 @@ function TimelineSection({ step, position, children, collapsed, onToggle, active
   // transition runs; left on permanently it becomes the containing block of
   // every `position: sticky` descendant (the compare pane) and pins them.
   const [foldSettled, setFoldSettled] = useState(!collapsed);
+  // Tab strip slot (option B): filled by the step's <StepTabs> while open.
+  const [tabsSlot, setTabsSlot] = useState<HTMLElement | null>(null);
   useEffect(() => {
     if (!contentShown) {
       setFoldSettled(false);
@@ -95,7 +98,17 @@ function TimelineSection({ step, position, children, collapsed, onToggle, active
         // navigation depends on.
         style={deferPaint ? { contentVisibility: 'auto', containIntrinsicSize: 'auto 480px' } : undefined}
       >
-        <div className={cn('flex items-center gap-3 transition-[margin] duration-250 ease-standard motion-reduce:transition-none', collapsed ? 'mb-0' : 'mb-2')}>
+        {/* With tabs, the strip replaces the title on this row (option B, owner
+            2026-12-18): the heading stays for screen readers and focus, the
+            status and stamp move to the right, the row carries the hairline. */}
+        <div
+          className={cn(
+            'group/head flex items-center gap-3 transition-[margin] duration-250 ease-standard motion-reduce:transition-none',
+            collapsed ? 'mb-0' : 'mb-2',
+            'has-[[data-step-tabs]:not(:empty)]:-mx-4 has-[[data-step-tabs]:not(:empty)]:mb-0 has-[[data-step-tabs]:not(:empty)]:border-b has-[[data-step-tabs]:not(:empty)]:border-hairline has-[[data-step-tabs]:not(:empty)]:px-4',
+          )}
+        >
+          <div ref={setTabsSlot} data-step-tabs className="flex min-w-0 shrink-0 self-end empty:hidden" />
           <button
             type="button"
             // A blocked step is not openable (QA bug 008): the header still
@@ -110,9 +123,9 @@ function TimelineSection({ step, position, children, collapsed, onToggle, active
               blocked ? 'cursor-not-allowed' : 'hover:bg-muted/50',
             )}
           >
-            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 group-has-[[data-step-tabs]:not(:empty)]/head:justify-end">
               <span className="t-label sr-only">{t('Étape')} {position}</span>
-              <h2 id={headingId} tabIndex={-1} className={cn('outline-none', step.status === 'in_progress' || active ? 't-title' : 't-title text-ink-2')}>
+              <h2 id={headingId} tabIndex={-1} className={cn('outline-none group-has-[[data-step-tabs]:not(:empty)]/head:sr-only', step.status === 'in_progress' || active ? 't-title' : 't-title text-ink-2')}>
                 {t(step.longLabel)}
               </h2>
               <StepStatusChip status={step.status} label={step.statusLabel} />
@@ -135,7 +148,7 @@ function TimelineSection({ step, position, children, collapsed, onToggle, active
         >
           <div className={cn('min-h-0 min-w-0', !(contentShown && foldSettled) && 'overflow-hidden')}>
             <div id={`step-${step.id}-content`} hidden={!contentMounted} className="space-y-4">
-              {contentMounted && children}
+              {contentMounted && <StepHeaderSlotContext.Provider value={tabsSlot}>{children}</StepHeaderSlotContext.Provider>}
             </div>
           </div>
         </div>

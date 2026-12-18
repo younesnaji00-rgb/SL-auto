@@ -7,6 +7,8 @@ import { GOTO_STEP_EVENT, type GotoStepDetail } from '@/lib/step-navigation';
 import { useTabSlopeMorph } from '@/hooks/use-tab-morph';
 import { useIsPhone } from '@/hooks/use-viewport-class';
 import { useT } from '@/i18n';
+import { createPortal } from 'react-dom';
+import { StepHeaderSlotContext } from './step-header-slot';
 
 export interface StepTab {
   value: string;
@@ -66,15 +68,22 @@ function StepTabsList({ children }: { children: React.ReactNode }) {
   const t = useT();
   const ref = React.useRef<HTMLDivElement>(null);
   useTabSlopeMorph(ref);
-  return (
+  // In a timeline step the strip goes up into the step's header row (the
+  // header carries the hairline then); anywhere else it stays in place.
+  const slot = React.useContext(StepHeaderSlotContext);
+  const list = (
     <TabsPrimitive.List
       ref={ref}
       aria-label={t("Sections de l'étape")}
-      className="relative isolate -mx-2 flex items-end gap-4 overflow-x-auto border-b border-hairline px-2 scrollbar-thin"
+      className={cn(
+        'relative isolate flex items-end gap-4 overflow-x-auto scrollbar-thin',
+        slot ? '-ml-3' : '-mx-2 border-b border-hairline px-2',
+      )}
     >
       {children}
     </TabsPrimitive.List>
   );
+  return slot ? createPortal(list, slot) : list;
 }
 
 /** Fixed full-width strip — no morph hook, no horizontal scroll (E5). */
@@ -256,7 +265,7 @@ export function StepTabs({ tabs, defaultValue, storageKey, value: controlled, on
           value={t.value}
           // Incoming panel only: 150ms fade + 3px rise, decelerate; no exit
           // animation (owner option A1 2026-09-02, motion-spec §7).
-          className="pt-5 focus-visible:outline-none data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:slide-in-from-bottom-1 data-[state=active]:duration-200 data-[state=active]:ease-enter motion-reduce:animate-none"
+          className="pt-4 focus-visible:outline-none data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:slide-in-from-bottom-1 data-[state=active]:duration-200 data-[state=active]:ease-enter motion-reduce:animate-none"
         >
           {t.content}
         </TabsPrimitive.Content>

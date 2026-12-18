@@ -585,7 +585,7 @@ function DossierDetail({ id }: { id: string }) {
             }
           : undefined,
         content: (
-          <div className="space-y-6">
+          <div className="space-y-3">
             {/* One-line pre-fill row (picker + source status); the source
                 document itself is shown beside the form by Step2Information. */}
             <Step1Import dossierId={id} dossier={viewDossier} dossierRef={dossierRef} readOnly={readOnly} compact />

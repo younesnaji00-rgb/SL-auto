@@ -1048,7 +1048,8 @@ export default function InformationTab({ dossier, dossierRef, dossierId, headerA
   return (
     <div className="space-y-4 max-md:space-y-3">
       {mayWrite && ficheMissing && (
-        <p role="status" data-testid="info-fiche-missing" className="t-caption flex items-start gap-1.5 rounded-lg bg-surface-2 px-3 py-2 text-ink-2">
+        // One quiet caption line, not a boxed banner (density pass 2026-12-18).
+        <p role="status" data-testid="info-fiche-missing" className="t-caption flex items-start gap-1.5 text-ink-3">
           <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
           <span>{t('Lecture seule — importez la fiche dans « Création de mission » pour modifier.')}</span>
         </p>

@@ -508,7 +508,7 @@ export default function SmartInbox({ dossierId, dossier, readOnly, onPrefill, pr
         <Button
           type="button"
           variant={emphasis === 'primary' ? 'default' : 'tonal'}
-          className={cn('h-11 gap-2 px-4 font-semibold md:h-10', dragging && 'ring-2 ring-primary/50')}
+          className={cn('h-11 gap-2 px-4 font-semibold md:h-8', dragging && 'ring-2 ring-primary/50')}
           disabled={uploading}
           onClick={() => inputRef.current?.click()}
           onDragOver={(e) => { e.preventDefault(); if (!draggingItemId) setDragging(true); }}
