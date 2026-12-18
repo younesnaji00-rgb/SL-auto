@@ -93,6 +93,11 @@ const PAGES = [
   { name: 'assignation-atg-detail', path: `/assignations-atg/${ATG_DOSSIER}`, roles: [T] },
   { name: 'utilisateurs', path: '/utilisateurs', roles: [D], full: true, ready: 'text=Salma Bennani' },
   // The creation form: a dialog on desktop (inline before the redesign), a sheet on a phone.
+  { name: 'jours-feries-ajout', path: '/jours-feries', roles: [D], ready: 'text=Jours fériés',
+    then: async (page) => {
+      await clickFirstVisible(page, ['[data-tour="jf-add"]']);
+      await page.waitForSelector('[role="dialog"]', { timeout: 10_000 }).catch(() => {});
+    } },
   { name: 'nouvel-utilisateur', path: '/utilisateurs', roles: [D], ready: 'text=Salma Bennani',
     then: async (page) => {
       await clickFirstVisible(page, ['[data-tour="usr-create"]']);
