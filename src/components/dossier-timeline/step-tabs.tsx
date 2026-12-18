@@ -227,14 +227,12 @@ export function StepTabs({ tabs, defaultValue, storageKey, value: controlled, on
             key={t.value}
             value={t.value}
             className={cn(
-              // Browser-tab shape (owner rulings 2026-09-02 + ter): `.tab-slope`
-              // (globals.css) draws the sloped body + outward feet. The accent
-              // underline is a SPAN, never border-b-2 — a bottom border lifts
-              // the padding box the absolutely-positioned feet anchor to, so
-              // the arcs hung 2px above the separation line (owner 2026-09-03).
-              'tab-slope group relative -mb-px inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap px-3.5 text-[13px] font-medium text-ink-3',
+              // Plain underlined tab (« Poste de travail » look, owner
+              // 2026-12-18) — replaces the browser-tab shape. The accent
+              // underline is the SPAN below.
+              'group relative -mb-px inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap px-3 text-[13px] font-medium text-ink-3',
               'transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
-              'data-[state=active]:text-ink',
+              'data-[state=active]:font-semibold data-[state=active]:text-ink',
             )}
           >
             {t.icon && <span className="inline-flex text-ink-3 [&>svg]:h-4 [&>svg]:w-4 group-data-[state=active]:text-ink">{t.icon}</span>}
@@ -249,7 +247,6 @@ export function StepTabs({ tabs, defaultValue, storageKey, value: controlled, on
               aria-hidden
               className="pointer-events-none absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-primary opacity-0 transition-opacity group-data-[state=active]:opacity-100"
             />
-            <span className="tab-feet" aria-hidden />
           </TabsPrimitive.Trigger>
         ))}
       </StepTabsList>

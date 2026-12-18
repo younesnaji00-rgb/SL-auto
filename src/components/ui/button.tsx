@@ -8,34 +8,33 @@ import { cn } from "@/lib/utils"
 const buttonVariants = cva(
   // Accent budget (DESIGN.md §10): only `default` carries teal. Outline /
   // secondary / ghost hover on neutral surface steps, never on the accent tint.
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-[color,background-color,border-color,box-shadow,transform] duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-[13px] font-medium ring-offset-background transition-[color,background-color,border-color,box-shadow,transform] duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-rim-filled hover:brightness-[1.06] active:brightness-[0.94]",
+        default: "bg-primary font-semibold text-primary-foreground shadow-[0_1px_2px_hsl(var(--primary)/.3)] hover:brightness-[1.08] active:brightness-[0.94]",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-rim-filled hover:brightness-[1.06] active:brightness-[0.94]",
+          "bg-destructive font-semibold text-destructive-foreground hover:brightness-[1.08] active:brightness-[0.94]",
         outline:
-          "bg-card text-ink shadow-rim hover:bg-surface-2 hover:text-ink",
+          "border border-hairline bg-card text-ink-2 hover:bg-surface-2 hover:text-ink",
         secondary:
-          "bg-surface-2 text-ink shadow-rim hover:bg-surface-3",
+          "bg-surface-2 text-ink hover:bg-surface-3",
         // Material 3 "filled tonal": the strongest control inside a section
         // that is not THE page primary (accent tint, dark-teal text).
         // Hover/press via brightness like the filled variants (element-specs
         // §8) — an `/80` alpha would let the page background bleed through
         // and change the tint per surface.
-        tonal: "bg-accent text-accent-foreground shadow-rim hover:brightness-[1.06] active:brightness-[0.94]",
-        ghost: "text-ink-2 shadow-rim hover:bg-surface-3 hover:text-ink",
+        tonal: "bg-accent text-accent-foreground hover:brightness-[1.04] active:brightness-[0.96]",
+        ghost: "text-ink-2 hover:bg-surface-3 hover:text-ink",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        // Phone density (redesign 2026-12-18, owner: « each element takes up
-        // too much space »): the 44 px phone floor is gone — buttons keep
-        // their desktop size (36–40 px, still above WCAG 2.5.8's 24 px).
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3",
-        lg: "h-11 rounded-md px-8",
-        icon: "h-9 w-9",
+        // « Poste de travail » sizes (owner 2026-12-18): 32 px pills, 13 px
+        // text, 32 px square icon buttons — above WCAG 2.5.8's 24 px.
+        default: "h-8 px-3.5",
+        sm: "h-7 px-3 text-[12.5px]",
+        lg: "h-10 px-6 text-sm",
+        icon: "h-8 w-8 rounded-[7px]",
       },
     },
     defaultVariants: {

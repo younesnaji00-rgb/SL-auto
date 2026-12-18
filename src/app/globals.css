@@ -1209,3 +1209,105 @@ body.driver-active:has(.sl-step-dos-hscroll) [data-tour="dos-table"] {
   0%, 100% { transform: translate(0, 0); }
   50% { transform: translate(9px, 9px); }
 }
+
+/* ── « Poste de travail » look (owner 2026-12-18) ──────────────────────
+   The owner finds the SLDCEE app's « Poste de travail » interface the
+   cleanest: neutral grey-blue surfaces, white panels with a 1 px line and
+   no shadow, no frost, no grain. SL Auto keeps its own teal (--primary)
+   and status colours; only the neutrals, edges and chrome follow. Kept as
+   one block at the end so it reads (and reverts) in one place. */
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --foreground: 216 32% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 216 32% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 32% 10%;
+    --surface-1: 0 0% 100%;
+    --surface-2: 214 22% 96%;
+    --surface-3: 214 24% 93.5%;
+    --surface-4: 214 26% 90.5%;
+    --hairline: 214 20% 89%;
+    --hairline-strong: 214 14% 76%;
+    --border: 214 20% 89%;
+    --input: 214 18% 82%;
+    --shadow-color: 215 30% 20%;
+    --ink: 216 32% 10%;
+    --ink-2: 216 18% 28%;
+    --ink-3: 215 12% 42%;
+    --ink-4: 215 10% 62%;
+    --on-ink: 210 20% 98%;
+    --muted: 214 22% 96%;
+    --muted-foreground: 215 12% 42%;
+    --secondary: 214 22% 93%;
+    --secondary-foreground: 216 32% 12%;
+    --sidebar-background: 210 22% 96.5%;
+    --sidebar-foreground: 216 32% 10%;
+    --sidebar-muted: 215 12% 42%;
+    --sidebar-accent: 214 22% 93%;
+    --sidebar-accent-foreground: 216 32% 10%;
+    --sidebar-active: 214 26% 90.5%;
+    --sidebar-border: 214 20% 88%;
+    --grain-opacity: 0;
+    --glass-bg: hsl(var(--card));
+    --glass-bg-strong: hsl(var(--popover));
+    --glass-bg-bar: hsl(var(--background) / 0.94);
+    --glass-bg-sidebar: hsl(var(--sidebar-background));
+    --glass-border: hsl(var(--border));
+    --glass-highlight: transparent;
+    --glass-shadow: none;
+    --glass-shadow-panel: 0 0 0 1px hsl(var(--border)), 0 2px 4px -1px hsl(215 30% 20% / 0.06), 0 22px 48px -18px hsl(215 30% 20% / 0.32);
+  }
+  .dark {
+    --background: 215 28% 9.5%;
+    --foreground: 210 30% 95%;
+    --card: 215 27% 11%;
+    --card-foreground: 210 30% 95%;
+    --popover: 215 25% 13%;
+    --popover-foreground: 210 30% 95%;
+    --surface-1: 215 27% 11%;
+    --surface-2: 215 25% 13.5%;
+    --surface-3: 215 24% 16.5%;
+    --surface-4: 215 22% 19.5%;
+    --hairline: 215 22% 17%;
+    --hairline-strong: 215 18% 28%;
+    --border: 215 22% 17%;
+    --input: 215 19% 24%;
+    --ink: 210 30% 95%;
+    --ink-2: 214 17% 80%;
+    --ink-3: 215 12% 60%;
+    --ink-4: 215 12% 46%;
+    --on-ink: 210 30% 95%;
+    --muted: 215 25% 13.5%;
+    --muted-foreground: 215 12% 60%;
+    --secondary: 215 24% 16%;
+    --secondary-foreground: 210 30% 95%;
+    --sidebar-background: 216 32% 7%;
+    --sidebar-foreground: 210 30% 95%;
+    --sidebar-muted: 215 12% 60%;
+    --sidebar-accent: 215 24% 12.5%;
+    --sidebar-accent-foreground: 210 30% 95%;
+    --sidebar-active: 215 24% 16%;
+    --sidebar-border: 215 22% 14%;
+    --grain-opacity: 0;
+    --glass-shadow-panel: 0 0 0 1px hsl(var(--border)), 0 22px 48px -18px hsl(0 0% 0% / 0.6);
+  }
+}
+@layer components {
+  /* Flat panels: no frost (also lighter on phones' GPUs). */
+  .glass,
+  .paper,
+  .glass-sidebar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-bar {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: none;
+  }
+  :is(.glass, .paper, .glass-strong) :is(.glass, .paper) {
+    box-shadow: none;
+  }
+}

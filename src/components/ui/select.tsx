@@ -54,7 +54,7 @@ const SelectTrigger = React.forwardRef<
       // Field, not button (element-specs §9): solid `bg-card`, hairline
       // `input` border, no rim — identical to Input / Textarea. 40 px on a
       // mouse, 48 px on a phone (density §7), like every other control.
-      "flex h-9 w-full items-center justify-between rounded-md border border-input bg-card px-3 py-2 text-base text-ink md:text-sm ring-offset-background placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 text-left [&>span]:line-clamp-1 [&>span]:min-w-0",
+      "flex h-9 w-full items-center justify-between rounded-[9px] border border-hairline bg-card px-3 py-2 text-base text-ink md:text-[13px] ring-offset-background placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 text-left [&>span]:line-clamp-1 [&>span]:min-w-0",
       className
     )}
     {...props}

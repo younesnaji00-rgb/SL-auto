@@ -63,7 +63,7 @@ const Header = () => {
       <PhoneTopBar />
 
       {/* Tablet and desktop. */}
-      <header className="sticky top-0 z-40 hidden h-14 shrink-0 items-center gap-3 glass-bar border-b border-hairline px-3 md:flex md:px-5">
+      <header className="sticky top-0 z-40 hidden h-12 shrink-0 items-center gap-3 glass-bar border-b border-hairline px-3 md:flex md:px-5">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           {/* Below `lg` the sidebar is an icon rail, so the wordmark is gone:
               this monogram is the only brand on screen there. It comes from

@@ -136,12 +136,12 @@ export function PageHeader({
               <h1
                 ref={h1Ref}
                 tabIndex={-1}
-                className={cn('min-w-0 outline-none', compact ? 't-title' : 't-display')}
+                className={cn('min-w-0 outline-none', compact ? 'text-[17px] font-semibold tracking-[-0.01em]' : 'text-xl font-semibold tracking-[-0.015em]')}
               >
                 {title}
               </h1>
               {count !== undefined && count !== null && (
-                <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-surface-3 px-1.5 text-[11px] font-medium tabular-nums text-ink-2">
+                <span className="pt-[3px] font-mono text-xs tabular-nums text-ink-3">
                   {count}
                 </span>
               )}

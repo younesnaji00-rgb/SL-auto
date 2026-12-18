@@ -125,11 +125,12 @@ export function useDossierTodos(dossier: any, steps: StepState[] | undefined, re
  */
 function Block({ title, icon, action, children }: { title: string; icon: React.ReactNode; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="space-y-2.5 border-t border-hairline pt-5 first:border-t-0 first:pt-0">
+    <section className="space-y-2 border-t border-hairline pt-4 first:border-t-0 first:pt-0">
       <header className="flex items-center gap-2">
-        <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-card px-3 shadow-rim">
+        {/* Plain section title (« Poste de travail » look, 2026-12-18). */}
+        <span className="inline-flex items-center gap-1.5">
           <span className="text-ink-3 [&>svg]:h-3.5 [&>svg]:w-3.5">{icon}</span>
-          <h3 className="t-label leading-none text-ink-2">{title}</h3>
+          <h3 className="text-[13px] font-semibold leading-none text-ink">{title}</h3>
         </span>
         <span className="min-w-0 flex-1" />
         {action}

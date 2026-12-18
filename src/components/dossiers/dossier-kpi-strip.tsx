@@ -97,7 +97,15 @@ export function DossierFilterChips({
   ariaLabel?: string;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={ariaLabel} data-tour={dataTour}>
+    // « Poste de travail » look (owner 2026-12-18: « the SLDCEE app's UI is
+    // the cleanest »): underlined view tabs with a small count, as in its
+    // Dossiers screen — same tiles, same clicks.
+    <div
+      className="flex min-w-0 items-center gap-0.5 overflow-x-auto border-b border-hairline [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      role="group"
+      aria-label={ariaLabel}
+      data-tour={dataTour}
+    >
       {tiles.map((t) => (
         <button
           key={t.key}
@@ -109,11 +117,9 @@ export function DossierFilterChips({
           // pointed at the old tabs); written literally for check:tours.
           data-tour={t.key === 'a-traiter' ? 'dos-scope-tabs' : undefined}
           className={cn(
-            'inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-[13.5px] font-medium transition-colors',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            t.active
-              ? 'border-ink bg-ink text-background'
-              : 'border-hairline bg-card text-ink-2 hover:bg-surface-2 hover:text-ink',
+            'relative -mb-px inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 text-[13px] transition-colors',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+            t.active ? 'border-primary font-semibold text-ink' : 'border-transparent font-medium text-ink-3 hover:text-ink',
           )}
         >
           {t.label}
@@ -122,8 +128,12 @@ export function DossierFilterChips({
           ) : (
             <span
               className={cn(
-                'tabular-nums font-semibold',
-                t.danger && t.value > 0 ? (t.active ? 'text-status-danger-bg' : 'text-status-danger-fg') : t.active ? 'text-background' : 'text-ink',
+                'rounded-full px-1.5 font-mono text-[11px] tabular-nums leading-[18px]',
+                t.danger && t.value > 0
+                  ? 'bg-status-danger-bg text-status-danger-fg'
+                  : t.active
+                    ? 'bg-primary/[.12] text-primary'
+                    : 'bg-surface-2 text-ink-3',
               )}
             >
               {t.value}
