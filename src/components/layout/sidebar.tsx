@@ -14,7 +14,7 @@
 import React, { useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import NextLink from 'next/link';
-import { Calculator, FolderOpen, HelpCircle, LogOut, Moon, Sun } from 'lucide-react';
+import { Calculator, CloudOff, FolderOpen, HelpCircle, LogOut, Moon, Search, Sun } from 'lucide-react';
 import {
   Sidebar,
   SidebarHeader,
@@ -37,6 +37,9 @@ import { useRappels } from '@/hooks/use-rappels';
 import { useVisibleNav } from '@/hooks/use-visible-nav';
 import { useWorkspaceStore, TAB_KINDS } from '@/hooks/use-workspace-tabs';
 import { useSignOut } from '@/components/layout/user-menu';
+import Notifications from '@/components/layout/notifications';
+import { useShellUi } from '@/components/layout/shell-ui';
+import { openFailedUploadsList, useFailedUploadCount } from '@/hooks/use-offline-sync';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n';
 import { tutorialsEnabledFor } from '@/lib/tutorial/access';
@@ -125,6 +128,8 @@ const AppSidebar = () => {
   const { profile } = useCurrentUser();
   const { theme, setTheme } = useTheme();
   const signOut = useSignOut();
+  const { openPalette } = useShellUi();
+  const failedUploads = useFailedUploadCount();
   const t = useT();
   // next-themes resolves on the client only: render the neutral label until
   // it does, or the server and the first paint disagree.
@@ -163,10 +168,33 @@ const AppSidebar = () => {
         )}
       >
         <Logo collapsed={isCollapsed} />
+        {!isCollapsed && <Notifications placement="sidebar" />}
         {/* No collapse button (owner ruling 2026-09-09): the rail opens on
             hover and closes when the pointer leaves, so there is nothing to
             toggle. Ctrl/⌘+B still pins it open for keyboard users. */}
       </SidebarHeader>
+
+      {/* Search + bell moved here from the old top bar (« Poste de travail »
+          look, owner 2026-12-18), as in SLDCEE's sidebar. */}
+      <div className={cn('flex shrink-0 bg-sidebar px-2 pb-2', isCollapsed ? 'flex-col items-center gap-1' : 'items-center')}>
+        <button
+          type="button"
+          onClick={() => openPalette()}
+          data-tour="shell-search"
+          title={t('Rechercher')}
+          aria-label={t('Rechercher')}
+          className={cn(
+            'flex items-center text-sidebar-muted transition-colors hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+            isCollapsed
+              ? 'h-8 w-8 justify-center rounded-[7px] hover:bg-sidebar-accent'
+              : 'h-8 w-full min-w-0 gap-2 rounded-[9px] border border-sidebar-border bg-card px-2.5 text-[13px]',
+          )}
+        >
+          <Search className="h-4 w-4 shrink-0" aria-hidden />
+          {!isCollapsed && <span className="truncate">{t('Réf., plaque, assuré, page…')}</span>}
+        </button>
+        {isCollapsed && <Notifications placement="sidebar" />}
+      </div>
 
       <SidebarContent className="relative bg-sidebar">
         <ActiveRowIndicator deps={[pathname, isCollapsed, visibleRecents.length]} />
@@ -228,7 +256,10 @@ const AppSidebar = () => {
         )}
       </SidebarContent>
 
-      <SidebarFooter className={cn('shrink-0 border-t border-sidebar-border bg-sidebar p-2', isCollapsed && 'items-center')}>
+      <SidebarFooter
+        className={cn('shrink-0 border-t border-sidebar-border bg-sidebar p-2', isCollapsed && 'items-center')}
+        data-tour="shell-user-menu"
+      >
         {/* Account actions are ROWS, not a menu (owner ruling 2026-09-09): the
             three things a user actually does here — flip the theme, report a
             bug, sign out — each get their own row, in the same anatomy as a
@@ -244,6 +275,19 @@ const AppSidebar = () => {
           </div>
         )}
         <SidebarMenu>
+          {/* Files this device gave up sending (was in the old account menu). */}
+          {failedUploads > 0 && (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={openFailedUploadsList}
+                tooltip={`${t('Fichiers non envoyés')} (${failedUploads})`}
+                className="text-status-danger-fg hover:bg-status-danger-bg hover:text-status-danger-fg [&>svg]:text-status-danger-fg"
+              >
+                <CloudOff />
+                <span>{`${t('Fichiers non envoyés')} (${failedUploads})`}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
           <SidebarMenuItem>
             <SidebarMenuButton
               onClick={toggleTheme}

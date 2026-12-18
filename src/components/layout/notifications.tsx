@@ -50,13 +50,13 @@ function rappelLabel(r: Rappel): string {
   return [ref, assure].filter(Boolean).join(' · ') || 'Dossier';
 }
 
-export default function Notifications() {
+export default function Notifications({ placement = 'bar' }: { placement?: 'bar' | 'sidebar' }) {
   const { isVisible } = useVisibleNav();
   if (!isVisible('/mes-rappels')) return null;
-  return <NotificationsInner />;
+  return <NotificationsInner placement={placement} />;
 }
 
-function NotificationsInner() {
+function NotificationsInner({ placement }: { placement: 'bar' | 'sidebar' }) {
   const t = useT();
   const router = useRouter();
   const db = useFirestore();
@@ -211,7 +211,7 @@ function NotificationsInner() {
         <Button
           variant="ghost"
           size="icon"
-          className="relative h-9 w-9 text-ink-3 hover:text-ink"
+          className={placement === 'sidebar' ? 'relative h-8 w-8 shrink-0 text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground' : 'relative h-9 w-9 text-ink-3 hover:text-ink'}
           aria-label={bellLabel}
           title={t('Rappels')}
           data-tour="shell-notifications"
@@ -220,7 +220,13 @@ function NotificationsInner() {
           {badge}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[22rem] p-0" sheetTitle={t('Rappels')} sheetDetent="tall">
+      <DropdownMenuContent
+        side={placement === 'sidebar' ? 'right' : undefined}
+        align={placement === 'sidebar' ? 'start' : 'end'}
+        className="w-[22rem] p-0"
+        sheetTitle={t('Rappels')}
+        sheetDetent="tall"
+      >
         <div className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-3">
           <div>
             <p className="t-heading">{t('Rappels')}</p>

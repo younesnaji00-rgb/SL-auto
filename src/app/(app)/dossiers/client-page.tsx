@@ -54,7 +54,7 @@ import { CompagnieScopeNote } from '@/components/dossiers/compagnie-scope-note';
 import { ResponsablePill } from '@/components/ui/responsable-pill';
 import { isTeamLead, teamRoleOf } from '@/lib/role-access';
 import { isInactiveAccount } from '@/hooks/use-team-members';
-import { MoreHorizontal, ExternalLink } from 'lucide-react';
+import { MoreHorizontal, ExternalLink, CalendarDays } from 'lucide-react';
 import { getStatusDotColor } from '@/lib/status-colors';
 import { StatusChip } from '@/components/ui/status-chip';
 import { useTutorialMode } from '@/lib/tutorial/use-tutorial-mode';
@@ -1292,92 +1292,16 @@ export default function DossiersClientPage() {
           sticky scope pills carry the same three counts. */}
       {!isPhone && (
       <DossierFilterChips
-        dataTour="dos-kpis"
-        ariaLabel={t('Portée de la liste')}
-        loading={loading}
-        tiles={[
-          // A tile shows exactly the set it counts (QA GE-001): clicking it
-          // clears the attribute filters and the search, which its number
-          // ignores, and it only reads as selected while nothing else narrows
-          // the table under it.
-          {
-            key: 'a-traiter',
-            label: t('À traiter'),
-            value: kpi.aTraiter,
-            caption: t('sans note d’honoraire'),
-            active: filters.scope === 'a-traiter' && !filters.lateOnly && !narrowing && !dated,
-            onClick: () => { setFilters({ ...TILE_RESET, scope: 'a-traiter' }); setPage(1); },
-          },
-          {
-            key: 'en-retard',
-            label: t('En retard'),
-            value: kpi.enRetard,
-            caption: `${t('à traiter depuis ≥')} ${LATE_AFTER_DAYS} ${t('j')}`,
-            danger: true,
-            active: filters.lateOnly && !narrowing && !dated,
-            onClick: () => { setFilters({ ...TILE_RESET, scope: 'a-traiter', lateOnly: true, sortByCreation: 'asc' }); setPage(1); },
-          },
-          {
-            key: 'aujourdhui',
-            label: t("Créés aujourd'hui"),
-            value: kpi.aujourdHui,
-            caption: t('sur la journée'),
-            active: filters.datePreset === 'jour' && filters.scope === 'tous' && !filters.lateOnly && !narrowing,
-            onClick: () => { setFilters({ ...TILE_RESET, ...presetRange('jour'), scope: 'tous' }); setPage(1); },
-          },
-          {
-            key: 'total',
-            label: t('Tous'),
-            value: kpi.total,
-            caption: t('tous statuts'),
-            active: filters.scope === 'tous' && !hasAttributeFilters && !filters.search.trim(),
-            onClick: () => { setFilters({ ...TILE_RESET, scope: 'tous' }); setPage(1); },
-          },
-        ]}
-      />
-      )}
-
-      {/* PHONE — sticky scope pills flush under the bar (search, sort and
-          the « Filtres » icon live IN the bar via usePhoneChrome), then the
-          applied chips. Everything the desktop toolbar and the column-header
-          popovers do lives in the « Filtres » sheet at the end of this file. */}
-      {/* Both are DIRECT children of the page block: a `position: sticky`
-          element only travels inside its own containing block, so wrapping the
-          pills row in a short div would unpin it after ~90 px of scroll. */}
-      {isPhone && (
-        <>
-          <PhoneDossierScopePills
-            scope={filters.scope}
-            lateOnly={filters.lateOnly}
-            statusFilter={filters.status}
-            counts={kpi}
-            statusPills={phoneStatusPills}
-            compagnieFilter={filters.compagnie}
-            compagniePill={phoneCompagniePill}
-            filterCount={appliedFilterCount}
-            loading={loading}
-            onScope={setPhoneScope}
-            onStatus={togglePhoneStatus}
-            onCompagnie={togglePhoneCompagnie}
-            onOpenFilters={openPhoneFilters}
-          />
-          {/* No applied-chips row under the pills (design): the active pill
-              and the « Filtres » badge carry the applied state. */}
-        </>
-      )}
-
-      {/* Filter toolbar — ONE quiet row (NN/g data tables: search first and
-          widest, then scoped controls); wraps below lg. Spacing grammar
-          (research 2026-09-03, polish §7): 8 px inside a cluster, 24 px
-          between clusters — the gaps are the syntax. The per-attribute
-          filters (nature, statut, compagnie, observation, créé par) live in
-          their column headers below. Desktop/tablet only. */}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-md:hidden" role="search">
-        <div className="flex min-w-[240px] flex-1 basis-72 items-center gap-2 lg:max-w-xl">
-          <div className="relative flex-1" data-tour="dos-search">
+          trailing={
+            // Tools on the tabs row (« Poste de travail » look, owner
+            // 2026-12-18): one row instead of two. The date presets and the
+            // range fold into one « Période » button; the per-attribute
+            // filters stay in the column headers.
+            <div className="flex items-center gap-1.5" role="search">
+          <div className="relative w-52 xl:w-64" data-tour="dos-search">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden />
             <Input
-              className="pl-9"
+              className="h-8 pl-9"
               placeholder={t('Rechercher (réf, assuré, plaque…)')}
               value={filters.search}
               onChange={e => setFilters({ search: e.target.value })}
@@ -1388,17 +1312,20 @@ export default function DossiersClientPage() {
               existed (scope, lateOnly, hiddenColumns, density…) must not strip
               that key from the state. */}
           <SavedViews storageKey="dossiers" dataTour="dos-views" current={filters} onApply={(f) => { setFilters(() => ({ ...filterDefaults, ...f })); setPage(1); }} />
-        </div>
-
-        {/* Date cluster: presets + range are ONE tool (they write the same
-            dateFrom/dateTo strings), so they sit 8 px apart in one group. */}
-        <div className="flex flex-wrap items-center gap-2">
-        {/* Date presets — same Jour / Semaine / Mois / Personnalisé shortcut as
-            `Suivi d'équipe`; they write the SAME `dateFrom`/`dateTo` strings the
-            pipeline consumes. Selected segment = `tonal` (M3 segmented button),
-            never the accent fill — the page primary is « Nouveau dossier ». */}
-        {/* Sliding tonal thumb carries the selection (motion-spec addendum
-            ter) — the segment buttons stay ghost and only recolour. */}
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className={cn('gap-1.5', (filters.datePreset || filters.dateFrom || filters.dateTo) && 'border-primary/40 bg-primary/[.06] text-ink')}
+                    data-tour="dos-date-presets"
+                  >
+                    <CalendarDays className="h-4 w-4" aria-hidden />
+                    {filters.datePreset === 'jour' ? t('Jour') : filters.datePreset === 'semaine' ? t('Semaine') : filters.datePreset === 'mois' ? t('Mois') : (filters.dateFrom || filters.dateTo) ? t('Personnalisé') : t('Période')}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-auto p-3">
+                  <div className="flex flex-col items-start gap-3">
         <div className="relative isolate flex h-9 items-center gap-0.5 rounded-md bg-surface-2 p-0.5" role="group" aria-label={t('Période de création')} data-tour="dos-date-presets">
           <SlidingThumb className="rounded-md bg-accent shadow-rim" deps={[filters.datePreset]} />
           {([['jour', 'Jour'], ['semaine', 'Semaine'], ['mois', 'Mois']] as const).map(([key, label]) => (
@@ -1438,13 +1365,9 @@ export default function DossiersClientPage() {
           onDateFromChange={v => setFilters({ dateFrom: v, datePreset: v ? 'personnalise' : null })}
           onDateToChange={v => setFilters({ dateTo: v, datePreset: v ? 'personnalise' : null })}
         />
-        </div>
-
-        {/* Sort moved into the « Date de création » column header
-            (element-specs §2: "sort lives in the column header, not the
-            toolbar"; the chiffrage/ATG queues already do this). */}
-
-        <div className="flex items-center gap-1">
+                  </div>
+                </PopoverContent>
+              </Popover>
           {/* Column picker — user-controlled trimming of the 14 columns
               (research 2026-09-03: always-on lookup columns tax every scan;
               default keeps everything visible so nothing changes unasked). */}
@@ -1539,8 +1462,82 @@ export default function DossiersClientPage() {
               {t('Réinitialiser')}
             </Button>
           )}
-        </div>
-      </div>
+            </div>
+          }
+        dataTour="dos-kpis"
+        ariaLabel={t('Portée de la liste')}
+        loading={loading}
+        tiles={[
+          // A tile shows exactly the set it counts (QA GE-001): clicking it
+          // clears the attribute filters and the search, which its number
+          // ignores, and it only reads as selected while nothing else narrows
+          // the table under it.
+          {
+            key: 'a-traiter',
+            label: t('À traiter'),
+            value: kpi.aTraiter,
+            caption: t('sans note d’honoraire'),
+            active: filters.scope === 'a-traiter' && !filters.lateOnly && !narrowing && !dated,
+            onClick: () => { setFilters({ ...TILE_RESET, scope: 'a-traiter' }); setPage(1); },
+          },
+          {
+            key: 'en-retard',
+            label: t('En retard'),
+            value: kpi.enRetard,
+            caption: `${t('à traiter depuis ≥')} ${LATE_AFTER_DAYS} ${t('j')}`,
+            danger: true,
+            active: filters.lateOnly && !narrowing && !dated,
+            onClick: () => { setFilters({ ...TILE_RESET, scope: 'a-traiter', lateOnly: true, sortByCreation: 'asc' }); setPage(1); },
+          },
+          {
+            key: 'aujourdhui',
+            label: t("Créés aujourd'hui"),
+            value: kpi.aujourdHui,
+            caption: t('sur la journée'),
+            active: filters.datePreset === 'jour' && filters.scope === 'tous' && !filters.lateOnly && !narrowing,
+            onClick: () => { setFilters({ ...TILE_RESET, ...presetRange('jour'), scope: 'tous' }); setPage(1); },
+          },
+          {
+            key: 'total',
+            label: t('Tous'),
+            value: kpi.total,
+            caption: t('tous statuts'),
+            active: filters.scope === 'tous' && !hasAttributeFilters && !filters.search.trim(),
+            onClick: () => { setFilters({ ...TILE_RESET, scope: 'tous' }); setPage(1); },
+          },
+        ]}
+      />
+      )}
+
+      {/* PHONE — sticky scope pills flush under the bar (search, sort and
+          the « Filtres » icon live IN the bar via usePhoneChrome), then the
+          applied chips. Everything the desktop toolbar and the column-header
+          popovers do lives in the « Filtres » sheet at the end of this file. */}
+      {/* Both are DIRECT children of the page block: a `position: sticky`
+          element only travels inside its own containing block, so wrapping the
+          pills row in a short div would unpin it after ~90 px of scroll. */}
+      {isPhone && (
+        <>
+          <PhoneDossierScopePills
+            scope={filters.scope}
+            lateOnly={filters.lateOnly}
+            statusFilter={filters.status}
+            counts={kpi}
+            statusPills={phoneStatusPills}
+            compagnieFilter={filters.compagnie}
+            compagniePill={phoneCompagniePill}
+            filterCount={appliedFilterCount}
+            loading={loading}
+            onScope={setPhoneScope}
+            onStatus={togglePhoneStatus}
+            onCompagnie={togglePhoneCompagnie}
+            onOpenFilters={openPhoneFilters}
+          />
+          {/* No applied-chips row under the pills (design): the active pill
+              and the « Filtres » badge carry the applied state. */}
+        </>
+      )}
+
 
       {/* Active filters — removable chips (surface-3 / ink-2, ghost ×).
           The phone renders `AppliedChips` under the search row instead. */}

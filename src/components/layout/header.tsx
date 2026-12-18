@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * Top bar — universal actions only (Atlassian split): location on the left,
- * rappels · account on the right. Page-specific actions live in <PageHeader>,
- * never here.
+ * Top bar. Since 2026-12-18 (« Poste de travail » look) only phones have
+ * one; on tablet and desktop the search, the rappels bell and the account
+ * moved to the sidebar. Page-specific actions live in <PageHeader>.
  *
  * « Nouveau » is deliberately NOT here (owner ruling 2026-09-09): a dossier is
  * created from the dossiers page, where the list confirms the creation. A
@@ -18,71 +18,18 @@
  */
 
 import React from 'react';
-import Link from 'next/link';
-import { Search } from 'lucide-react';
-import Breadcrumb from '@/components/breadcrumb';
-import Logo from '@/components/logo';
-import Notifications from '@/components/layout/notifications';
-import UserMenu from '@/components/layout/user-menu';
 import PhoneTopBar from '@/components/layout/phone-top-bar';
 import { useShellUi } from '@/components/layout/shell-ui';
-import { useT } from '@/i18n';
-
-/**
- * Header search field — the ONLY entry point to the command palette (QA bug
- * 039; owner ruling 2026-09-24: the Ctrl+K and « / » shortcuts are gone).
- * Styled as an input so it reads as « rechercher », not as one more button.
- */
-function SearchTrigger() {
-  const t = useT();
-  const { openPalette } = useShellUi();
-  return (
-    <button
-      type="button"
-      onClick={() => openPalette()}
-      data-tour="shell-search"
-      title={t('Rechercher')}
-      aria-label={t('Rechercher')}
-      className="flex h-9 w-44 items-center gap-2 rounded-md border border-hairline bg-card px-3 text-left text-sm text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:w-64"
-    >
-      <Search className="h-4 w-4 shrink-0" aria-hidden />
-      <span className="truncate">{t('Réf., plaque, assuré, page ou action…')}</span>
-    </button>
-  );
-}
 
 const Header = () => {
-  const t = useT();
   const { hideChrome } = useShellUi();
   // A page can claim the whole window (devis editor, comparison pane open).
   // It then owns the navigation it took away.
   if (hideChrome) return null;
-  return (
-    <>
-      {/* Phones (< md): the whole bar is different — title, up-link, one action. */}
-      <PhoneTopBar />
-
-      {/* Tablet and desktop. */}
-      <header className="sticky top-0 z-40 hidden h-12 shrink-0 items-center gap-3 glass-bar border-b border-hairline px-3 md:flex md:px-5">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          {/* Below `lg` the sidebar is an icon rail, so the wordmark is gone:
-              this monogram is the only brand on screen there. It comes from
-              the brand config like the sidebar's does. */}
-          <Link href="/" className="flex shrink-0 items-center lg:hidden" aria-label={t('Accueil')}>
-            <Logo collapsed />
-          </Link>
-          <div className="min-w-0" data-tour="shell-breadcrumb">
-            <Breadcrumb />
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
-          <SearchTrigger />
-          <Notifications />
-          <UserMenu />
-        </div>
-      </header>
-    </>
-  );
+  // Phones (< md): title, up-link, one action. Tablet and desktop: no top
+  // bar (« Poste de travail » look, owner 2026-12-18 — 48 px back on every
+  // page). Search, the rappels bell and the account live in the sidebar.
+  return <PhoneTopBar />;
 };
 
 export default Header;

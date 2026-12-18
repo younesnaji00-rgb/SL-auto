@@ -90,18 +90,22 @@ export function DossierFilterChips({
   loading,
   dataTour,
   ariaLabel,
+  trailing,
 }: {
   tiles: KpiTile[];
   loading?: boolean;
   dataTour?: string;
   ariaLabel?: string;
+  /** Tools shown at the right end of the tabs row (search, période…). */
+  trailing?: React.ReactNode;
 }) {
   return (
     // « Poste de travail » look (owner 2026-12-18: « the SLDCEE app's UI is
     // the cleanest »): underlined view tabs with a small count, as in its
     // Dossiers screen — same tiles, same clicks.
+    <div className="flex min-w-0 flex-wrap items-end gap-x-3 gap-y-2 border-b border-hairline">
     <div
-      className="flex min-w-0 items-center gap-0.5 overflow-x-auto border-b border-hairline [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       role="group"
       aria-label={ariaLabel}
       data-tour={dataTour}
@@ -141,6 +145,8 @@ export function DossierFilterChips({
           )}
         </button>
       ))}
+    </div>
+    {trailing && <div className="ml-auto pb-1.5">{trailing}</div>}
     </div>
   );
 }

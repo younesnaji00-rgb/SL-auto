@@ -28,26 +28,18 @@ export const sidebarIntroTutorial: PageTutorial = {
 
     // ── The shell: what surrounds every page ────────────────────────────
     {
-      anchor: 'shell-breadcrumb',
-      title: 'Où vous êtes',
-      body:
-        "Le fil d'Ariane en haut indique toujours votre position, et chaque niveau est cliquable pour remonter.\nSur téléphone, il devient une simple flèche « ‹ » vers le niveau du dessus.",
-      side: 'bottom',
-      cursorAt: 'left',
-    },
-    {
       anchor: 'shell-notifications',
       title: 'La cloche',
       body:
-        "Vos rappels non lus, avec le compteur. Ouvrez-la pour les voir sans changer de page.",
-      side: 'bottom',
+        "En haut du menu, à côté de la recherche : vos rappels non lus, avec le compteur. Ouvrez-la pour les voir sans changer de page.",
+      side: 'right',
     },
     {
       anchor: 'shell-user-menu',
       title: 'Votre compte',
       body:
-        "Votre avatar ouvre le thème clair/sombre, le signalement de bug et la déconnexion.",
-      side: 'bottom',
+        "En bas du menu : le thème clair/sombre, le signalement de bug et la déconnexion.",
+      side: 'right',
     },
     {
       title: 'Le clavier, si vous aimez ça',
