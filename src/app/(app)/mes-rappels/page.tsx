@@ -625,7 +625,7 @@ export default function MesRappelsPage() {
     // wraps the header so the tab strip can sit in the PageHeader `tabs` slot
     // (same position, under the title). Sections 32 px apart (addendum
     // 2026-09-02 §4).
-    <Tabs value={activeVue} onValueChange={(v) => changeVue(v as Vue)} className="space-y-8">
+    <Tabs value={activeVue} onValueChange={(v) => changeVue(v as Vue)} className="space-y-4">
       {/* Page header (element-specs §1: Polaris Page — title only, no page
           primary here: rappels are sent from a dossier, not from this list). */}
       <PageHeader
@@ -634,6 +634,7 @@ export default function MesRappelsPage() {
           // Raised-tab-on-track tabs (addendum 2026-09-02 §2, supersedes the
           // underline idiom): the recessed track, raised active card and 2 px
           // accent bar all come from the primitive — no local overrides.
+          <div className="flex flex-wrap items-center gap-3">
           <TabsList data-tour="rap-tabs">
             {recusVisible && (
               <TabsTrigger value="recus" className="gap-1.5">
@@ -648,6 +649,44 @@ export default function MesRappelsPage() {
               </TabsTrigger>
             )}
           </TabsList>
+          {/* « À traiter / Traités » sits on the tabs row (density pass
+              2026-12-18), not on a row of its own above the list. */}
+          {/* A value picker, so segmented + SlidingThumb (tabs are reserved
+              for view switchers). Count only on À traiter: a count must be
+              able to hit zero. */}
+          {activeVue === 'recus' && !loading && rappels.length > 0 && (
+          <div
+            role="group"
+            aria-label={t('État des rappels')}
+            className="relative isolate flex h-9 items-center gap-0.5 rounded-md bg-surface-2 p-0.5 max-md:h-9 max-md:w-full md:w-fit"
+          >
+            <SlidingThumb className="rounded-md bg-accent shadow-rim" deps={[segment, aTraiter.length]} />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-seg-active={segment === 'a-traiter'}
+              aria-pressed={segment === 'a-traiter'}
+              onClick={() => changeSegment('a-traiter')}
+              className="relative z-[1] h-8 gap-1.5 px-3 shadow-none max-md:h-9 max-md:flex-1"
+            >
+              {t('À traiter')}
+              {tabCount(aTraiter.length)}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-seg-active={segment === 'traites'}
+              aria-pressed={segment === 'traites'}
+              onClick={() => changeSegment('traites')}
+              className="relative z-[1] h-8 px-3 shadow-none max-md:h-9 max-md:flex-1"
+            >
+              {t('Traités')}
+            </Button>
+          </div>
+          )}
+          </div>
         }
       />
 
@@ -673,40 +712,6 @@ export default function MesRappelsPage() {
             // old single Card had).
             <div data-tour="rap-recus-table" className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:items-start">
               <div className="min-w-0 space-y-4">
-                {/* « À traiter / Traités » — a value picker, so segmented +
-                    SlidingThumb (tabs are reserved for view switchers). Count
-                    only on À traiter: a count must be able to hit zero. */}
-                <div
-                  role="group"
-                  aria-label={t('État des rappels')}
-                  className="relative isolate flex h-9 items-center gap-0.5 rounded-md bg-surface-2 p-0.5 max-md:h-9 max-md:w-full md:w-fit"
-                >
-                  <SlidingThumb className="rounded-md bg-accent shadow-rim" deps={[segment, aTraiter.length]} />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    data-seg-active={segment === 'a-traiter'}
-                    aria-pressed={segment === 'a-traiter'}
-                    onClick={() => changeSegment('a-traiter')}
-                    className="relative z-[1] h-8 gap-1.5 px-3 shadow-none max-md:h-9 max-md:flex-1"
-                  >
-                    {t('À traiter')}
-                    {tabCount(aTraiter.length)}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    data-seg-active={segment === 'traites'}
-                    aria-pressed={segment === 'traites'}
-                    onClick={() => changeSegment('traites')}
-                    className="relative z-[1] h-8 px-3 shadow-none max-md:h-9 max-md:flex-1"
-                  >
-                    {t('Traités')}
-                  </Button>
-                </div>
-
                 {queue.length === 0 ? (
                   segment === 'a-traiter' ? (
                     // Inbox zero — quietly celebratory (the emptiness is an

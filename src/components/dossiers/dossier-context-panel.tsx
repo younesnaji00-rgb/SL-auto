@@ -135,7 +135,7 @@ function Block({ title, icon, action, children }: { title: string; icon: React.R
         <span className="min-w-0 flex-1" />
         {action}
       </header>
-      <div className="text-sm">{children}</div>
+      {children != null && children !== false && <div className="text-sm">{children}</div>}
     </section>
   );
 }
@@ -261,10 +261,13 @@ export function DossierContextPanel({
         )}
       </Block>
 
-      <Block title={t('Rappels')} icon={<Bell />}>
-        {openRappels.length === 0 ? (
-          <Empty>{t('Aucun rappel actif pour vous sur ce dossier.')}</Empty>
-        ) : (
+      {/* No rappel: one line — « Aucun » sits on the title row. */}
+      <Block
+        title={t('Rappels')}
+        icon={<Bell />}
+        action={openRappels.length === 0 ? <span className="t-caption" title={t('Aucun rappel actif pour vous sur ce dossier.')}>{t('Aucun')}</span> : undefined}
+      >
+        {openRappels.length === 0 ? null : (
           <ul className="divide-y divide-hairline">
             {openRappels.slice(0, 3).map((r: any) => {
               const d = toDate(r.createdAt);

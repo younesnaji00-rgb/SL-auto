@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useMemo, useCallback } from 'react';
-import { Search, AlertCircle, FolderOpen, Columns3, Download, Check } from 'lucide-react';
+import { Search, AlertCircle, FolderOpen, Columns3, Download, Check, CalendarDays } from 'lucide-react';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { format, parseISO, isValid, isToday, startOfDay, startOfWeek, startOfMonth, endOfDay } from 'date-fns';
 import { Input } from '@/components/ui/input';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell, STICKY_HEAD, STICKY_CELL, EmptyCell } from '@/components/ui/table';
@@ -593,8 +594,10 @@ export default function ConsultationClientPage() {
           statuses exist so the grid always ends on a full row. */}
       {/* PHONE (density, owner 2026-12-18): the four 100 px tiles become one
           scrolling row of pills — same counts, same filter on tap. */}
-      {isPhone && !loading && topStatuses.length === 3 && (
-        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden" role="group" aria-label={t('Statuts')}>
+      {/* Desktop too (density pass 2026-12-18): the pill row replaces the
+          four 100 px tiles. */}
+      {!loading && topStatuses.length === 3 && (
+        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-wrap md:px-0" role="group" aria-label={t('Statuts')}>
           {([['Tous', baseList.length] as const, ...topStatuses]).map(([label, count]) => {
             const isAll = label === 'Tous';
             const active = filters.status === label;
@@ -617,54 +620,6 @@ export default function ConsultationClientPage() {
           })}
         </div>
       )}
-      {!isPhone && (loading || topStatuses.length === 3) && (
-        <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-          {loading
-            ? Array.from({ length: 4 }).map((_, i) => (
-                <Card key={`kpi-sk-${i}`} className="p-4">
-                  <Skeleton className="h-3 w-20" />
-                  <Skeleton className="mt-2 h-9 w-16 md:h-7 md:w-14" />
-                </Card>
-              ))
-            : (
-              <>
-                <Card className={cn('p-0 transition-colors', filters.status === 'Tous' && 'ring-1 ring-primary/40')}>
-                  <button
-                    type="button"
-                    onClick={() => clearFilter('status')}
-                    className="block w-full rounded-[inherit] p-4 text-left hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    aria-pressed={filters.status === 'Tous' || undefined}
-                  >
-                    <span className="t-label block">{t('Total')}</span>
-                    <span className="mt-0.5 block text-[36px] font-semibold leading-none tabular-nums text-ink md:text-2xl md:leading-tight">{baseList.length}</span>
-                    <span className="t-caption mt-0.5 block">{t('tous statuts')}</span>
-                  </button>
-                </Card>
-                {topStatuses.map(([label, count]) => {
-                  const active = filters.status === label;
-                  return (
-                    <Card key={label} className={cn('p-0 transition-colors', active && 'ring-1 ring-primary/40')}>
-                      <button
-                        type="button"
-                        onClick={() => (active ? clearFilter('status') : setFilters({ status: label }))}
-                        className="block w-full rounded-[inherit] p-4 text-left hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        aria-pressed={active || undefined}
-                        title={active ? `${t('Retirer le filtre')} « ${t(label)} »` : `${t('Filtrer sur')} « ${t(label)} »`}
-                      >
-                        <span className="t-label flex items-center gap-1.5">
-                          <span className={cn('h-2 w-2 shrink-0 rounded-full', DOT_BY_TONE[statusTone(label)])} aria-hidden />
-                          <span className="truncate">{t(label)}</span>
-                        </span>
-                        <span className="mt-0.5 block text-[36px] font-semibold leading-none tabular-nums text-ink md:text-2xl md:leading-tight">{count}</span>
-                      </button>
-                    </Card>
-                  );
-                })}
-              </>
-            )}
-        </div>
-      )}
-
       {/* Filter toolbar (element-specs §2: Polaris filters — search first,
           clearly labelled, ≤ 3 promoted filters, applied filters as chips with
           clear-all; NN/g — order by importance; Carbon — search below the
@@ -682,7 +637,7 @@ export default function ConsultationClientPage() {
 
       <div className="space-y-3 max-md:hidden">
       <div className="flex flex-wrap items-center gap-2" data-tour="consult-filters">
-        <div className="relative max-w-sm flex-grow max-sm:w-full" data-tour="consult-search">
+        <div className="relative min-w-[12rem] max-w-sm flex-1 max-sm:w-full" data-tour="consult-search">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden />
           <Input
             className="pl-9"
@@ -704,7 +659,7 @@ export default function ConsultationClientPage() {
         </div>
 
         <Select value={filters.nature} onValueChange={v => setFilters({ nature: v })}>
-          <SelectTrigger className="w-[180px]" aria-label={t('Nature du dossier')} data-tour="consult-nature"><SelectValue placeholder={t('Nature du dossier')} /></SelectTrigger>
+          <SelectTrigger className="w-[150px] xl:w-[170px]" aria-label={t('Nature du dossier')} data-tour="consult-nature"><SelectValue placeholder={t('Nature du dossier')} /></SelectTrigger>
           <SelectContent>
             <SelectItem value="Toutes">{t('Toutes les natures')}</SelectItem>
             {filterNatures.map(n => <SelectItem key={n.id} value={n.label}>{t(n.label)}</SelectItem>)}
@@ -712,7 +667,7 @@ export default function ConsultationClientPage() {
         </Select>
 
         <Select value={filters.status} onValueChange={v => setFilters({ status: v })}>
-          <SelectTrigger className="w-[180px]" aria-label={t('Statut')} data-tour="consult-statut"><SelectValue placeholder={t('Statut')} /></SelectTrigger>
+          <SelectTrigger className="w-[150px] xl:w-[170px]" aria-label={t('Statut')} data-tour="consult-statut"><SelectValue placeholder={t('Statut')} /></SelectTrigger>
           <SelectContent className="max-h-[min(var(--radix-select-content-available-height,300px),300px)]">
             <SelectItem value="Tous">{t('Tous les statuts')}</SelectItem>
             {filterStatuses.map(s => (
@@ -728,7 +683,7 @@ export default function ConsultationClientPage() {
         </Select>
 
         <Select value={filters.compagnie} onValueChange={v => setFilters({ compagnie: v })}>
-          <SelectTrigger className="w-[180px]" aria-label={t('Compagnie')} data-tour="consult-compagnie"><SelectValue placeholder={t('Compagnie')} /></SelectTrigger>
+          <SelectTrigger className="w-[150px] xl:w-[170px]" aria-label={t('Compagnie')} data-tour="consult-compagnie"><SelectValue placeholder={t('Compagnie')} /></SelectTrigger>
           <SelectContent>
             <SelectItem value="Toutes">{t('Toutes les compagnies')}</SelectItem>
             {filterCompagnies.map(c => <SelectItem key={c.id} value={c.label}>{t(c.label)}</SelectItem>)}
@@ -736,7 +691,7 @@ export default function ConsultationClientPage() {
         </Select>
 
         <Select value={filters.typeDossier} onValueChange={v => setFilters({ typeDossier: v })}>
-          <SelectTrigger className="w-[180px]" aria-label={t('Type de dossier')}><SelectValue placeholder={t('Type de dossier')} /></SelectTrigger>
+          <SelectTrigger className="w-[150px] xl:w-[170px]" aria-label={t('Type de dossier')}><SelectValue placeholder={t('Type de dossier')} /></SelectTrigger>
           <SelectContent>
             <SelectItem value="Tous">{t('Tous les types')}</SelectItem>
             {filterTypesDossier.map(td => <SelectItem key={td.id} value={td.label}>{t(td.label)}</SelectItem>)}
@@ -747,7 +702,20 @@ export default function ConsultationClientPage() {
             dateFrom/dateTo strings), 8 px apart inside the cluster. The
             sliding tonal thumb carries the selection (SlidingThumb — the
             segmented-morph family, motion-spec addendum quater). */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Presets + range fold into one « Période » button (as on /dossiers). */}
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              size="sm"
+              className={cn('gap-1.5', (filters.datePreset || filters.dateFrom || filters.dateTo) && 'border-primary/40 bg-primary/[.06] text-ink')}
+            >
+              <CalendarDays className="h-4 w-4" aria-hidden />
+              {filters.datePreset === 'jour' ? t('Jour') : filters.datePreset === 'semaine' ? t('Semaine') : filters.datePreset === 'mois' ? t('Mois') : (filters.dateFrom || filters.dateTo) ? t('Personnalisé') : t('Période')}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-auto p-3">
+            <div className="flex flex-col items-start gap-3">
           <div className="relative isolate flex h-9 items-center gap-0.5 rounded-md bg-surface-2 p-0.5" role="group" aria-label={t('Période de requête')}>
             <SlidingThumb className="rounded-md bg-accent shadow-rim" deps={[filters.datePreset]} />
             {([['jour', 'Jour'], ['semaine', 'Semaine'], ['mois', 'Mois']] as const).map(([key, label]) => (
@@ -774,7 +742,9 @@ export default function ConsultationClientPage() {
             onDateFromChange={v => setDates({ dateFrom: v })}
             onDateToChange={v => setDates({ dateTo: v })}
           />
-        </div>
+            </div>
+          </PopoverContent>
+        </Popover>
 
         <div className="ms-auto flex items-center gap-1">
           <DropdownMenu>

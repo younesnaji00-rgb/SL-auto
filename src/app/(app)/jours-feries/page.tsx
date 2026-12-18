@@ -501,14 +501,31 @@ export default function JoursFeriesSettingsPage() {
         title={t('Jours fériés')}
         subtitle={t('Dates pendant lesquelles les délais ne sont pas comptés (compteur hors délai).')}
         count={loading ? undefined : sorted.length}
+        actions={
+          !isPhone && (
+            <Button onClick={() => setPhoneCreateOpen(true)} data-tour="jf-add">
+              <Plus className="h-4 w-4" aria-hidden />
+              {t('Ajouter des dates')}
+            </Button>
+          )
+        }
       />
 
       {/* PHONE — cards 1–3 (ajouter · importer depuis une image · importer des
           dates) re-parented into the « Nouveau jour férié » sheet (design
           991–998); inline from md up with the same 32 px rhythm. */}
-      <PhoneCreateHost isPhone={isPhone} open={phoneCreateOpen} onOpenChange={setPhoneCreateOpen} title={phoneCreateLabel} inlineClassName="space-y-8">
+      {/* Desktop (density pass 2026-12-18): the three cards open in a dialog
+          from « Ajouter des dates »; the list comes first on the page. */}
+      <PhoneCreateHost
+        isPhone={isPhone}
+        open={phoneCreateOpen}
+        onOpenChange={setPhoneCreateOpen}
+        title={isPhone ? phoneCreateLabel : t('Ajouter des dates')}
+        desktopDialog
+        dialogClassName="lg:max-w-3xl [&_[data-jf-card]]:border-0 [&_[data-jf-card]]:bg-transparent [&_[data-jf-card]]:shadow-none [&_[data-jf-card]>div]:px-0"
+      >
       {/* Card 1 — element-specs §5; inline add row is the original layout. */}
-      <Card data-tour="jf-add">
+      <Card data-jf-card>
         <CardHeader className="max-md:p-4 max-md:pb-2">
           <CardTitle className="t-heading">{t('Ajouter une date')}</CardTitle>
         </CardHeader>
@@ -559,7 +576,7 @@ export default function JoursFeriesSettingsPage() {
       </Card>
 
       {/* Card 2 — image import (title without the sparkle icon: owner rule 7). */}
-      <Card data-tour="jf-ai">
+      <Card data-tour="jf-ai" data-jf-card>
         <CardHeader className="max-md:p-4 max-md:pb-2">
           <CardTitle className="t-heading">{t('Importer depuis une image')}</CardTitle>
         </CardHeader>
@@ -576,7 +593,7 @@ export default function JoursFeriesSettingsPage() {
       </Card>
 
       {/* Card 3 — list import. */}
-      <Card data-tour="jf-bulk">
+      <Card data-tour="jf-bulk" data-jf-card>
         <CardHeader className="max-md:p-4 max-md:pb-2">
           <CardTitle className="t-heading">{t('Importer des dates')}</CardTitle>
         </CardHeader>

@@ -173,6 +173,8 @@ export interface PhoneCreateHostProps {
    * width (density pass 2026-12-18).
    */
   desktopDialog?: boolean;
+  /** Width/extra classes of that dialog (default `lg:max-w-lg`). */
+  dialogClassName?: string;
   /** Unsaved input: « × » / Escape / scrim ask before closing the dialog. */
   dirty?: boolean;
   onDiscard?: () => void;
@@ -184,14 +186,14 @@ export interface PhoneCreateHostProps {
  * sheet opened by the bar's « + » / the dashed button; elsewhere they render
  * where they always did.
  */
-export function PhoneCreateHost({ isPhone, open, onOpenChange, title, inlineClassName = 'contents', desktopDialog, dirty, onDiscard, children }: PhoneCreateHostProps) {
+export function PhoneCreateHost({ isPhone, open, onOpenChange, title, inlineClassName = 'contents', desktopDialog, dialogClassName, dirty, onDiscard, children }: PhoneCreateHostProps) {
   if (!isPhone && desktopDialog) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           dirty={dirty}
           onDiscard={onDiscard}
-          className="max-h-[calc(88vh/var(--app-zoom))] overflow-y-auto lg:max-w-lg"
+          className={cn('max-h-[calc(88vh/var(--app-zoom))] overflow-y-auto', dialogClassName ?? 'lg:max-w-lg')}
         >
           <DialogHeader>
             <DialogTitle className="t-title">{title}</DialogTitle>
