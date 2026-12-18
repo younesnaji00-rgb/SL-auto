@@ -11,14 +11,8 @@ export const utilisateursTutorial: PageTutorial = {
     {
       anchor: 'usr-create',
       title: 'Créer un compte',
-      body: "Nom complet et mot de passe : le nom sert d'identifiant de connexion.",
-      side: 'right',
-    },
-    {
-      anchor: 'usr-role',
-      title: 'Le rôle',
-      body: 'Il définit ce que la personne peut voir et faire.',
-      side: 'right',
+      body: "Nom complet, mot de passe et rôle : le nom sert d'identifiant de connexion, le rôle définit ce que la personne peut voir et faire.",
+      side: 'bottom',
     },
     {
       anchor: 'usr-search',

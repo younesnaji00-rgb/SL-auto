@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { RecordCard, type RecordCardProps } from '@/components/ui/record-card';
 import { FullScreenDialog } from '@/components/ui/full-screen-dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type { PhoneChipTone } from '@/components/layout/page-chrome';
 
 /* ------------------------------------------------------------------ */
@@ -166,6 +167,15 @@ export interface PhoneCreateHostProps {
    * form before `useIsPhone()` resolves.
    */
   inlineClassName?: string;
+  /**
+   * Off a phone, open the creation card in a dialog (same `open` state)
+   * instead of rendering it inline — the list then gets the page's whole
+   * width (density pass 2026-12-18).
+   */
+  desktopDialog?: boolean;
+  /** Unsaved input: « × » / Escape / scrim ask before closing the dialog. */
+  dirty?: boolean;
+  onDiscard?: () => void;
   children: React.ReactNode;
 }
 
@@ -174,7 +184,23 @@ export interface PhoneCreateHostProps {
  * sheet opened by the bar's « + » / the dashed button; elsewhere they render
  * where they always did.
  */
-export function PhoneCreateHost({ isPhone, open, onOpenChange, title, inlineClassName = 'contents', children }: PhoneCreateHostProps) {
+export function PhoneCreateHost({ isPhone, open, onOpenChange, title, inlineClassName = 'contents', desktopDialog, dirty, onDiscard, children }: PhoneCreateHostProps) {
+  if (!isPhone && desktopDialog) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent
+          dirty={dirty}
+          onDiscard={onDiscard}
+          className="max-h-[calc(88vh/var(--app-zoom))] overflow-y-auto lg:max-w-lg"
+        >
+          <DialogHeader>
+            <DialogTitle className="t-title">{title}</DialogTitle>
+          </DialogHeader>
+          {children}
+        </DialogContent>
+      </Dialog>
+    );
+  }
   if (!isPhone) return <div className={cn(inlineClassName, 'max-md:hidden')}>{children}</div>;
   return (
     <FullScreenDialog open={open} onOpenChange={onOpenChange} title={title} bodyClassName="space-y-6">

@@ -294,12 +294,14 @@ export function CreateDossierDialog({
         {/* Form — element-specs §9 (GOV.UK: visible label above each 40 px
             control, rows 16 apart, placeholder only as a format cue). */}
         <div className="grid gap-4 py-2">
+          {/* Réf + Compagnie share one row from md (density pass 2026-12-18). */}
+          <div className="grid gap-4 md:grid-cols-2">
           <div className="grid gap-1" data-tour="dos-create-reference">
             <Label htmlFor="create-reference">{t('Réf Dossier')} <span aria-hidden className="text-status-danger-fg">*</span></Label>
             <Input
               id="create-reference"
               {...INPUT_ID}
-              className="max-w-[16rem]"
+              className="max-md:max-w-[16rem]"
               value={reference}
               onChange={(e) => { setReference(e.target.value); clearError('reference'); }}
               disabled={isCreating}
@@ -330,12 +332,13 @@ export function CreateDossierDialog({
             </Select>
             {fieldError('compagnie')}
           </div>
+          </div>
 
           <div className="grid gap-1" data-tour="dos-create-role">
             <Label id="create-role-label">{t('Rôle')}</Label>
             {/* Three exclusive, short options: a segmented control on touch
                 (M3 "2 to 5 options"; LukeW "dropdowns are the UI of last
-                resort"), the rimmed radio cards on a desk. */}
+                resort"), the rimmed radio cards — side by side — on a desk. */}
             <Segmented
               className="md:hidden"
               aria-labelledby="create-role-label"
@@ -352,13 +355,13 @@ export function CreateDossierDialog({
               value={expertRole}
               onValueChange={(v) => setExpertRole(v as ExpertRole)}
               disabled={isCreating}
-              className="hidden gap-2 md:grid"
+              className="hidden gap-2 md:grid md:grid-cols-3"
             >
               {(['1er', '2eme', 'arbitre'] as ExpertRole[]).map((role) => (
                 <label
                   key={role}
                   htmlFor={`role-${role}`}
-                  className="flex cursor-pointer items-center gap-3 rounded-md border border-hairline bg-card p-3 transition-colors hover:bg-surface-2 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent/40"
+                  className="flex cursor-pointer items-center gap-2.5 rounded-md border border-hairline bg-card px-3 py-2 transition-colors hover:bg-surface-2 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent/40"
                 >
                   <RadioGroupItem value={role} id={`role-${role}`} />
                   <span className="text-sm font-medium text-ink">{t(EXPERT_ROLE_LABELS[role])}</span>
@@ -373,7 +376,7 @@ export function CreateDossierDialog({
             <section
               key={role}
               aria-label={t(EXPERT_ROLE_LABELS[role])}
-              className="grid gap-4 rounded-lg bg-surface-2 p-4"
+              className="grid gap-3 rounded-lg bg-surface-2 p-3 md:p-4"
             >
               <h3 className="t-heading">{t(EXPERT_ROLE_LABELS[role])}</h3>
               {/* Single column below sm; the desktop 2-up grid stays.

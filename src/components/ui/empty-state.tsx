@@ -35,7 +35,7 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
         ref={ref}
         className={cn(
           // 16 px side padding on phones (density §7 page margin).
-          "flex flex-col items-center justify-center gap-3 rounded-xl px-6 py-10 text-center max-md:px-4",
+          "flex flex-col items-center justify-center gap-2 rounded-xl px-6 py-6 text-center max-md:px-4",
           dashed ? "border border-dashed border-hairline-strong" : "bg-surface-2",
           className
         )}
@@ -46,7 +46,7 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
           // (surface-3 on the surface-2 well; surface-2 on a transparent frame).
           <div
             className={cn(
-              "flex h-10 w-10 items-center justify-center rounded-full text-ink-3 [&_svg]:h-5 [&_svg]:w-5",
+              "flex h-8 w-8 items-center justify-center rounded-full text-ink-3 [&_svg]:h-4 [&_svg]:w-4",
               dashed ? "bg-surface-2" : "bg-surface-3"
             )}
           >

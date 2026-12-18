@@ -476,32 +476,48 @@ export default function UtilisateursClientPage() {
         title={t('Utilisateurs')}
         subtitle={t('Ajouter, gérer et assigner des rôles aux utilisateurs.')}
         count={loading ? undefined : filteredUsers.length}
+        actions={
+          !isPhone && (
+            <Button onClick={() => setPhoneCreateOpen(true)} data-tour="usr-create">
+              <Plus className="h-4 w-4" aria-hidden />
+              {phoneCreateLabel}
+            </Button>
+          )
+        }
       />
 
       {/* Original two-column layout (3d5629a): inline creation form left,
           « Gérer » card right. On a phone the two stack and the ORDER flips —
           the list first (lookup is the phone job), the creation form after. */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+      {/* The list takes the whole width; « Nouvel utilisateur » opens the
+          creation form in a dialog (full-screen sheet on a phone). */}
+      <div className="grid grid-cols-1 gap-6">
         {/* PHONE — the same form re-parented into the « Nouvel utilisateur »
             full-screen sheet (design 991–998); inline from md up. */}
-        <PhoneCreateHost isPhone={isPhone} open={phoneCreateOpen} onOpenChange={setPhoneCreateOpen} title={phoneCreateLabel}>
-        <div className="max-md:order-2 md:col-span-1">
+        <PhoneCreateHost
+          isPhone={isPhone}
+          open={phoneCreateOpen}
+          onOpenChange={setPhoneCreateOpen}
+          title={phoneCreateLabel}
+          desktopDialog
+          dirty={form.formState.isDirty}
+          onDiscard={() => form.reset()}
+        >
+        <div>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
               {/* Content card — element-specs §5 (Material 3 cards: container +
                   one topic; NN/g cards: "a few short, related pieces"): glass
                   edge, 24 px padding, t-heading title, 16 px between blocks. */}
-              <Card data-tour="usr-create">
-                <CardHeader>
-                  <CardTitle className="t-heading">{t('Ajouter un utilisateur')}</CardTitle>
-                </CardHeader>
+              {/* The host's dialog / sheet carries the title and the frame. */}
+              <Card className="border-0 bg-transparent shadow-none">
                 {/* Form — element-specs §9 + addendum 4 (GOV.UK: "size inputs
                     to known lengths"; NN/g: field width matches the input):
                     chunked groups — identité / accès / affectations — rows 16
                     apart inside a group, 24 px between groups; password fields
                     content-sized, selects at their natural width; only the
                     name stays wide. Placeholders are format cues only. */}
-                <CardContent className="space-y-6">
+                <CardContent className="space-y-5 p-0">
                   {/* Identité */}
                   <div className="space-y-4">
                   <FormField
@@ -712,7 +728,7 @@ export default function UtilisateursClientPage() {
                 {/* Submit — element-specs §8 (GOV.UK: "use a default button for
                     the main call to action on a page"; Material 3: one filled
                     button per screen). THE page primary; label verb + noun. */}
-                <CardFooter>
+                <CardFooter className="px-0 pb-0 pt-5">
                   <Button type="submit" className="w-full" loading={isSubmitting}>
                     {isSubmitting ? t('Création…') : t("Ajouter l'utilisateur")}
                   </Button>
@@ -723,17 +739,10 @@ export default function UtilisateursClientPage() {
         </div>
         </PhoneCreateHost>
 
-        <div className="max-md:order-1 md:col-span-2">
+        <div>
           <Card className="overflow-hidden max-md:border-0 max-md:bg-transparent max-md:shadow-none">
-            <CardHeader className="max-md:hidden">
-              <CardTitle className="t-heading flex items-center gap-2">
-                {/* Section anchor chip (neutral — terracotta = time, 2026-09-02) — addendum 1b: ONE IconChip beside the
-                    section that anchors the page. */}
-                <IconChip><UserIcon /></IconChip>
-                {t('Gérer les utilisateurs')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 max-md:p-0">
+            {/* No « Gérer les utilisateurs » header: the page title already says it. */}
+            <CardContent className="space-y-4 pt-4 md:pt-5 max-md:p-0">
               {/* PHONE — 48 px sticky search row; the rôle filter moves into
                   the « Filtres » sheet. */}
               {/* Direct children of the card body — a `position: sticky` row
@@ -902,7 +911,7 @@ export default function UtilisateursClientPage() {
                           <EmptyState
                             icon={<UserIcon />}
                             title={hasActiveFilters ? t('Aucun utilisateur ne correspond') : t('Ajouter le premier utilisateur')}
-                            description={hasActiveFilters ? t('Effacez la recherche ou le filtre de rôle.') : t('Le formulaire « Ajouter un utilisateur » crée le compte et son identifiant.')}
+                            description={hasActiveFilters ? t('Effacez la recherche ou le filtre de rôle.') : t('« Nouvel utilisateur » crée le compte et son identifiant.')}
                             action={
                               hasActiveFilters ? (
                                 <Button variant="tonal" onClick={clearAllFilters}>{t('Effacer les filtres')}</Button>

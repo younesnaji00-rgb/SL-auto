@@ -1456,7 +1456,7 @@ export function DevisEditor({
           <CollapsibleTrigger asChild>
             <button
               type="button"
-              className="flex w-full items-center justify-between gap-3 rounded-t-xl px-6 py-4 text-left transition-colors hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex w-full items-center justify-between gap-3 rounded-t-xl px-4 py-2.5 text-left transition-colors hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={infoCardOpen ? t("Replier les informations") : t("Déplier les informations")}
             >
               <span className="flex items-center gap-2">
@@ -1471,34 +1471,35 @@ export function DevisEditor({
             </button>
           </CollapsibleTrigger>
           <CollapsibleContent>
-        <div className="grid grid-cols-1 gap-x-6 gap-y-6 p-6 pt-2 md:grid-cols-2">
-          <p className="t-caption -mb-3 md:col-span-2">{t("Reprises du dossier et du document du garage.")}</p>
-          <div className="flex flex-col gap-3">
-            <h3 className="t-heading">{t("Véhicule")}</h3>
+        {/* Dense read-only block (density pass 2026-12-18): 24 px rows. */}
+        <div className="grid grid-cols-1 gap-x-8 gap-y-3 px-4 pb-4 md:grid-cols-2">
+          <p className="t-caption md:col-span-2">{t("Reprises du dossier et du document du garage.")}</p>
+          <div className="flex flex-col gap-0.5">
+            <h3 className="text-[13px] font-semibold text-ink">{t("Véhicule")}</h3>
             {HEADER_FIELDS_LEFT.map((f) => (
               <HeaderField
                 key={f.key}
                 label={t(f.label)}
                 value={header[f.key] || ''}
-                className={f.groupStart ? 'mt-3' : undefined}
+                className={f.groupStart ? 'mt-1.5' : undefined}
               />
             ))}
           </div>
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-0.5">
             {/* Second group label goes without a chip (terracotta is spent). */}
-            <h3 className="t-heading">{t("Client")}</h3>
+            <h3 className="text-[13px] font-semibold text-ink">{t("Client")}</h3>
             {HEADER_FIELDS_RIGHT.map((f) => (
               <HeaderField
                 key={f.key}
                 label={t(f.label)}
                 value={header[f.key] || ''}
-                className={f.groupStart ? 'mt-3' : undefined}
+                className={f.groupStart ? 'mt-1.5' : undefined}
               />
             ))}
             {/* Short related fields share a row (§9: "code postal / ville" rule)
                 when the column has room for both; below 2 × 13rem (phone,
                 tablet) they stack, so the date is never squeezed to 30 px. */}
-            <div className="flex flex-wrap gap-x-4 gap-y-3">
+            <div className="flex flex-wrap gap-x-4 gap-y-0.5">
               <HeaderField label={t("Devis N°")} value={header.devisNumero} className="min-w-[13rem] flex-1" />
               <HeaderField label={t("Date")} value={header.dateDevis} className="min-w-[13rem] flex-1" />
             </div>
@@ -2328,7 +2329,7 @@ function HeaderField({ label, value, className }: {
   return (
     <dl className={cn('grid min-w-0 grid-cols-[110px_1fr] items-center gap-2', className)}>
       <dt className="t-label truncate">{label}</dt>
-      <dd className={cn('flex min-h-9 min-w-0 items-center text-sm', shown ? 'font-semibold text-ink' : 'text-ink-3')}>
+      <dd className={cn('flex min-h-6 min-w-0 items-center text-[13px]', shown ? 'font-semibold text-ink' : 'text-ink-3')}>
         <span className="min-w-0 break-words">{shown || '—'}</span>
       </dd>
     </dl>

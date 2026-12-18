@@ -11,7 +11,7 @@ import { useDossiers } from '@/hooks/use-dossiers';
 import { useStorage, useFirestore } from '@/firebase';
 import { doc, updateDoc, writeBatch } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -496,7 +496,7 @@ export default function CompagniesClientPage() {
           // card title, one-line description, "Gérer les sinistres" affordance.
           // 1-up with a 16 px gutter on phones (density §7); the card's own
           // padding drops from 24 to 16 below md.
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3" aria-label={t('Compagnies partenaires')} data-tour="cie-grid">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3" aria-label={t('Compagnies partenaires')} data-tour="cie-grid">
             {compagnies.map((c) => (
               <li key={c.id} className="min-w-0">
                 <Card
@@ -513,33 +513,22 @@ export default function CompagniesClientPage() {
                     }
                   }}
                 >
-                  {/* Decorative watermark: ink-4 at low opacity (never a hue). */}
-                  <div className="pointer-events-none absolute right-0 top-0 p-4 text-ink-4 opacity-20 transition-opacity group-hover:opacity-40 motion-reduce:transition-none" aria-hidden>
-                    <Building2 className="h-20 w-20" />
-                  </div>
-                  <CardHeader className="gap-4 space-y-0 pb-4 max-md:p-4 max-md:pb-3">
-                    <div className="flex items-center justify-between">
-                      <LogoTile
-                        compagnie={c}
-                        failed={logoErrors.has(c.id)}
-                        onFail={() => markLogoFailed(c.id)}
-                        onUpload={(file) => handleLogoUpload(c.id, file)}
-                      />
-                      <ChevronRight className="h-5 w-5 shrink-0 text-ink-4 transition-[transform,color] group-hover:translate-x-0.5 group-hover:text-ink motion-reduce:transition-none" aria-hidden />
+                  {/* One row per compagnie (density pass 2026-12-18): logo ·
+                      name + « Gérer les sinistres » · Attribuer · chevron. */}
+                  <CardContent className="flex items-center gap-3 p-3">
+                    <LogoTile
+                      compagnie={c}
+                      failed={logoErrors.has(c.id)}
+                      onFail={() => markLogoFailed(c.id)}
+                      onUpload={(file) => handleLogoUpload(c.id, file)}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <h2 className="truncate text-[15px] font-semibold text-ink">{c.nom}</h2>
+                      <p className="t-caption flex items-center gap-1 truncate">
+                        <FileText className="h-3 w-3 shrink-0" aria-hidden />
+                        {t('Gérer les sinistres')}
+                      </p>
                     </div>
-                    <div className="min-w-0">
-                      {/* Card title = t-title (20/600 Outfit — a title, not a number). */}
-                      <h2 className="t-title truncate">{c.nom}</h2>
-                      <CardDescription className="t-caption mt-1">{t("Visualiser l'activité globale")}</CardDescription>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="flex flex-wrap items-center justify-between gap-2 max-md:px-4 max-md:pb-4">
-                    {/* Affordance pill (§11 count-pill surface + the light rim
-                        on a raised pill): the card itself is the link. */}
-                    <span className="t-caption inline-flex w-fit items-center gap-2 rounded-full bg-surface-3 px-3 py-1.5 font-medium text-ink-2 shadow-rim">
-                      <FileText className="h-3 w-3" aria-hidden />
-                      {t('Gérer les sinistres')}
-                    </span>
                     {canAddCompagnie && (
                       <Button
                         size="sm"
@@ -556,6 +545,7 @@ export default function CompagniesClientPage() {
                         {t('Attribuer')}
                       </Button>
                     )}
+                    <ChevronRight className="h-4 w-4 shrink-0 text-ink-4 transition-[transform,color] group-hover:translate-x-0.5 group-hover:text-ink motion-reduce:transition-none" aria-hidden />
                   </CardContent>
                 </Card>
               </li>

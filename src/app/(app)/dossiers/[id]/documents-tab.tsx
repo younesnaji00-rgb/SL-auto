@@ -921,7 +921,7 @@ export default function DocumentsTab({ dossierId, title = 'Documents', primaryAc
                     aria-label={t('Ajouter un autre document')}
                   >
                     <Plus className="h-5 w-5 text-ink-3 transition-colors duration-150 group-hover/socket:text-ink" aria-hidden />
-                    <span className="t-body-sm font-medium text-ink-2 transition-colors duration-150 group-hover/socket:text-ink">
+                    <span className="t-body-sm min-w-0 flex-1 font-medium text-ink-2 transition-colors duration-150 group-hover/socket:text-ink">
                       {t('Autre document')}
                     </span>
                     <span className="t-caption">{t('Déposer')}</span>
