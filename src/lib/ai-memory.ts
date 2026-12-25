@@ -8,8 +8,8 @@ import 'server-only';
  *
  *   ai_examples            — one doc per classified file the user confirmed,
  *                            corrected or labelled by hand. Holds a short
- *                            summary + the most identifying text + a 768-d
- *                            embedding. Retrieved by vector similarity and
+ *                            summary + the most identifying text. The closest
+ *                            ones (shared words, lib/example-similarity.ts) are
  *                            injected as few-shot examples when classifying.
  *
  *   ai_field_corrections   — one doc per field the user changed after an AI
@@ -17,18 +17,16 @@ import 'server-only';
  *                            Aggregated per compagnie into prompt guidance for
  *                            /api/scan-document.
  *
- * Vector search needs a Firestore vector index on `ai_examples.embedding`
- * (see firestore.indexes.json). Until it is deployed, retrieval falls back to
- * the most recent examples so the feature degrades gracefully.
+ * Examples written before December 2026 also carry an `embedding` made by
+ * Gemini. Claude has no embedding model, so nothing reads or writes it now.
  */
 
-import { ai } from '@/ai/genkit';
-import { googleAI } from '@genkit-ai/google-genai';
-import { FieldValue, Timestamp } from 'firebase-admin/firestore';
+import { Timestamp } from 'firebase-admin/firestore';
 import { adminDb } from '@/lib/firebase-admin';
+import { mostSimilar } from '@/lib/example-similarity';
 
-export const EMBED_DIMS = 768; // Firestore vectors max out at 2048; 768 keeps docs small.
-const EMBEDDER = googleAI.embedder('gemini-embedding-001');
+// How far back the search for similar examples goes.
+const EXAMPLE_POOL = 300;
 
 export interface AiExample {
   id: string;
@@ -38,7 +36,6 @@ export interface AiExample {
   summary: string;
   keyText: string;
   fileName?: string;
-  distance?: number;
   at?: Date | null;
 }
 
@@ -48,19 +45,6 @@ export interface FieldCorrection {
   after: string | null;
   compagnie?: string | null;
   count: number;
-}
-
-export async function embedText(text: string): Promise<number[]> {
-  const clean = (text || '').replace(/\s+/g, ' ').trim().slice(0, 4000);
-  if (!clean) return [];
-  const res = await ai.embed({
-    embedder: EMBEDDER,
-    content: clean,
-    options: { outputDimensionality: EMBED_DIMS, taskType: 'RETRIEVAL_DOCUMENT' } as any,
-  });
-  const first = Array.isArray(res) ? res[0] : (res as any);
-  const vec: number[] = first?.embedding ?? [];
-  return vec.length > EMBED_DIMS ? vec.slice(0, EMBED_DIMS) : vec;
 }
 
 export function exampleText(summary: string, keyText: string): string {
@@ -81,13 +65,6 @@ export async function storeExample(input: {
   compagnie?: string | null;
 }): Promise<string> {
   const db = adminDb();
-  const text = exampleText(input.summary, input.keyText);
-  let embedding: number[] = [];
-  try {
-    embedding = await embedText(text);
-  } catch (err) {
-    console.warn('[ai-memory] embedding failed; storing example without vector', err);
-  }
   const ref = db.collection('ai_examples').doc();
   await ref.set({
     docType: input.docType,
@@ -101,51 +78,24 @@ export async function storeExample(input: {
     docId: input.docId ?? null,
     uid: input.uid ?? null,
     compagnie: input.compagnie ?? null,
-    ...(embedding.length ? { embedding: FieldValue.vector(embedding), dims: embedding.length } : {}),
     at: Timestamp.now(),
   });
   return ref.id;
 }
 
-/**
- * Nearest examples for a query text. Vector search first; if the index is not
- * deployed yet (or embedding fails) fall back to the latest examples so the
- * classifier still benefits from recent corrections.
- */
+/** The past examples closest to a document, among the most recent ones. */
 export async function retrieveSimilarExamples(queryText: string, k = 6): Promise<AiExample[]> {
-  const db = adminDb();
-  const col = db.collection('ai_examples');
-  let vec: number[] = [];
   try {
-    vec = await embedText(queryText);
+    const snap = await adminDb()
+      .collection('ai_examples')
+      .orderBy('at', 'desc')
+      .limit(EXAMPLE_POOL)
+      .select('docType', 'predicted', 'kind', 'summary', 'keyText', 'fileName', 'at')
+      .get();
+    const pool = snap.docs.map((d) => toExample(d.id, d.data()));
+    return mostSimilar(queryText, pool, (e) => exampleText(e.summary, e.keyText), k);
   } catch (err) {
-    console.warn('[ai-memory] query embedding failed', err);
-  }
-  if (vec.length) {
-    try {
-      const snap = await (col as any)
-        .findNearest({
-          vectorField: 'embedding',
-          queryVector: FieldValue.vector(vec),
-          limit: k,
-          distanceMeasure: 'COSINE',
-          distanceResultField: 'vector_distance',
-        })
-        .get();
-      return snap.docs.map((d: any) => toExample(d.id, d.data()));
-    } catch (err) {
-      console.warn('[ai-memory] vector search unavailable (index missing?) — falling back to recent examples', err);
-    }
-  }
-  try {
-    const snap = await col.orderBy('at', 'desc').limit(k * 3).get();
-    // Prefer corrections (they carry the most signal), then most recent.
-    return snap.docs
-      .map((d) => toExample(d.id, d.data()))
-      .sort((a, b) => (a.kind === 'correction' ? -1 : 0) - (b.kind === 'correction' ? -1 : 0))
-      .slice(0, k);
-  } catch (err) {
-    console.warn('[ai-memory] fallback retrieval failed', err);
+    console.warn('[ai-memory] example retrieval failed', err);
     return [];
   }
 }
@@ -159,7 +109,6 @@ function toExample(id: string, data: FirebaseFirestore.DocumentData): AiExample 
     summary: data.summary ?? '',
     keyText: data.keyText ?? '',
     fileName: data.fileName ?? undefined,
-    distance: typeof data.vector_distance === 'number' ? data.vector_distance : undefined,
     at: data.at?.toDate?.() ?? null,
   };
 }

@@ -1,4 +1,4 @@
-# Gemini extraction evals
+# AI extraction evals
 
 Purpose: before shipping a prompt change to `/api/scan-document`, `/api/scan-devis`, or `/api/scan-rapport`, run the batch here to see if extraction accuracy regressed.
 

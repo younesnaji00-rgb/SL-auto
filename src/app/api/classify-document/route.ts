@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ai } from '@/ai/genkit';
+import { generateText } from '@/ai/claude';
 import { parseAiJson } from '@/lib/ai-json';
-import { withAiRetry } from '@/lib/ai-retry';
 import { requireAuth, authErrorResponse } from '@/lib/require-auth';
 import { DOC_CLASSES, DOC_CLASS_LABELS } from '@/lib/doc-classes';
 import { exampleText, formatExamplesForPrompt, retrieveSimilarExamples } from '@/lib/ai-memory';
@@ -36,14 +35,12 @@ export async function POST(req: NextRequest) {
     ].filter(Boolean).join('\n');
 
     // ── Pass 1: describe + preliminary class ─────────────────────────────
-    const { text: t1 } = await withAiRetry(
-      () =>
-        ai.generate({
-          model: 'googleai/gemini-3-flash-preview',
-          config: { responseMimeType: 'application/json', temperature: 0.1 },
-          prompt: [
-            {
-              text: `Tu classes des fichiers déposés dans un dossier d'expertise automobile (assurance, Maroc). Réponds en JSON strict, sans markdown.
+    const { text: t1 } = await generateText({
+      label: 'classify-document:describe',
+      effort: 'low',
+      prompt: [
+        {
+          text: `Tu classes des fichiers déposés dans un dossier d'expertise automobile (assurance, Maroc). Réponds en JSON strict, sans markdown.
 
 CLASSES POSSIBLES (utilise EXACTEMENT l'un de ces libellés) :
 ${classList}
@@ -61,12 +58,10 @@ Renvoie :
 }
 
 RÈGLES : « Facture Garage » exige une mention explicite de facture (numéro de facture, « Facture », TVA acquittée). Un chiffrage sans cette mention est un « Devis Garage ». Une capture d'écran de portail assureur est une « Lettre de mission ». Une photo sans texte structuré est « Photo du véhicule », sauf si elle montre clairement un compteur (« Kilométrage ») ou une plaque constructeur/VIN (« Numéro de chassis »). En cas de doute réel, baisse la confiance plutôt que d'inventer.`,
-            },
-            { media: { url: `data:${contentType};base64,${fileBase64}` } },
-          ],
-        }),
-      { label: 'classify-document:describe' },
-    );
+        },
+        { media: { url: `data:${contentType};base64,${fileBase64}` } },
+      ],
+    });
     const p1 = parseAiJson<any>(t1 || '');
     if (!p1.ok) {
       return NextResponse.json({ error: 'Réponse IA illisible.', raw: p1.snippet }, { status: 422 });
@@ -79,12 +74,10 @@ RÈGLES : « Facture Garage » exige une mention explicite de facture (numéro d
 
     let final = prelim;
     if (examples.length > 0) {
-      const { text: t2 } = await withAiRetry(
-        () =>
-          ai.generate({
-            model: 'googleai/gemini-3-flash-preview',
-            config: { responseMimeType: 'application/json', temperature: 0 },
-            prompt: `Tu affines la classification d'un document d'expertise automobile. Réponds en JSON strict {"docType": string, "confidence": number, "rationale": string}.
+      const { text: t2 } = await generateText({
+        label: 'classify-document:refine',
+        effort: 'low',
+        prompt: `Tu affines la classification d'un document d'expertise automobile. Réponds en JSON strict {"docType": string, "confidence": number, "rationale": string}.
 
 CLASSES POSSIBLES : ${DOC_CLASS_LABELS.map((l) => `« ${l} »`).join(', ')}.
 
@@ -96,9 +89,7 @@ Première proposition de l'IA : « ${prelim.docType} » (confiance ${prelim.conf
 ${formatExamplesForPrompt(examples)}
 
 Si un exemple corrigé ressemble fortement au document (même émetteur, mêmes mentions), suis la classe corrigée par l'utilisateur. Sinon garde la première proposition. Donne une confiance honnête.`,
-          }),
-        { label: 'classify-document:refine' },
-      );
+      });
       const p2 = parseAiJson<any>(t2 || '');
       if (p2.ok && p2.data?.docType && DOC_CLASS_LABELS.includes(String(p2.data.docType))) {
         final = {

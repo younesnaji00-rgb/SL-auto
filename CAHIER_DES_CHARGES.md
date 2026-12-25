@@ -405,7 +405,7 @@ L'utilisateur peut basculer entre un affichage clair (fond blanc) et un affichag
 | Firestore | Base de données en temps réel |
 | Firebase Storage | Stockage des photos, documents et PDFs |
 | Firebase App Hosting | Hébergement de l'application |
-| Google Gemini (IA) | Scan de documents, reconstruction, recherche intelligente |
+| Claude, Anthropic (IA) | Scan de documents, reconstruction, recherche intelligente |
 | Nodemailer | Envoi d'emails |
 
 **Traitement des Documents**

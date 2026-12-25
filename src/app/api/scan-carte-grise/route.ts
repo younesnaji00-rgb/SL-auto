@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ai } from '@/ai/genkit';
+import { generateText } from '@/ai/claude';
 import { parseAiJson } from '@/lib/ai-json';
-import { withAiRetry } from '@/lib/ai-retry';
 import { transliterateArabic } from '@/lib/transliterate-arabic';
 import { requireAuth, authErrorResponse } from '@/lib/require-auth';
 import { BRAND } from '@/lib/brand';
@@ -54,14 +53,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Fichier manquant.' }, { status: 400 });
     }
 
-    const { text } = await withAiRetry(
-      () =>
-        ai.generate({
-          model: 'googleai/gemini-3-flash-preview',
-          config: { responseMimeType: 'application/json' },
-          prompt: [
-            {
-              text: `${CG_MARKET}
+    const { text } = await generateText({
+      label: 'scan-carte-grise',
+      effort: 'low',
+      prompt: [
+        {
+          text: `${CG_MARKET}
 
 SCHÉMA JSON STRICT:
 {
@@ -75,16 +72,14 @@ RÈGLES STRICTES:
 3. Confiance ≥ 90% pour remplir un champ. En cas de doute, mets null.
 4. Ne pas confondre avec le numéro de chassis (VIN, 17 caractères), un numéro de police d'assurance, ou un numéro de série moteur.
 5. \`previousRegistration\` ne peut jamais être identique à \`registration\` — si c'est le cas, mets-le à null.`,
-            },
-            {
-              media: {
-                url: `data:${contentType || 'image/jpeg'};base64,${fileBase64}`,
-              },
-            },
-          ],
-        }),
-      { label: 'scan-carte-grise' },
-    );
+        },
+        {
+          media: {
+            url: `data:${contentType || 'image/jpeg'};base64,${fileBase64}`,
+          },
+        },
+      ],
+    });
 
     const parsed = parseAiJson<any>(text || '');
     if (!parsed.ok) {

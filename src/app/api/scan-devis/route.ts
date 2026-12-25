@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ai } from '@/ai/genkit';
+import { generateText } from '@/ai/claude';
 import { formatFr, numOrNull, qteFromScan } from '@/lib/devis-schema';
 import { parseAiJson } from '@/lib/ai-json';
-import { withAiRetry } from '@/lib/ai-retry';
 import { requireAuth, authErrorResponse } from '@/lib/require-auth';
 import { classifyAiError, DEVIS_SCAN_MESSAGES } from '@/lib/ai-error';
 import { BRAND } from '@/lib/brand';
@@ -44,9 +43,8 @@ export async function POST(req: NextRequest) {
 
     const dataUri = `data:${contentType || 'application/pdf'};base64,${fileBase64}`;
 
-    const { text } = await withAiRetry(() => ai.generate({
-      model: 'googleai/gemini-3-flash-preview',
-      config: { responseMimeType: 'application/json' },
+    const { text } = await generateText({
+      label: 'scan-devis',
       prompt: [
         {
           text: `Tu es un système d'extraction de données de haute précision spécialisé dans les DEVIS et FACTURES DE GARAGE automobiles ${DEVIS_MARKET.country}. Tu travailles pour un cabinet d'expertise d'assurance. La précision est CRITIQUE.
@@ -131,7 +129,7 @@ Conserve les marqueurs textuels comme "S/R" dans le champ "designation" si ils y
         },
         { media: { url: dataUri } },
       ],
-    }), { label: 'scan-devis' });
+    });
 
     const parsed = parseAiJson<any>(text || '');
     if (!parsed.ok) {
@@ -198,7 +196,7 @@ Conserve les marqueurs textuels comme "S/R" dans le champ "designation" si ils y
       }
     });
 
-    // Cross-check the header total H.T if Gemini returned one.
+    // Cross-check the header total H.T if the AI returned one.
     const headerTotalHT = numOrNull(header.totalHT);
     if (typeof headerTotalHT === 'number') {
       const computedTotalHT = rowsWithReported.reduce(
@@ -229,7 +227,7 @@ Conserve les marqueurs textuels comme "S/R" dans le champ "designation" si ils y
     const authResp = authErrorResponse(error);
     if (authResp) return authResp;
     console.error('[/api/scan-devis] Error:', error?.message ?? 'unknown', error?.code ?? '');
-    // Google's raw text (« 402 Payment Required … ») stays in the log; the
+    // The raw text (« 402 Payment Required … ») stays in the log; the
     // editor gets one French sentence (QA Chiffreur #012, as QA 070 for plates).
     const kind = classifyAiError(error);
     return NextResponse.json(

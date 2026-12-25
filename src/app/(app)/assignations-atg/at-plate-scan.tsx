@@ -16,7 +16,7 @@ export interface PlateScanResult {
 }
 
 /**
- * "Photographier la plaque → Gemini lit le matricule" step shared by the two
+ * "Photographier la plaque → l'IA lit le matricule" step shared by the two
  * AT self-service flows. `trigger()` opens the phone's native camera directly
  * (a `capture` file input — autofocus/flash/zoom, and no `position:fixed`
  * overlay that a transformed Radix DialogContent would clip). On a computer,

@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Shared schema for the /api/scan-document extraction output.
  *
  * Used by:
- * - the API route (runtime validation of Gemini's response)
+ * - the API route (runtime validation of the AI's response)
  * - the dossier creation form (typed field access)
  * - future eval scripts (to validate `expected/*.json` fixtures match the current shape)
  */
@@ -71,7 +71,7 @@ export const ScanDocumentOutput = z.object({
 export type ScanDocumentOutput = z.infer<typeof ScanDocumentOutput>;
 
 /**
- * Safely parse the raw JSON Gemini returns. Returns null on shape mismatch
+ * Safely parse the raw JSON the AI returns. Returns null on shape mismatch
  * so the caller can fall back to partial extraction instead of crashing.
  */
 export function parseScanDocumentOutput(raw: unknown): ScanDocumentOutput | null {

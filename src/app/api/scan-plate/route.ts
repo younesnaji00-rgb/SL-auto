@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ai } from '@/ai/genkit';
+import { generateText } from '@/ai/claude';
 import { parseAiJson } from '@/lib/ai-json';
-import { withAiRetry } from '@/lib/ai-retry';
 import { PLATE_SCAN_MESSAGES, classifyAiError } from '@/lib/ai-error';
 import { transliterateArabic } from '@/lib/transliterate-arabic';
 import { requireAuth, authErrorResponse } from '@/lib/require-auth';
@@ -24,6 +23,7 @@ const PLATE_MARKET_MA = {
 - Plaques temporaires: préfixe ou suffixe "WW" ou "W" suivi de chiffres.
 - Ancien format: uniquement numérique.
 - La plaque se lit de gauche à droite: chiffres, puis lettre, puis chiffres.
+- Véhicule immatriculé à l'étranger: la plaque suit un autre format. Lis-la aussi, et renvoie-la telle qu'elle apparaît (exemple: "AB-123-CD").
 
 FORMAT DE SORTIE:
 Renvoie les trois parties séparées par des tirets, exemple: "12345-ب-6" ou "12345-B-6". Garde la lettre telle qu'elle apparaît (arabe ou latine). Pour une plaque WW: "WW-123456". Pour l'ancien format numérique: les chiffres tels quels.`,
@@ -54,14 +54,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Fichier manquant.' }, { status: 400 });
     }
 
-    const { text } = await withAiRetry(
-      () =>
-        ai.generate({
-          model: 'googleai/gemini-3-flash-preview',
-          config: { responseMimeType: 'application/json' },
-          prompt: [
-            {
-              text: `${PLATE_MARKET.intro}
+    const { text } = await generateText({
+      label: 'scan-plate',
+      effort: 'low',
+      prompt: [
+        {
+          text: `${PLATE_MARKET.intro}
 
 TÂCHE:
 La photo montre un véhicule (ou une plaque en gros plan). Lis le numéro de la plaque d'immatriculation et renvoie-le dans "registration".
@@ -80,16 +78,14 @@ RÈGLES STRICTES:
 3. Si plusieurs véhicules sont visibles, lis la plaque la plus grande / la plus centrée.
 4. Ne confonds pas avec un autocollant, une vignette, un numéro de taxi peint sur la carrosserie ou un numéro de téléphone.
 5. "confidence": "high" seulement si chaque caractère est net et sans ambiguïté, sinon "low".`,
-            },
-            {
-              media: {
-                url: `data:${contentType || 'image/jpeg'};base64,${fileBase64}`,
-              },
-            },
-          ],
-        }),
-      { label: 'scan-plate' },
-    );
+        },
+        {
+          media: {
+            url: `data:${contentType || 'image/jpeg'};base64,${fileBase64}`,
+          },
+        },
+      ],
+    });
 
     const parsed = parseAiJson<any>(text || '');
     if (!parsed.ok) {
@@ -111,7 +107,7 @@ RÈGLES STRICTES:
     const authResp = authErrorResponse(error);
     if (authResp) return authResp;
     console.error('[/api/scan-plate] Error:', error?.message ?? 'unknown', error?.code ?? '');
-    // QA bug 070: Google's raw error (« 402 Payment Required ») reached the
+    // QA bug 070: the raw provider error (« 402 Payment Required ») reached the
     // screen. One French sentence instead; the detail stays in the log.
     const kind = classifyAiError(error);
     return NextResponse.json(

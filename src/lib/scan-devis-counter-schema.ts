@@ -36,8 +36,8 @@ export const ScanDevisCounterOutput = z.object({
 });
 export type ScanDevisCounterOutput = z.infer<typeof ScanDevisCounterOutput>;
 
-/** Shape Gemini is asked to return — before server-side rowId binding. */
-export const GeminiRawOutput = z.object({
+/** Shape the AI is asked to return — before server-side rowId binding. */
+export const AiRawOutput = z.object({
   matches: z.array(
     z.object({
       designation: z.string(),
@@ -53,4 +53,4 @@ export const GeminiRawOutput = z.object({
   ).default([]),
   totalHandwritten: CounterTotals.nullable().default(null),
 });
-export type GeminiRawOutput = z.infer<typeof GeminiRawOutput>;
+export type AiRawOutput = z.infer<typeof AiRawOutput>;

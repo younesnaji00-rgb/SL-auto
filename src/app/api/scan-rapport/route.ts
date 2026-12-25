@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ai } from '@/ai/genkit';
+import { generateText } from '@/ai/claude';
 import { parseAiJson } from '@/lib/ai-json';
-import { withAiRetry } from '@/lib/ai-retry';
 import { requireAuth, authErrorResponse } from '@/lib/require-auth';
 import { BRAND } from '@/lib/brand';
 
@@ -41,9 +40,8 @@ export async function POST(req: NextRequest) {
 
     const dataUri = `data:${contentType || 'image/jpeg'};base64,${fileBase64}`;
 
-    const { text } = await withAiRetry(() => ai.generate({
-      model: 'googleai/gemini-3-flash-preview',
-      config: { responseMimeType: 'application/json' },
+    const { text } = await generateText({
+      label: 'scan-rapport',
       prompt: [
         {
           text: `Tu es un système d'extraction de données de haute précision spécialisé dans les rapports d'expertise automobile ${RAPPORT_MARKET.country}. Tu analyses des factures de réparation, devis, rapports d'expertise, ou documents similaires pour en extraire les données structurées.
@@ -114,7 +112,7 @@ RÈGLES STRICTES:
         },
         { media: { url: dataUri } }
       ]
-    }), { label: 'scan-rapport' });
+    });
 
     const parsed = parseAiJson<any>(text || '');
     if (!parsed.ok) {

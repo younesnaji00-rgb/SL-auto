@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ai } from '@/ai/genkit';
+import { generateText } from '@/ai/claude';
 import { parseAiJson } from '@/lib/ai-json';
-import { withAiRetry } from '@/lib/ai-retry';
 import { requireAuth, authErrorResponse } from '@/lib/require-auth';
 
 /**
@@ -49,14 +48,11 @@ export async function POST(req: NextRequest) {
         : null,
     ].filter(Boolean).join('\n');
 
-    const { text } = await withAiRetry(
-      () =>
-        ai.generate({
-          model: 'googleai/gemini-3-flash-preview',
-          config: { responseMimeType: 'application/json' },
-          prompt: [
-            {
-              text: `Tu lis des photos prises par un expert automobile sur un véhicule sinistré (${usable.length} photo(s), numérotées dans l'ordre à partir de 0). La plupart montrent des dégâts : ignore-les. Cherche seulement :
+    const { text } = await generateText({
+      label: 'scan-vehicle-ids',
+      prompt: [
+        {
+          text: `Tu lis des photos prises par un expert automobile sur un véhicule sinistré (${usable.length} photo(s), numérotées dans l'ordre à partir de 0). La plupart montrent des dégâts : ignore-les. Cherche seulement :
 ${tasks}
 
 SCHÉMA JSON STRICT:
@@ -73,14 +69,12 @@ RÈGLES STRICTES:
 5. Ne confonds pas le VIN avec la plaque d'immatriculation, un numéro de pièce, un code peinture ou un numéro de moteur.
 6. "photo": l'index de la photo d'où vient la valeur.
 7. "confidence": "high" seulement si chaque caractère est net et sans ambiguïté, sinon "low".`,
-            },
-            ...usable.map((f) => ({
-              media: { url: `data:${f.contentType || 'image/jpeg'};base64,${f.fileBase64}` },
-            })),
-          ],
-        }),
-      { label: 'scan-vehicle-ids' },
-    );
+        },
+        ...usable.map((f) => ({
+          media: { url: `data:${f.contentType || 'image/jpeg'};base64,${f.fileBase64}` },
+        })),
+      ],
+    });
 
     const parsed = parseAiJson<any>(text || '');
     if (!parsed.ok) {

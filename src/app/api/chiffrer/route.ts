@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ai } from '@/ai/genkit';
-import { withAiRetry } from '@/lib/ai-retry';
+import { generateText } from '@/ai/claude';
 import { requireAuth, authErrorResponse } from '@/lib/require-auth';
 
 /**
  * AI High-Fidelity Document Reconstruction API.
- * Instructs Gemini to generate pixel-perfect HTML that replicates the source document layout.
+ * Asks the AI to generate pixel-perfect HTML that replicates the source document layout.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -26,8 +25,8 @@ export async function POST(req: NextRequest) {
     const base64 = Buffer.from(arrayBuffer).toString('base64');
     const dataUri = `data:${contentType};base64,${base64}`;
 
-    const { text } = await withAiRetry(() => ai.generate({
-      model: 'googleai/gemini-3-flash-preview',
+    const { text } = await generateText({
+      label: 'chiffrer',
       prompt: [
         { text: `Tu es un expert en reconstruction documentaire pixel-perfect pour l'assurance automobile.
 Ton objectif est de transcrire ce document en HTML SÉMANTIQUE PUR qui reproduit FIDÈLEMENT la mise en page originale (polices, tableaux, alignements).
@@ -48,7 +47,7 @@ RÈGLES CRITIQUES DE RECONSTRUCTION :
 6. NE METS PAS de balises <html>, <body>, <head> ou de blocs markdown (\`\`\`html). Renvoie uniquement le contenu HTML brut.` },
         { media: { url: dataUri } }
       ]
-    }), { label: 'chiffrer' });
+    });
 
     const resultHtml = text ? text.trim() : "";
     const resultText = resultHtml.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();

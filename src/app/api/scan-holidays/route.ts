@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ai } from '@/ai/genkit';
+import { generateText } from '@/ai/claude';
 import { parseAiJson } from '@/lib/ai-json';
-import { withAiRetry } from '@/lib/ai-retry';
 import { requireAuth, authErrorResponse } from '@/lib/require-auth';
 import { BRAND } from '@/lib/brand';
 
@@ -37,9 +36,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Image manquante.' }, { status: 400 });
     }
 
-    const { text } = await withAiRetry(() => ai.generate({
-      model: 'googleai/gemini-3-flash-preview',
-      config: { responseMimeType: 'application/json' },
+    const { text } = await generateText({
+      label: 'scan-holidays',
       prompt: [
         {
           text: `Tu es un système d'extraction de dates précis. L'image fournie est une capture d'écran d'un calendrier de jours fériés ${HOLIDAYS_MARKET.origin} pour une année donnée.
@@ -58,7 +56,7 @@ RÈGLES STRICTES:
         },
         { media: { url: `data:${contentType};base64,${fileBase64}` } },
       ],
-    }), { label: 'scan-holidays' });
+    });
 
     const parsed = parseAiJson<unknown>(text || '');
     if (!parsed.ok) {

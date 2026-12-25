@@ -5,7 +5,7 @@
 // and « failed », each with one French sentence.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PLATE_SCAN_MESSAGES, classifyAiError } from '../ai-error';
+import { AiError, PLATE_SCAN_MESSAGES, classifyAiError } from '../ai-error';
 
 test('the 402 the tester saw is « unavailable »', () => {
   const err = Object.assign(
@@ -35,4 +35,17 @@ test('the messages never carry technical detail', () => {
     assert.match(msg, /liste des missions/);
     assert.doesNotMatch(msg, /\d{3}|error|unknown/i);
   }
+});
+
+test('Anthropic API errors: numeric status, exhausted credit, missing key', () => {
+  assert.equal(classifyAiError({ status: 529, message: 'x' }), 'unavailable');
+  assert.equal(classifyAiError({ status: 401, message: 'x' }), 'unavailable');
+  assert.equal(classifyAiError({ status: 400, message: 'Your credit balance is too low to access the Anthropic API.' }), 'unavailable');
+  assert.equal(classifyAiError(new Error('Could not resolve authentication method.')), 'unavailable');
+  assert.equal(classifyAiError({ status: 400, message: 'invalid_request_error' }), 'failed');
+});
+
+test('an error already sorted keeps its kind', () => {
+  assert.equal(classifyAiError(new AiError('unavailable', 'x')), 'unavailable');
+  assert.equal(classifyAiError(new AiError('failed', '503')), 'failed');
 });

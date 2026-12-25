@@ -7,8 +7,7 @@
  * - GenAISearchDashboardOutput - The return type for the searchDashboard function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {generateText} from '@/ai/claude';
 import {BRAND} from '@/lib/brand';
 
 // Market-specific prompt fragments. MA is the original Moroccan company list,
@@ -29,29 +28,15 @@ const SEARCH_MARKET_CA = {
 
 const SEARCH_MARKET = BRAND.market === 'CA' ? SEARCH_MARKET_CA : SEARCH_MARKET_MA;
 
-const GenAISearchDashboardInputSchema = z.object({
-  query: z.string().describe('The natural language query from the user.'),
-});
-export type GenAISearchDashboardInput = z.infer<typeof GenAISearchDashboardInputSchema>;
+export type GenAISearchDashboardInput = { query: string };
+export type GenAISearchDashboardOutput = { suggestedAction: string };
 
-const GenAISearchDashboardOutputSchema = z.object({
-  suggestedAction: z.string().describe(
-    'A natural language suggestion or instruction based on the query. ' +
-    'This could be a navigation suggestion (e.g., "Navigate to the Users section") ' +
-    'or a summary of what would be searched (e.g., "Searching for recent invoices across all companies").'
-  ),
-});
-export type GenAISearchDashboardOutput = z.infer<typeof GenAISearchDashboardOutputSchema>;
-
-export async function searchDashboard(input: GenAISearchDashboardInput): Promise<GenAISearchDashboardOutput> {
-  return genAISearchDashboardFlow(input);
-}
-
-const prompt = ai.definePrompt({
-  name: 'genAISearchDashboardPrompt',
-  input: {schema: GenAISearchDashboardInputSchema},
-  output: {schema: GenAISearchDashboardOutputSchema},
-  prompt: `You are an intelligent assistant for an admin dashboard called DashFlow Admin.
+export async function searchDashboard({ query }: GenAISearchDashboardInput): Promise<GenAISearchDashboardOutput> {
+  const { text } = await generateText({
+    label: 'search-dashboard',
+    effort: 'low',
+    maxTokens: 4000,
+    prompt: `You are an intelligent assistant for an admin dashboard called DashFlow Admin.
 Your goal is to interpret natural language queries from an administrator and suggest the most relevant action or information within the dashboard.
 The dashboard has the following main sections:
 - "Tableau de bord" (Dashboard): For an overview of metrics and general status.
@@ -85,18 +70,9 @@ Suggested Action: "Navigate to the Companies section, then select ${SEARCH_MARKE
 
 Now, interpret the following query:
 
-User Query: "{{{query}}}"
-Suggested Action:`,
-});
+User Query: "${query}"
 
-const genAISearchDashboardFlow = ai.defineFlow(
-  {
-    name: 'genAISearchDashboardFlow',
-    inputSchema: GenAISearchDashboardInputSchema,
-    outputSchema: GenAISearchDashboardOutputSchema,
-  },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
-  }
-);
+Answer with the suggested action only: one or two sentences, no label and no quotation marks.`,
+  });
+  return { suggestedAction: text.trim() };
+}

@@ -12,6 +12,20 @@
 
 export type AiFailureKind = 'unavailable' | 'failed';
 
+/** Thrown by `generateText`: `message` is already fit for the screen. */
+export class AiError extends Error {
+  constructor(readonly kind: AiFailureKind, message: string, options?: { cause?: unknown }) {
+    super(message, options);
+    this.name = 'AiError';
+  }
+}
+
+export const AI_MESSAGES: Record<AiFailureKind | 'unsupported', string> = {
+  unavailable: 'La lecture automatique (IA) est indisponible pour le moment. Réessayez plus tard.',
+  failed: 'La lecture automatique de ce fichier a échoué. Réessayez.',
+  unsupported: 'Ce format de fichier ne peut pas être lu automatiquement. Utilisez un PDF ou une image JPEG, PNG ou WebP.',
+};
+
 const UNAVAILABLE_STATUSES = new Set([
   'UNAVAILABLE',
   'RESOURCE_EXHAUSTED',
@@ -32,6 +46,7 @@ const UNAVAILABLE_PATTERNS: RegExp[] = [
   /resource[_ ]exhausted/i,
   /\b40[13]\b/,
   /api key/i,
+  /authentication/i,
   /permission[_ ]denied/i,
   /\b50[0234]\b/,
   /unavailable/i,
@@ -47,9 +62,12 @@ export function classifyAiError(err: unknown): AiFailureKind {
   if (!err || typeof err !== 'object') {
     return typeof err === 'string' && UNAVAILABLE_PATTERNS.some((re) => re.test(err)) ? 'unavailable' : 'failed';
   }
+  if (err instanceof AiError) return err.kind;
   const e = err as { status?: unknown; code?: unknown; message?: unknown; originalMessage?: unknown };
   if (typeof e.status === 'string' && UNAVAILABLE_STATUSES.has(e.status)) return 'unavailable';
-  if (typeof e.code === 'number' && (e.code === 401 || e.code === 402 || e.code === 403 || e.code === 429 || e.code >= 500)) {
+  // The Anthropic SDK puts the HTTP status in `status`.
+  const http = typeof e.status === 'number' ? e.status : e.code;
+  if (typeof http === 'number' && (http === 401 || http === 402 || http === 403 || http === 429 || http >= 500)) {
     return 'unavailable';
   }
   const text = `${String(e.message ?? '')} ${String(e.originalMessage ?? '')}`;

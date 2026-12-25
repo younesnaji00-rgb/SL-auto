@@ -1,7 +1,7 @@
 import { jsonrepair } from 'jsonrepair';
 
 /**
- * Resilient parser for Gemini / LLM JSON responses.
+ * Resilient parser for LLM JSON responses.
  *
  * LLMs occasionally emit valid-looking JSON with quirks that break
  * `JSON.parse`: trailing commas, smart quotes, line comments, prose

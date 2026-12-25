@@ -26,7 +26,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * AI-sourced date fields visible in Dates clés. For these fields:
- *   - The Gemini scan extracts only a date (YYYY-MM-DD), no time.
+ *   - The AI scan extracts only a date (YYYY-MM-DD), no time.
  *   - Time is rendered as `--/--` until the gestionnaire manually fills it.
  *   - The sibling boolean `<field>TimeKnown` flips to true when filled.
  *
@@ -183,7 +183,7 @@ export function DatesCles({ dossierId, dossier, layout = 'grid' }: { dossierId: 
         setEditTime('');
       }
       // Legacy rows without an explicit source are treated as AI-filled
-      // (the only pre-flag write path was the Gemini scan).
+      // (the only pre-flag write path was the AI scan).
       const src = dossier?.[`${field}Source`] ?? 'ai';
       setDateLockedAi(src === 'ai');
     } else {

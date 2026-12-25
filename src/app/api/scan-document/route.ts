@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ai } from '@/ai/genkit';
+import { generateText } from '@/ai/claude';
 import { parseAiJson } from '@/lib/ai-json';
-import { withAiRetry } from '@/lib/ai-retry';
 import { transliterateArabic } from '@/lib/transliterate-arabic';
 import { requireAuth, authErrorResponse } from '@/lib/require-auth';
 import { retrieveFieldCorrectionGuidance } from '@/lib/ai-memory';
@@ -141,7 +140,6 @@ export async function POST(req: NextRequest) {
     if (Object.keys(textData).length > 0) {
       return NextResponse.json({
         data: textData,
-        regions: {},
         fieldsFound: Object.keys(textData).length,
       });
     }
@@ -154,9 +152,8 @@ export async function POST(req: NextRequest) {
       media: { url: `data:${f.contentType || 'image/jpeg'};base64,${f.fileBase64}` }
     }));
 
-    const { text } = await withAiRetry(() => ai.generate({
-      model: 'googleai/gemini-3-flash-preview',
-      config: { responseMimeType: 'application/json' },
+    const { text } = await generateText({
+      label: 'scan-document',
       prompt: [
         {
           text: `Tu es un système d'extraction de données de haute précision spécialisé dans les dossiers d'expertise automobile ${DOC_MARKET.country}. Tu travailles pour un cabinet d'expertise d'assurance. La précision est CRITIQUE — toute erreur peut avoir des conséquences juridiques et financières graves.
@@ -171,53 +168,47 @@ CONTEXTE:
 TÂCHE:
 Analyse minutieusement ce(s) document(s) et extrais UNIQUEMENT les informations EXPLICITEMENT présentes. Ne déduis RIEN, ne complète RIEN, ne devine RIEN.
 
-SCHÉMA JSON STRICT — renvoie exactement cette structure, où chaque champ est un objet { value, fileIndex, box }:
-
-- "value": la valeur extraite (string | null, ou date "YYYY-MM-DD" pour dates, ou null)
-- "fileIndex": index (0-based) de l'image où tu as trouvé cette valeur (entier, ou null si value est null)
-- "box": rectangle normalisé [yMin, xMin, yMax, xMax] avec des valeurs entre 0 et 1000 (convention Gemini), ou null
+SCHÉMA JSON STRICT — renvoie exactement cette structure (dates au format "YYYY-MM-DD", null quand l'information est absente):
 
 {
-  "expertRank": { "value": "1er expert" | "2eme expert" | "Arbitre" | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "dossierType": { "value": "Normale" | "Classique" | "Agrée" | "Forfait" | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "nature": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "company": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "insuredName": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "insuredPhone": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "brand": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "model": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "registration": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "registrationW": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "previousRegistration": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "intermediaryName": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "intermediaryEmail": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "refExpert": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "companyRef": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "policyNumber": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "dateOfLoss": { "value": "YYYY-MM-DD" | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "dateOfRequest": { "value": "YYYY-MM-DD" | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "dateOfMEC": { "value": "YYYY-MM-DD" | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "repairerType": { "value": "Agréé" | "Normal" | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "garageName": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "adversaireAssure": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "adversaireMatricule": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "adversaireMarque": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "adversairePolice": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "adversaireCompagnie": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "insuredSubscriber": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "insuredCardHolder": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "insuredAddress": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "chassisNumber": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "fiscalPower": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "fuelType": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "mileage": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "vehicleNewValue": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "vehicleUsage": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "insuranceValidUntil": { "value": "YYYY-MM-DD" | null, "fileIndex": number | null, "box": [number,number,number,number] | null },
-  "product": { "value": string | null, "fileIndex": number | null, "box": [number,number,number,number] | null }
+  "expertRank": "1er expert" | "2eme expert" | "Arbitre" | null,
+  "dossierType": "Normale" | "Classique" | "Agrée" | "Forfait" | null,
+  "nature": string | null,
+  "company": string | null,
+  "insuredName": string | null,
+  "insuredPhone": string | null,
+  "brand": string | null,
+  "model": string | null,
+  "registration": string | null,
+  "registrationW": string | null,
+  "previousRegistration": string | null,
+  "intermediaryName": string | null,
+  "intermediaryEmail": string | null,
+  "refExpert": string | null,
+  "companyRef": string | null,
+  "policyNumber": string | null,
+  "dateOfLoss": "YYYY-MM-DD" | null,
+  "dateOfRequest": "YYYY-MM-DD" | null,
+  "dateOfMEC": "YYYY-MM-DD" | null,
+  "repairerType": "Agréé" | "Normal" | null,
+  "garageName": string | null,
+  "adversaireAssure": string | null,
+  "adversaireMatricule": string | null,
+  "adversaireMarque": string | null,
+  "adversairePolice": string | null,
+  "adversaireCompagnie": string | null,
+  "insuredSubscriber": string | null,
+  "insuredCardHolder": string | null,
+  "insuredAddress": string | null,
+  "chassisNumber": string | null,
+  "fiscalPower": string | null,
+  "fuelType": string | null,
+  "mileage": string | null,
+  "vehicleNewValue": string | null,
+  "vehicleUsage": string | null,
+  "insuranceValidUntil": "YYYY-MM-DD" | null,
+  "product": string | null
 }
-
-IMPORTANT: Pour chaque champ rempli, donne la position (bounding box) aussi précise que possible autour du texte correspondant. Convention: [yMin, xMin, yMax, xMax] en coordonnées normalisées 0-1000.
 
 INFOS SUPPLÉMENTAIRES ${DOC_MARKET.extrasHint}:
 - "dateOfRequest" (Date de réception de la mission) = date à laquelle la mission a été émise/reçue par l'expert. Synonymes courants dans les documents importés: "Date de réception mission", "Date de réception", "Date de mission", "Date de création", "Date de création mission", "Date d'émission", "Date d'envoi". Tous ces libellés mappent sur \`dateOfRequest\`.
@@ -254,7 +245,7 @@ RÈGLES STRICTES (ZÉRO TOLÉRANCE AUX ERREURS):
         ...(guidance ? [{ text: guidance }] : []),
         ...mediaParts,
       ]
-    }), { label: 'scan-document' });
+    });
 
     const parsed = parseAiJson<any>(text || '');
     if (!parsed.ok) {
@@ -269,46 +260,16 @@ RÈGLES STRICTES (ZÉRO TOLÉRANCE AUX ERREURS):
     }
     const extracted = parsed.data;
 
-    // Normalize to { data: { key: value }, regions: { key: { fileIndex, box: {xMin,yMin,xMax,yMax} in 0-1 } } }
-    // Accepts both the new wrapped shape { value, fileIndex, box } and the legacy flat shape (backward-compatible).
     const data: Record<string, any> = {};
-    const regions: Record<string, { fileIndex: number; xMin: number; yMin: number; xMax: number; yMax: number }> = {};
-
-    for (const [key, entry] of Object.entries(extracted)) {
-      if (entry === null || entry === undefined) continue;
-      let value: any;
-      let fileIndex: number | null = null;
-      let box: number[] | null = null;
-
-      if (typeof entry === 'object' && 'value' in (entry as any)) {
-        const o = entry as any;
-        value = o.value;
-        fileIndex = typeof o.fileIndex === 'number' ? o.fileIndex : null;
-        box = Array.isArray(o.box) && o.box.length === 4 ? o.box : null;
-      } else {
-        value = entry;
-      }
-
+    for (const [key, value] of Object.entries(extracted ?? {})) {
       if (value === null || value === undefined || value === '') continue;
       data[key] = value;
-
-      if (fileIndex !== null && box) {
-        // Gemini convention: [yMin, xMin, yMax, xMax] in 0-1000
-        const [y0, x0, y1, x1] = box;
-        regions[key] = {
-          fileIndex,
-          xMin: Math.max(0, Math.min(1, x0 / 1000)),
-          yMin: Math.max(0, Math.min(1, y0 / 1000)),
-          xMax: Math.max(0, Math.min(1, x1 / 1000)),
-          yMax: Math.max(0, Math.min(1, y1 / 1000)),
-        };
-      }
     }
 
     if (typeof data.registration === 'string') data.registration = transliterateArabic(data.registration);
     if (typeof data.previousRegistration === 'string') data.previousRegistration = transliterateArabic(data.previousRegistration);
 
-    return NextResponse.json({ data, regions, fieldsFound: Object.keys(data).length });
+    return NextResponse.json({ data, fieldsFound: Object.keys(data).length });
   } catch (error: any) {
     const authResp = authErrorResponse(error);
     if (authResp) return authResp;

@@ -43,7 +43,7 @@ export type ExtractResult =
 /**
  * Per-docType extractor.
  *
- * For `Facture`: downloads every file of docType, asks Gemini to extract
+ * For `Facture`: downloads every file of docType, asks the AI to extract
  * header + rows, merges them, and persists.
  *
  * For `Devis`: 2-phase.
@@ -760,8 +760,8 @@ export async function syncGarageDocs({
 }
 
 /**
- * The type Gemini is told: the stored one, unless the upload left it blank or
- * as « application/octet-stream » (Gemini refuses that one) — then the file
+ * The type the AI route is told: the stored one, unless the upload left it blank or
+ * as « application/octet-stream » — then the file
  * name or path decides.
  */
 function scanContentType(blob: Blob, file: { name?: string; storagePath?: string }): string {

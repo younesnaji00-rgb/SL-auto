@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ai } from '@/ai/genkit';
+import { generateText } from '@/ai/claude';
 import { matchRows } from '@/lib/row-match';
-import { GeminiRawOutput, type ScanDevisCounterOutput } from '@/lib/scan-devis-counter-schema';
+import { AiRawOutput, type ScanDevisCounterOutput } from '@/lib/scan-devis-counter-schema';
 import { parseAiJson } from '@/lib/ai-json';
-import { withAiRetry } from '@/lib/ai-retry';
 import { requireAuth, authErrorResponse } from '@/lib/require-auth';
 
 /**
@@ -85,14 +84,13 @@ SCHÉMA JSON STRICT — renvoie UNIQUEMENT ce JSON brut, pas de markdown, pas de
 
 Renvoie EXACTEMENT ${rows.length} entrée(s) dans "matches" (une par désignation, dans l'ordre donné).`;
 
-    const { text } = await withAiRetry(() => ai.generate({
-      model: 'googleai/gemini-3-flash-preview',
-      config: { responseMimeType: 'application/json' },
+    const { text } = await generateText({
+      label: 'scan-devis-counter',
       prompt: [
         { text: prompt },
         { media: { url: dataUri } },
       ],
-    }), { label: 'scan-devis-counter' });
+    });
 
     const parsedJson = parseAiJson<unknown>(text || '');
     if (!parsedJson.ok) {
@@ -107,7 +105,7 @@ Renvoie EXACTEMENT ${rows.length} entrée(s) dans "matches" (une par désignatio
     }
     const raw: unknown = parsedJson.data;
 
-    const parsed = GeminiRawOutput.safeParse(raw);
+    const parsed = AiRawOutput.safeParse(raw);
     if (!parsed.success) {
       console.error('[scan-devis-counter] Shape mismatch');
       return NextResponse.json(
@@ -116,7 +114,7 @@ Renvoie EXACTEMENT ${rows.length} entrée(s) dans "matches" (une par désignatio
       );
     }
 
-    // Server-side row binding: Gemini returns by designation; we bind to rowId.
+    // Server-side row binding: the AI returns by designation; we bind to rowId.
     const { matches, unmatched: matchUnmatched } = matchRows(
       rows,
       parsed.data.matches.map((m) => ({
@@ -126,7 +124,7 @@ Renvoie EXACTEMENT ${rows.length} entrée(s) dans "matches" (une par désignatio
       }))
     );
 
-    // Combine Gemini-declared unmatched with matcher-displaced unmatched.
+    // Combine AI-declared unmatched with matcher-displaced unmatched.
     const unmatched = [...parsed.data.unmatched, ...matchUnmatched];
 
     const output: ScanDevisCounterOutput = {
