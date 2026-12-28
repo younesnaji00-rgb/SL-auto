@@ -10,7 +10,7 @@ import { AiError, AI_MESSAGES, classifyAiError } from '@/lib/ai-error';
  * Needs ANTHROPIC_API_KEY (.env.local in dev, an App Hosting secret in prod).
  */
 
-export const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'claude-opus-5-6';
+export const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-6';
 
 // Claude shrinks anything larger to this edge itself; doing it here keeps phone
 // photos under the 10 MB per-image limit and makes the upload lighter.
